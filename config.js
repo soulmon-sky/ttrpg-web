@@ -1,7 +1,3 @@
-// ใส่ 2 ค่านี้จากหน้า Supabase > Project Settings > API
-// ทั้งสองค่าเป็น "ค่าสาธารณะ" ใส่ในเว็บได้ (ห้ามใส่ service_role เด็ดขาด)
-export const SUPABASE_URL = 'ใส่ Project URL ที่นี่';
-export const SUPABASE_ANON_KEY = 'ใส่ anon public key ที่นี่';
-
-// ชื่อเว็บที่โชว์มุมซ้ายบน (เปลี่ยนได้ทุกเมื่อ)
+export const SUPABASE_URL = 'https://xbxgfahygtcihiuusawv.supabase.co';
+export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhieGdmYWh5Z3RjaWhpdXVzYXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzcyMTUsImV4cCI6MjExMzQxMzIxNX0.Hz4mOADx04TD1CQlzE7Qm3gkYnSrjbeCnYIgGTx7lX0';
 export const SITE_NAME = '[ชื่อเว็บ]';
