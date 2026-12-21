@@ -1,0 +1,67 @@
+// คุยกับ Supabase ทั้งหมดอยู่ที่ไฟล์นี้
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/+esm';
+
+export const configured = /^https:\/\/.+\.supabase\.co\/?$/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40;
+export const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+async function q(p) {
+  const { data, error } = await p;
+  if (error) throw error;
+  return data;
+}
+
+// ---- บัญชี ----
+export const getSession = async () => (await sb.auth.getSession()).data.session;
+export const onAuth = (fn) => sb.auth.onAuthStateChange((_e, s) => fn(s));
+export async function signUp(email, password, displayName) {
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
+  if (error) throw error;
+  return data;
+}
+export async function signIn(email, password) {
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return data;
+}
+export const signOut = () => sb.auth.signOut();
+export const myProfile = (uid) => q(sb.from('profiles').select('id, display_name').eq('id', uid).single());
+export const renameMe = (uid, name) => q(sb.from('profiles').update({ display_name: name }).eq('id', uid));
+
+// ---- ห้อง ----
+export const myRooms = (uid) =>
+  q(sb.from('room_members').select('role, rooms(id, name, invite_code)').eq('user_id', uid).order('joined_at', { ascending: false }));
+export const createRoom = (name) => q(sb.rpc('create_room', { room_name: name }));
+export const joinRoom = (code) => q(sb.rpc('join_room', { code }));
+export const getRoom = (id) => q(sb.from('rooms').select('id, name, invite_code, owner_id').eq('id', id).single());
+export const myRole = async (roomId, uid) =>
+  (await q(sb.from('room_members').select('role').eq('room_id', roomId).eq('user_id', uid).maybeSingle()))?.role || null;
+
+// ---- ข้อมูลเกม (DM กด + เพิ่ม) ----
+export const categories = (roomId) =>
+  q(sb.from('categories').select('*').eq('room_id', roomId).order('sort').order('created_at'));
+export const addCategory = (row) => q(sb.from('categories').insert(row).select().single());
+export const updateCategory = (id, patch) => q(sb.from('categories').update(patch).eq('id', id));
+export const deleteCategory = (id) => q(sb.from('categories').delete().eq('id', id));
+
+export const entries = (roomId) =>
+  q(sb.from('entries').select('*').eq('room_id', roomId).order('sort').order('created_at'));
+export const addEntry = (row) => q(sb.from('entries').insert(row).select().single());
+export const updateEntry = (id, patch) => q(sb.from('entries').update(patch).eq('id', id));
+export const deleteEntry = (id) => q(sb.from('entries').delete().eq('id', id));
+
+// ---- ตัวละคร ----
+export const characters = (roomId) =>
+  q(sb.from('characters').select('*, profiles(display_name)').eq('room_id', roomId).order('created_at'));
+export const getCharacter = (id) => q(sb.from('characters').select('*, profiles(display_name)').eq('id', id).single());
+export const addCharacter = (row) => q(sb.from('characters').insert(row).select().single());
+export const updateCharacter = (id, patch) => q(sb.from('characters').update(patch).eq('id', id));
+export const deleteCharacter = (id) => q(sb.from('characters').delete().eq('id', id));
+
+// ---- รูปไอคอน ----
+export async function uploadIcon(blob, uid) {
+  const path = `${uid}/${crypto.randomUUID()}.png`;
+  const { error } = await sb.storage.from('icons').upload(path, blob, { contentType: 'image/png', cacheControl: '31536000' });
+  if (error) throw error;
+  return sb.storage.from('icons').getPublicUrl(path).data.publicUrl;
+}

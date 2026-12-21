@@ -1,0 +1,90 @@
+// ฟังก์ชันล้วนๆ (ไม่แตะหน้าเว็บ ไม่ต่อเน็ต) เพื่อให้ทดสอบได้ด้วย node
+
+export const FIELD_TYPES = ['text', 'number', 'link'];
+
+export function newKey() {
+  return 'f' + Math.random().toString(36).slice(2, 8);
+}
+
+export function parseInvite(code) {
+  return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+}
+
+export function formatInvite(code) {
+  const c = parseInvite(code);
+  return c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c;
+}
+
+// ช่องลิงก์ของหมวดนี้ที่ชี้ไปหาหมวดอื่นที่ใช้ตอนสร้างตัวละคร (เช่น คลาสย่อย -> คลาส)
+export function parentLinkOf(category, pickCategoryIds) {
+  return (category.field_defs || []).find(
+    (f) => f.type === 'link' && pickCategoryIds.includes(f.target) && f.target !== category.id
+  ) || null;
+}
+
+// รายการที่ผู้เล่นเลือกได้ในหมวดนี้ ตามสิ่งที่เลือกไว้แล้ว
+export function optionsFor(category, entries, picks, pickCategories) {
+  const ids = pickCategories.map((c) => c.id);
+  const link = parentLinkOf(category, ids);
+  const mine = entries.filter((e) => e.category_id === category.id);
+  if (!link) return mine;
+  const parent = picks[link.target];
+  if (!parent) return [];
+  return mine.filter((e) => Array.isArray(e.data?.[link.key]) && e.data[link.key].includes(parent));
+}
+
+// ล้างตัวเลือกที่ใช้ไม่ได้แล้ว (เช่น เปลี่ยนคลาสแล้ว คลาสย่อยเดิมไม่ตรง)
+export function prunePicks(picks, pickCategories, entries) {
+  const out = { ...picks };
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const c of pickCategories) {
+      const cur = out[c.id];
+      if (!cur) continue;
+      if (!optionsFor(c, entries, out, pickCategories).some((e) => e.id === cur)) {
+        delete out[c.id];
+        changed = true;
+      }
+    }
+  }
+  return out;
+}
+
+// หมวดที่มีตัวเลือกแต่ยังไม่ได้เลือก
+export function missingPicks(picks, pickCategories, entries) {
+  return pickCategories.filter(
+    (c) => optionsFor(c, entries, picks, pickCategories).length > 0 && !picks[c.id]
+  );
+}
+
+export function cleanName(s, max = 60) {
+  return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+export function normalizeFieldDefs(defs) {
+  return (defs || [])
+    .map((d) => ({
+      key: d.key || newKey(),
+      label: cleanName(d.label, 40),
+      type: FIELD_TYPES.includes(d.type) ? d.type : 'text',
+      ...(d.type === 'link' && d.target ? { target: d.target } : {}),
+    }))
+    .filter((d) => d.label && (d.type !== 'link' || d.target));
+}
+
+export function coerceFieldValue(def, raw) {
+  if (def.type === 'number') {
+    if (raw === '' || raw == null) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+  if (def.type === 'link') return Array.isArray(raw) ? raw.filter(Boolean) : [];
+  return String(raw ?? '').trim().slice(0, 500);
+}
+
+// ตัดรูปเป็นสี่เหลี่ยมจัตุรัสกลางภาพ
+export function coverRect(w, h) {
+  const s = Math.min(w, h);
+  return { sx: Math.floor((w - s) / 2), sy: Math.floor((h - s) / 2), s };
+}

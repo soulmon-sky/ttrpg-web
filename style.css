@@ -1,0 +1,147 @@
+:root {
+  --leather: #6a3a22; --leather-d: #3e2113; --gold: #d8b36a; --gold-d: #a7803a;
+  --paper: #ead9b1; --paper-d: #dcc796; --ink: #2b1d12; --muted: #6b5436;
+  --red: #8f2a1d; --green: #3f6b3a; --blue: #2f5575;
+  --head: 'Charmonman', 'Sarabun', serif; --body: 'Maitree', 'Sarabun', serif; --lab: 'Cinzel', 'Maitree', serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body {
+  margin: 0; min-height: 100vh; font: 17px/1.6 var(--body); color: var(--ink);
+  background: #2a170d radial-gradient(ellipse at top, #4a2a18, #1d0f07 70%);
+}
+a { color: var(--red); }
+h1, h2, h3 { font-family: var(--head); margin: .2em 0 .3em; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 2.1rem; } h2 { font-size: 1.45rem; } h3 { font-size: 1.2rem; }
+.muted { color: var(--muted); } .small { font-size: .88rem; }
+.tag { font-family: var(--lab); letter-spacing: .06em; font-size: .85rem; color: var(--muted); margin: 0; }
+.tag a { text-decoration: none; }
+
+/* ---------- ปกหนัง + หมุดทอง ---------- */
+#frame {
+  position: relative; max-width: 1100px; margin: 0 auto; padding: 34px;
+  background: repeating-linear-gradient(45deg, rgba(0,0,0,.07) 0 2px, transparent 2px 6px), var(--leather);
+  box-shadow: 0 0 0 3px var(--leather-d), 0 14px 40px rgba(0,0,0,.6);
+}
+.rivets { position: absolute; background-image: radial-gradient(circle at 35% 35%, #f3dc9c 0 2px, var(--gold) 3px, var(--gold-d) 5px, transparent 6px); background-size: 28px 28px; pointer-events: none; }
+.rivets.t, .rivets.b { left: 0; right: 0; height: 28px; background-repeat: repeat-x; }
+.rivets.l, .rivets.r { top: 0; bottom: 0; width: 28px; background-repeat: repeat-y; }
+.rivets.t { top: 3px; } .rivets.b { bottom: 3px; } .rivets.l { left: 3px; } .rivets.r { right: 3px; }
+#page {
+  position: relative; background: var(--paper); padding: 22px 28px 40px; min-height: 70vh;
+  background-image: radial-gradient(ellipse at center, transparent 55%, rgba(120,80,30,.22));
+  box-shadow: inset 0 0 40px rgba(90,55,20,.3);
+}
+#top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 2px double var(--gold-d); padding-bottom: 10px; margin-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 700 1.5rem var(--head); }
+.who { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- ปุ่ม / ฟอร์ม ---------- */
+.btn {
+  display: inline-block; cursor: pointer; text-decoration: none; font: 600 1rem var(--body);
+  color: #f6ecd2; background: var(--red); border: 2px solid var(--leather-d); border-radius: 4px; padding: 8px 16px;
+  box-shadow: inset 0 0 0 1px var(--gold), 0 2px 0 var(--leather-d);
+}
+.btn:hover { filter: brightness(1.12); }
+.btn:disabled { opacity: .55; cursor: wait; }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--gold-d); }
+.btn.danger { background: #5b1a12; }
+.btn.small { padding: 3px 10px; font-size: .88rem; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+input, select, textarea { font: 1rem var(--body); color: var(--ink); background: #f6ecd2; border: 1.5px solid var(--gold-d); border-radius: 3px; padding: 7px 9px; width: 100%; }
+input[type=checkbox] { width: auto; }
+input[type=file] { background: none; border: 0; padding: 0; }
+fieldset { border: 1.5px dashed var(--gold-d); border-radius: 4px; padding: 8px 12px; }
+legend { font-weight: 600; padding: 0 6px; }
+.card { background: #f2e4bf; border: 1.5px solid var(--gold-d); border-radius: 4px; padding: 14px 16px; box-shadow: 0 2px 0 rgba(90,55,20,.25); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 14px 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 18px; }
+.room { text-decoration: none; color: var(--ink); position: relative; }
+.room:hover { background: #f6ebca; }
+.seal { position: absolute; top: -10px; right: -8px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #b8402f, var(--red) 60%, #5b1a12); color: #f6ecd2; display: grid; place-items: center; font: 700 .8rem var(--lab); box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.seal.player { background: radial-gradient(circle at 35% 30%, #5b8a56, var(--green)); font-size: .6rem; }
+.notice { background: #f2e4bf; border: 1.5px solid var(--gold-d); padding: 14px 18px; border-radius: 4px; max-width: 640px; }
+.auth { max-width: 420px; margin: 20px auto; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.invite { display: flex; align-items: center; gap: 8px; }
+.sect { border-bottom: 1px solid var(--gold-d); margin-top: 24px; }
+
+/* ---------- แท็บคั่นหนังสือ ---------- */
+.tabs { display: flex; gap: 6px; margin: 10px 0 14px; }
+.tabs.wrap { flex-wrap: wrap; }
+.tab { cursor: pointer; font: 600 .98rem var(--body); color: var(--ink); background: var(--paper-d); border: 1.5px solid var(--gold-d); border-bottom-width: 4px; border-radius: 4px 4px 0 0; padding: 6px 14px; }
+.tab.on { background: var(--red); color: #f6ecd2; border-color: var(--leather-d); }
+.tab.add { border-style: dashed; background: transparent; }
+
+/* ---------- การ์ดทาโรต์ของปาร์ตี้ ---------- */
+.cards { display: flex; flex-wrap: wrap; gap: 22px; padding: 14px 6px; }
+.tcard { position: relative; width: 150px; text-decoration: none; color: var(--ink); background: #f6ecd2; border: 2px solid var(--gold-d); border-radius: 6px; padding: 10px 8px 12px; text-align: center; transform: rotate(var(--r, 0deg)); box-shadow: 0 4px 8px rgba(60,35,15,.35); display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s; }
+.tcard:hover { transform: rotate(0) translateY(-4px); }
+.tcard.add { border-style: dashed; justify-content: center; min-height: 190px; background: transparent; box-shadow: none; --r: 0deg; }
+.tcard.add span { font-size: 2.4rem; color: var(--gold-d); line-height: 1; }
+.plate { width: calc(100% + 16px); margin: 0 -8px; background: var(--red); color: #f6ecd2; font: 700 1rem var(--head); padding: 2px 6px; overflow-wrap: anywhere; }
+.plate.green { background: var(--green); } .plate.blue { background: var(--blue); }
+.tcard small { color: var(--muted); }
+.icon { display: block; width: 100%; max-width: 128px; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--gold-d); object-fit: cover; background: var(--paper-d); image-rendering: pixelated; }
+.icon.empty { display: grid; place-items: center; color: var(--muted); font-size: .8rem; }
+.icon.big { max-width: 300px; }
+.icon.round { width: 160px; max-width: 160px; }
+.stamp { display: inline-block; font: 700 .8rem var(--body); letter-spacing: .04em; padding: 1px 8px; border: 2px solid; border-radius: 3px; transform: rotate(-6deg); background: rgba(255,255,255,.35); }
+.stamp.red { color: var(--red); border-color: var(--red); } .stamp.green { color: var(--green); border-color: var(--green); }
+.tcard .stamp { position: absolute; top: 8px; right: 4px; }
+
+/* ---------- รายการข้อมูลเกม ---------- */
+.list { display: grid; gap: 12px; }
+.entry .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.entry h3 { margin: 0; }
+.kv { display: flex; gap: 10px; border-top: 1px dotted var(--gold-d); padding: 3px 0; }
+.kv span { color: var(--muted); min-width: 7em; }
+.defrow { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.defrow input { flex: 2 1 140px; width: auto; } .defrow select { flex: 1 1 110px; width: auto; }
+
+/* ---------- ช่องรูป + สร้างตัวละคร ---------- */
+.creator { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border: 2px dashed var(--gold-d); border-radius: 6px; padding: 14px; background: rgba(255,255,255,.25); }
+.slot p { margin: 0; }
+.size { font: 700 1.2rem var(--lab); color: var(--red); }
+
+/* ---------- หน้าหนังสือเปิด ---------- */
+.spread { display: grid; grid-template-columns: 1fr 22px 1.25fr; background: #f4e6c2; border: 2px solid var(--gold-d); border-radius: 4px; box-shadow: 0 6px 16px rgba(60,35,15,.35); margin: 10px 0 16px; }
+.leaf { padding: 28px 26px; min-width: 0; position: relative; }
+.leaf.left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(90deg, #ecdcb2, #f4e6c2); }
+.gutter { background: linear-gradient(90deg, rgba(90,55,20,.28), rgba(90,55,20,.05) 45%, rgba(90,55,20,.28)); border-left: 1px solid rgba(90,55,20,.35); border-right: 1px solid rgba(90,55,20,.35); }
+.leaf.right { background: #f4e6c2; }
+.lab { font: 600 .8rem var(--lab); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.pick { margin-top: 14px; border-top: 1px solid var(--gold-d); padding-top: 6px; }
+.pick h3 { margin: 0; color: var(--red); }
+.pick p { margin: 4px 0; }
+
+/* ---------- แจ้งเตือน ---------- */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; background: var(--ink); color: #f6ecd2; padding: 10px 18px; border-radius: 4px; border: 2px solid var(--gold); max-width: 90vw; box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+.toast.bad { background: #5b1a12; }
+
+@media (max-width: 700px) {
+  #frame { padding: 20px 14px; }
+  #page { padding: 16px 14px 30px; }
+  h1 { font-size: 1.7rem; }
+  .creator { grid-template-columns: 1fr; }
+  .spread { grid-template-columns: 1fr; }
+  .gutter { height: 14px; border: 0; background: linear-gradient(rgba(90,55,20,.28), rgba(90,55,20,.05), rgba(90,55,20,.28)); }
+  .tcard { width: calc(50% - 14px); min-width: 130px; }
+}
+
+/* ---------- พิมพ์ / PDF 1 หน้า ---------- */
+@page { size: A4; margin: 12mm; }
+@media print {
+  body { background: #fff; }
+  .noprint, #top, .rivets { display: none !important; }
+  #frame { padding: 0; background: none; box-shadow: none; max-width: none; }
+  #page { padding: 0; background: none; box-shadow: none; min-height: 0; }
+  .spread { grid-template-columns: 1fr 14px 1.4fr; box-shadow: none; break-inside: avoid; }
+  .leaf { padding: 14px; } .icon.big { max-width: 220px; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
