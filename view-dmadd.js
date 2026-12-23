@@ -22,6 +22,8 @@ export async function render({ ctx, alive, go, id, qs }) {
   const parent = entries.find((e) => e.id === d.parent);
   const kindOf = (e) => cats.find((c) => c.id === e.category_id)?.kind;
   let dirty = false;
+  // เผ่าเก่าที่มีข้อมูลในช่องเพิ่มเติมอยู่แล้ว ให้กางไว้ จะได้ไม่เหมือนหาย
+  let more = Boolean(d.hp || desc || d.image || d.fields.length || d.profs?.length);
   const wrap = root.querySelector('.wrap');
   const back = `#/room/${id}`;
 
@@ -32,15 +34,23 @@ export async function render({ ctx, alive, go, id, qs }) {
     return `<div class="checks"><span>${label}</span><div>${list.map((e) => `<label><input type="checkbox" data-list="${key}" value="${e.id}" ${(d[key] || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<em>ยังไม่มีรายการให้เลือก เพิ่มในหมวดนั้นก่อน</em>'}</div></div>`;
   };
   const stats = [['', 'ไม่มี'], ...rules.stats.map((s) => [s, s])];
-  const bonus = () => (rules.stats.length ? select('bonusStat', 'โบนัสค่าพลัง', stats) + input('bonus', 'ค่าโบนัส', '+1') : '<p class="muted">ถ้าจะใส่โบนัสค่าพลัง ให้ตั้งชื่อค่าพลังในแถบ "กฎของโลก" ก่อน</p>');
-  const slots = () => input('skillSlots', 'ช่องสกิลเพิ่ม', '0') + input('spellSlots', 'ช่องเวทเพิ่ม', '0');
+  const box = (key, aria, ph, cls = '') => `<input class="${cls}" data-k="${key}" value="${esc(d[key] ?? '')}" placeholder="${ph}" aria-label="${aria}">`;
+  const drop = (key, aria, opts) => `<select data-k="${key}" aria-label="${aria}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(d[key] ?? '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const line = (label, html) => `<div class="line"><span>${label}</span>${html}</div>`;
+  const bonus = (two) => line('โบนัสค่าพลัง', rules.stats.length
+    ? drop('bonusStat', 'ค่าพลังที่ได้โบนัส', stats) + box('bonus', 'ค่าโบนัส', '+2', 'num')
+      + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : '')
+    : '<em class="muted">ตั้งชื่อค่าพลังในแถบ "กฎของโลก" ก่อน</em>');
+  const slotBoxes = () => `<b>ช่องสกิล +</b>${box('skillSlots', 'ช่องสกิลเพิ่ม', '0', 'num')}<b>ช่องเวท +</b>${box('spellSlots', 'ช่องเวทเพิ่ม', '0', 'num')}`;
   const COLORS = [['', 'ไม่มีสี'], ['good', 'เขียว (ข้อดี)'], ['bad', 'แดง (ข้อเสีย)']];
   const traits = () => `<b>ข้อความผลของเผ่า</b>
     ${d.traits.map((t, i) => `<div class="custom"><select data-tc="${i}" aria-label="สี">${COLORS.map(([v, n]) => `<option value="${v}" ${t.color === v ? 'selected' : ''}>${n}</option>`).join('')}</select><i class="dot ${esc(t.color)}" aria-hidden="true"></i><input data-tt="${i}" value="${esc(t.text)}" placeholder="ความสามารถ / ข้อดี / ข้อเสีย" aria-label="ข้อความ"><button type="button" class="small danger" data-trm="${i}" aria-label="ลบข้อ">✕</button></div>`).join('')}
     <button type="button" class="dash" data-tadd>+ เพิ่มข้อ</button>`;
-  const second = () => (rules.stats.length ? select('bonusStat2', 'โบนัสค่าพลังที่ 2', stats) + input('bonus2', 'ค่าโบนัสที่ 2', '+1') : '');
-  const pickOne = (key, label, kind) => select(key, label, [['', kind === 'race' ? 'ทุกเผ่า' : 'ทุกคลาส'], ...entries.filter((e) => kindOf(e) === kind && e.id !== old?.id).map((e) => [e.id, e.name])]);
-  const conditions = () => `<fieldset><legend>เงื่อนไข: ใช้ได้เมื่อ</legend>${input('condLevel', 'เลเวลขั้นต่ำ', 'ว่าง = ไม่จำกัด')}${pickOne('condClass', 'คลาส', 'class')}${pickOne('condRace', 'เผ่า', 'race')}</fieldset>`;
+  const pickOne = (key, label, kind) => drop(key, label, [['', kind === 'race' ? 'ทุกเผ่า' : 'ทุกคลาส'], ...entries.filter((e) => kindOf(e) === kind && e.id !== old?.id).map((e) => [e.id, e.name])]);
+  // ไอเทมมีช่อง "ใครใช้ได้" ของตัวเอง จึงมีแค่ปุ่มการมองเห็น
+  const conditions = (kind) => `<fieldset><legend>${kind === 'item' ? 'การมองเห็น' : 'เงื่อนไขและการมองเห็น'}</legend>
+    ${kind === 'item' ? '' : line('ใช้ได้เมื่อ', box('condLevel', 'เลเวลขั้นต่ำ', 'เลเวลขั้นต่ำ') + pickOne('condClass', 'คลาส', 'class') + pickOne('condRace', 'เผ่า', 'race'))}
+    <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็น' : '○ ซ่อนจากผู้เล่น'}</button></fieldset>`;
   const raceSide = () => {
     const subs = old ? entries.filter((e) => e.data?.parent === old.id) : [];
     const specials = entries.filter((e) => kindOf(e) === 'class' && e.data?.special);
@@ -62,8 +72,8 @@ export async function render({ ctx, alive, go, id, qs }) {
     return `<b>${esc(name || 'ชื่อข้อมูล')}</b>${d.image ? `<img src="${esc(d.image)}" alt="">` : ''}${desc ? `<p>${esc(desc)}</p>` : ''}${rows.filter(([l, v]) => l && v).map(([l, v]) => `<div><span>${esc(l)}</span><span>${esc(v)}</span></div>`).join('')}`;
   };
   const FIELDS = {
-    race: () => bonus() + second() + input('hp', 'เลือดบวก / ลด', '+1 หรือ -1') + input('speed', 'ความเร็วเดิน', '30') + slots() + checks('profs', 'ทักษะที่ได้เลย', 'prof') + traits(),
-    class: () => select('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v])) + bonus() + slots()
+    race: () => bonus(true) + line('ความเร็วเดิน', box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
+    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus() + line('ช่องเพิ่ม', slotBoxes())
       + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof'),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
@@ -73,6 +83,13 @@ export async function render({ ctx, alive, go, id, qs }) {
       + (d.who ? select('lock', 'คนใช้ไม่ได้จะเห็น', [['', 'ล็อก (สีจาง + กุญแจ)'], ['hide', 'ซ่อน (มองไม่เห็นเลย)']]) : ''),
   };
   FIELDS.spell = FIELDS.skill;
+
+  const common = () => `
+    <label><span>คำอธิบาย</span><textarea data-desc maxlength="4000" rows="2">${esc(desc)}</textarea></label>
+    <label><span>รูป</span><button type="button" class="small" data-pic>${d.image ? 'เปลี่ยนรูป' : 'ใส่รูป'}</button>${d.image ? `<img class="thumb" src="${esc(d.image)}" alt="">` : ''}</label>
+    <b>ช่องที่ DM เพิ่มเอง</b>
+    ${d.fields.map((f, i) => `<div class="custom"><input data-fl="${i}" value="${esc(f.label)}" placeholder="ชื่อช่อง" aria-label="ชื่อช่อง"><input data-fv="${i}" value="${esc(f.value)}" placeholder="ค่า" aria-label="ค่า"><button type="button" class="small danger" data-rm="${i}" aria-label="ลบช่อง">✕</button></div>`).join('')}
+    <button type="button" class="dash" data-add>+ เพิ่มช่อง</button>`;
 
   const draw = () => {
     const cat = cats.find((c) => c.id === catId);
@@ -85,16 +102,12 @@ export async function render({ ctx, alive, go, id, qs }) {
         <div class="head"><div><div class="kicker">${old ? 'EDIT' : 'NEW ENTRY'}</div><h1>${old ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่'}${what ? ': ' + what : ''}</h1></div>
           <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}<a class="small" href="${back}">ยกเลิก</a><button type="submit" class="main">บันทึก</button></div></div>
         <div class="cols"><div class="rules">
-          <label><span>หมวด</span><select data-cat ${old ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
-          <label><span>ชื่อข้อมูล</span><input data-name maxlength="80" required value="${esc(name)}"></label>
+          ${isRace
+            ? `<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
+            : `${line('หมวด / ชื่อ', `<select data-cat aria-label="หมวด" ${old ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อข้อมูล" aria-label="ชื่อข้อมูล">`)}`}
           ${FIELDS[cat?.kind]?.() || ''}
-          <label><span>คำอธิบาย</span><textarea data-desc maxlength="4000" rows="3">${esc(desc)}</textarea></label>
-          <label><span>รูป</span><button type="button" class="small" data-pic>${d.image ? 'เปลี่ยนรูป' : 'ใส่รูป'}</button>${d.image ? `<img class="thumb" src="${esc(d.image)}" alt="">` : ''}</label>
-          <b>ช่องที่ DM เพิ่มเอง</b>
-          ${d.fields.map((f, i) => `<div class="custom"><input data-fl="${i}" value="${esc(f.label)}" placeholder="ชื่อช่อง" aria-label="ชื่อช่อง"><input data-fv="${i}" value="${esc(f.value)}" placeholder="ค่า" aria-label="ค่า"><button type="button" class="small danger" data-rm="${i}" aria-label="ลบช่อง">✕</button></div>`).join('')}
-          <button type="button" class="dash" data-add>+ เพิ่มช่อง</button>
-          ${cat?.kind === 'item' ? '' : conditions()}
-          <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็นข้อมูลนี้' : '○ ซ่อนจากผู้เล่น (เห็นแค่ DM)'}</button>
+          ${isRace ? conditions(cat.kind) + `<details ${more ? 'open' : ''}><summary>ช่องเพิ่มเติม (เลือด ทักษะ คำอธิบาย รูป)</summary><div class="rules">${input('hp', 'เลือดบวก / ลด', '+1 หรือ -1')}${checks('profs', 'ทักษะที่ได้เลย', 'prof')}${common()}</div></details>`
+            : common() + conditions(cat?.kind)}
         </div>
         ${isRace ? (d.parent ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div></div>`}
         </div>
@@ -113,7 +126,8 @@ export async function render({ ctx, alive, go, id, qs }) {
     all('[data-tt]', 'input', (n) => { d.traits[n.dataset.tt].text = n.value; });
     all('[data-trm]', 'click', (n) => { d.traits.splice(+n.dataset.trm, 1); dirty = true; draw(); });
     q('[data-tadd]')?.addEventListener('click', () => { d.traits.push({ color: '', text: '' }); dirty = true; draw(); });
-    q('[data-cat]').addEventListener('change', (e) => { catId = e.target.value; draw(); });
+    q('details')?.addEventListener('toggle', (e) => { more = e.target.open; });
+    q('[data-cat]')?.addEventListener('change', (e) => { catId = e.target.value; draw(); });
     q('[data-name]').addEventListener('input', (e) => { name = e.target.value; });
     q('[data-desc]').addEventListener('input', (e) => { desc = e.target.value; });
     all('[data-k]', 'input', (n) => { d[n.dataset.k] = n.value; });

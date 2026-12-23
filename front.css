@@ -179,3 +179,16 @@ body{margin:0;background:#211008}
 #front .storytools button:disabled{opacity:.4;cursor:default}
 #front .storytools .save{background:#921929}
 @media (max-width:700px){#front .spread{aspect-ratio:auto;flex-direction:column}#front .spread section{min-height:320px}}
+
+/* หน้าเพิ่มข้อมูล: แถวเดียวแบบแบบร่าง */
+#front.desk:not(.worlds):not(.landing) .wrap:has(>.board.wide)>a.ghost{position:absolute;left:20px;top:20px}
+#front .rules .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#front .rules .line>span{width:120px;font-weight:700}
+#front .rules .line select{flex:1 1 130px}
+#front .rules .line input{flex:1 1 130px}
+#front .rules .line input.num{flex:0 0 64px}
+#front .rules .line input.grow{flex:3 1 200px}
+#front .rules fieldset .vis{align-self:flex-end}
+#front .rules summary{cursor:pointer;font-weight:700;min-height:40px;line-height:40px}
+#front .rules details>.rules{padding-top:8px}
+#front.desk:not(.worlds):not(.landing) .wrap:has(>.board.wide){padding-top:80px}
