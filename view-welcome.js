@@ -32,15 +32,7 @@ const HTML = `<div style="position:relative;width:1280px;height:820px;overflow:h
 <div></div>
 <div style="display:flex;align-items:center;gap:16px"><span style="font-weight:600">สวัสดี <span id="me"></span></span><button type="button" data-out style="display:flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #d8b36a;background:rgba(31,19,11,.55);color:#f6ecd2;font-weight:600;font-size:16px;cursor:pointer">ออกจากระบบ</button></div>
 </header>
-<div style="position:absolute;z-index:3;right:70px;bottom:40px;width:300px;height:430px">
-<div style="position:absolute;left:10px;bottom:246px;width:280px;box-sizing:border-box;padding:12px 16px;background:#f6ecd2;border:3px solid #1f130b;color:#2b1d12;font-weight:600;font-size:16px;line-height:1.4;box-shadow:3px 4px 0 rgba(0,0,0,.4)"><span id="line"></span><div aria-hidden="true" style="position:absolute;left:50%;bottom:-11px;width:16px;height:16px;margin-left:-8px;background:#f6ecd2;border-right:3px solid #1f130b;border-bottom:3px solid #1f130b;transform:rotate(45deg)"></div></div>
-<div style="position:absolute;left:0;bottom:0;width:300px;height:290px;display:flex;align-items:flex-end;justify-content:center"><div style="transform:scale(1.4);transform-origin:50% 100%">
-<button type="button" data-poke aria-label="จิ้มตัวละคร" style="position:relative;width:150px;height:194px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:flex-end;justify-content:center">
-<div id="idle"><div style="position:relative"><div class="m-idle" style="width:121px;height:166px;background-image:url(img/idle.png);background-size:484px 166px;background-repeat:no-repeat;animation:idleF .9s steps(4) infinite"></div><div class="m-idle m-blink" aria-hidden="true" style="width:121px;height:166px;background-image:url(img/idle-blink.png);background-size:484px 166px;background-repeat:no-repeat;position:absolute;left:0;top:0;opacity:0;animation:idleF .9s steps(4) infinite,blinkM 4s step-end infinite"></div></div></div>
-<div id="emo" hidden><div style="width:150px;height:180px;background-image:url(img/emo.png);background-size:1050px 180px;background-repeat:no-repeat;background-position:0 0"></div></div>
-</button>
-</div></div>
-</div>
+<div class="floaty" style="position:absolute;z-index:3;right:40px;bottom:40px;width:300px;height:330px;pointer-events:none"><div class="say" style="left:10px;bottom:248px;width:280px">ยินดีต้อนรับ! ก่อนสร้างตัวละคร ไปเข้าห้องของ DM ก่อนนะ<i style="left:50%"></i></div><div class="pal" role="img" aria-label="ตัวละคร"></div></div>
 <a data-setLink href="#/" style="position:absolute;left:40px;bottom:32px;z-index:5;display:none;align-items:center;min-height:44px;padding:0 18px;border:2px solid #d8b36a;background:rgba(31,19,11,.85);font-weight:600">ไปหน้าตัวละครของฉัน ▶</a>
 </div>`;
 
@@ -55,27 +47,8 @@ export function render({ ctx, go }) {
 
   const scene = $('[data-setScene]'), mist = $('[data-setMist]'), cv = $('[data-setCanvas]'), bloom = $('[data-setBloom]');
   const stars = Array.from({ length: 156 }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
-  let started = null, hover = 0, i = -1, frame = 0;
+  let started = null, hover = 0, frame = 0;
 
-    const lines = [
-      'ยินดีต้อนรับ! ก่อนสร้างตัวละคร ไปเข้าห้องของ DM ก่อนนะ',
-      'เหนื่อยจัง... ขอพักแป๊บ',
-      'ใครมาจิ้มเนี่ย!',
-      'เอ๊ะ! มีห้องใหม่เหรอ?',
-      'ไม่รู้จะไปไหนต่อ? ใส่รหัสเชิญได้เลย',
-      'ง่วงแล้ว...',
-      'ขอบคุณที่มาเล่นด้วยกันนะ'
-    ];
-  const bubble = $('#line').parentElement;
-  const say = () => {
-    $('#line').textContent = lines[Math.max(i, 0)];
-    bubble.style.bottom = (i >= 0 ? 264 : 246) + 'px';
-    $('#idle').hidden = i >= 0;
-    $('#emo').hidden = i < 0;
-    $('#emo > div').style.backgroundPosition = `${-Math.max(i, 0) * 150}px 0`;
-  };
-  say();
-  $('[data-poke]').addEventListener('click', () => { i = i >= 6 ? -1 : i + 1; say(); });
   const enter = $('[data-enter]');
   enter.addEventListener('click', () => { if (started === null) started = performance.now(); });
   enter.addEventListener('mouseenter', () => { hover = 1; });

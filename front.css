@@ -3,7 +3,6 @@
 #front.moon button{font-family:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif}
 #front .lids{opacity:0;animation:blink 4s infinite}
 @keyframes blink{0%,44%,49%,100%{opacity:0}45%,48%{opacity:1}}
-@keyframes blinkM{0%{opacity:0}45%{opacity:1}49%{opacity:0}}
 #front .fog{animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-26px) scale(1.12)}}
 #front .shine{opacity:0;animation:twinkle 4s ease-in-out infinite}
@@ -11,8 +10,7 @@
 #front .go{background:transparent;transition:box-shadow .3s}
 #front .go:hover{box-shadow:0 0 26px 8px rgba(200,215,255,.55),inset 0 0 22px rgba(255,255,255,.5)}
 #front .go:focus-visible{outline:3px solid #dce6ff;outline-offset:4px}
-@keyframes idleF{from{background-position:0 0}to{background-position:-484px 0}}
-@media (prefers-reduced-motion: reduce){.lids,.shine,.m-idle,.fog{animation:none !important}.go{transition:none}}
+@media (prefers-reduced-motion: reduce){.lids,.shine,.fog{animation:none !important}.go{transition:none}}
 
 /* กรอบเต็มจอของหน้าล็อกอินกับหน้าดวงจันทร์ */
 body{margin:0;background:#211008}
@@ -121,3 +119,22 @@ body{margin:0;background:#211008}
 #front .levels input{width:100%}
 #front .custom{display:flex;gap:8px}
 @media (max-width:700px){#front.landing .enter,#front.login .enter{top:64px;right:auto;left:20px}#front.login .wrap{padding-top:130px}#front.desk aside{width:100%}#front .cats{width:100%}}
+
+/* ตัวละคร คำพูด และเอฟเฟกต์กดสมุด */
+#front .say{position:absolute;box-sizing:border-box;padding:12px 16px;background:#f6ecd2;border:3px solid #1f130b;color:#2b1d12;font-weight:600;line-height:1.4;box-shadow:3px 4px 0 rgba(0,0,0,.4)}
+#front .say i{position:absolute;bottom:-11px;width:16px;height:16px;margin-left:-8px;background:#f6ecd2;border-right:3px solid #1f130b;border-bottom:3px solid #1f130b;transform:rotate(45deg)}
+#front .petsay{position:fixed;z-index:21;pointer-events:none}
+#front .pet{position:fixed;z-index:20;width:150px;height:170px;padding:0;border:0;background:transparent;touch-action:none}
+#front .pet:focus-visible{outline:3px solid #d8b36a}
+#front .pet span{position:absolute;left:-15px;top:-5px;width:180px;height:180px;background:url(img/pet.webp) 0 0/1440px 900px no-repeat;pointer-events:none}
+#front.desk.haspet .wrap{padding-bottom:200px}
+#front .pal{position:absolute;right:20px;bottom:0;width:260px;height:260px;background:url(img/pet.webp) 0 0/2080px 1300px no-repeat;animation:stand 14s step-end infinite}
+#front .floaty{animation:float 9s ease-in-out infinite}
+@keyframes stand{0%,25%,50%,75%,100%{background-position:0 0}12.5%,37.5%{background-position:-260px 0}62.5%{background-position:-520px 0}87.5%{background-position:-780px 0}}
+@keyframes float{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -6px;rotate:1deg}}
+#front .dim{position:fixed;inset:0;z-index:30;background:rgba(10,5,2,.65);animation:fade .7s ease-out both}
+#front .sheet{position:fixed;z-index:31;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:32px;border:14px solid #6b4a2b;border-radius:8px 20px 20px 8px;background:#f1e6c8;color:#4a3320;text-align:center;font:600 28px 'Prompt',sans-serif;overflow-wrap:anywhere;animation:fade .2s linear .8s both}
+@keyframes fade{from{opacity:0}}
+#front.warpin .wrap>*{animation:warpIn .7s ease-out}
+@keyframes warpIn{from{transform:scale(1.35);filter:blur(10px);opacity:0}}
+@media (prefers-reduced-motion: reduce){#front .pal,#front .floaty,#front.warpin .wrap>*{animation:none}}

@@ -4,6 +4,8 @@ import { SITE_NAME } from './config.js';
 import { LOGO } from './deco.js';
 import { busy, esc, page, toast } from './ui.js';
 import { formatInvite } from './logic.js';
+import { openBook, warp } from './fx.js';
+import { startPet } from './pet.js';
 
 const COVERS = ['red', 'navy', 'green', 'brown', 'purple', 'black'];
 let asPlayer = false; // DM กดสลับดูแบบผู้เล่นได้
@@ -14,6 +16,9 @@ export async function render({ ctx, alive, go }) {
   if (!alive()) return;
   const wrap = root.querySelector('.wrap');
   const canDm = !!ctx.profile?.can_dm;
+
+  let stopPet = null;
+  root.cleanup = () => stopPet?.();
 
   const draw = () => {
     const dm = canDm && !asPlayer;
@@ -40,6 +45,10 @@ export async function render({ ctx, alive, go }) {
       </div>
       ${dm ? '<p class="foot">โลก = ห้องของ DM แต่ละคน ผู้เล่นเข้าด้วยรหัสเชิญ</p>' : ''}
       ${canDm ? `<button type="button" class="ghost switch">${dm ? 'ดูแบบผู้เล่น (ตัวละครของฉัน)' : 'กลับไปโลกของฉัน (DM)'}</button>` : ''}`;
+    stopPet?.();
+    stopPet = dm ? null : startPet(root, !list.length);
+    root.classList.toggle('haspet', !dm);
+    wrap.querySelectorAll('a.bk').forEach((a) => a.addEventListener('click', (e) => (dm ? warp : openBook)(e, root, (href) => { location.hash = href; })));
     wrap.querySelector('[data-out]').addEventListener('click', async () => { await api.signOut(); go('#/login'); });
     wrap.querySelector('.switch')?.addEventListener('click', () => { asPlayer = !asPlayer; draw(); });
     const form = wrap.querySelector('form');

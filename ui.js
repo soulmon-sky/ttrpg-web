@@ -38,6 +38,11 @@ export function fullScreen(cls, html) {
   d.className = cls;
   d.innerHTML = html;
   document.body.classList.add('front-open');
+  if (document.body.dataset.warp) {
+    delete document.body.dataset.warp;
+    d.classList.add('warpin');
+    d.addEventListener('animationend', (e) => { if (e.animationName === 'warpIn') d.classList.remove('warpin'); });
+  }
   document.body.appendChild(d);
   return d;
 }
