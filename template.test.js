@@ -13,4 +13,10 @@ assert.deepEqual([s.data.condClasses, s.data.fields, s.visible], [['c1', 'c2'], 
 assert.deepEqual(readTemplate(csv('item', { ชื่อ: 'ดาบ', 'คลาสที่ใช้ได้': 'ก' }), 'item', env)[0].data, { who: 'class', whoList: ['c1'] });
 assert.throws(() => readTemplate('x,y\n1,2', 'race', env));
 assert.throws(() => readTemplate(csv('skill', { ชื่อ: 'x', 'คลาสที่ใช้ได้': 'ไม่มี' }), 'skill', env));
+{
+  const row = { 'ชื่อ': 'ค', 'ช่องเวทต่อเลเวล': '1:4:2|3:1:4,2' };
+  const h = head('class');
+  const out = readTemplate(h.join(',') + '\n' + h.map((c) => `"${row[c] || ''}"`).join(','), 'class', { stats: [], races: new Map(), classes: new Map(), newId: () => 'x' });
+  assert.deepEqual(out[0].data.slots, [{ level: '1', pick: '4', use: ['2'] }, { level: '3', pick: '1', use: ['4', '2'] }]);
+}
 console.log('template ok');

@@ -92,8 +92,16 @@ export function coverRect(w, h) {
 // ---- กฎของโลก ----
 export const numberList = (s) => String(s).split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
 
-const STEPS = [['เผ่า', 'เลือกจากรายการเผ่า'], ['คลาส/อาชีพ', 'เลือกจากรายการคลาส'], ['พื้นหลัง', 'เลือกจากรายการ (ซ่อนได้)'], ['ค่าพลัง', 'วางชุดตัวเลขของโลก'], ['ทักษะ', 'ได้อัตโนมัติ + เลือกเพิ่ม'], ['สกิล / เวท', 'เลือกตามจำนวนช่อง'], ['สรุป', 'แล้วไปเขียนประวัติ']];
+const STEPS = [['เผ่า', 'เลือกจากรายการเผ่า'], ['คลาส/อาชีพ', 'เลือกจากรายการคลาส'], ['พื้นหลัง', 'เลือกจากรายการ (ซ่อนได้)'], ['ค่าพลัง', 'แจกแต้มตามกฎของโลก'], ['ทักษะ', 'ได้อัตโนมัติ + เลือกเพิ่ม'], ['สกิล / เวท', 'เลือกตามจำนวนช่อง'], ['สรุป', 'แล้วไปเขียนประวัติ']];
+// แถวในตารางค่าพลัง ↔ ที่เก็บในกฎของโลก (โลกที่ยังไม่ตั้ง เติม 6 ค่าแบบชีตเดิมให้)
+export const loadStats = (r) => (r.stats.length ? r.stats : ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'])
+  .map((name) => ({ name, start: r.statStart[name] ?? 8, max: r.statMax[name] ?? 20 }));
+export const saveStats = (rows) => {
+  const named = rows.filter((s) => s.name);
+  const pick = (k) => Object.fromEntries(named.map((s) => [s.name, s[k]]));
+  return { stats: [...new Set(named.map((s) => s.name))], statStart: pick('start'), statMax: pick('max') };
+};
 export const parseRules = (r = {}) => ({
-  stats: [], set: [15, 14, 13, 12, 10, 8], hpStat: '', skillSlots: 2, spellSlots: 0, itemSlots: 4, levels: [],
+  stats: [], statStart: {}, statMax: {}, points: 24, hpStat: '', skillSlots: 2, spellSlots: 0, itemSlots: 4, levels: [],
   steps: STEPS.map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
 });

@@ -4,7 +4,7 @@ const TAIL = ['ช่องเพิ่ม (ชื่อ=ค่า)', 'ลิง
 const USE = ['เลเวลขั้นต่ำ', 'ค่า/ลูกเต๋า', 'คลาสที่ใช้ได้', 'เผ่าที่ใช้ได้'];
 const COLS = {
   race: ['เผ่าแม่', 'ค่าพลังที่ 1', 'โบนัส 1', 'ค่าพลังที่ 2', 'โบนัส 2', 'ความเร็วเดิน', 'ช่องสกิล +', 'ช่องเวท +', 'ความสามารถทั่วไป', 'ข้อดี', 'ข้อเสีย'],
-  class: ['เต๋าเลือด', 'เลือกทักษะได้', 'เผ่าที่ใช้ได้'],
+  class: ['เต๋าเลือด', 'เลือกทักษะได้', 'เผ่าที่ใช้ได้', 'ช่องเวทต่อเลเวล'],
   skill: USE,
   spell: USE,
   item: ['ค่า/ลูกเต๋า', 'ซ้อนได้', 'คลาสที่ใช้ได้'],
@@ -40,7 +40,7 @@ export const readTemplate = (text, kind, env) => {
   const [first, ...rows] = parseCsv(text);
   const cols = (first || []).map((c) => c.trim());
   const want = head(kind);
-  if (cols[0] !== want[0] || want.some((c) => !cols.includes(c))) throw new Error('ไฟล์ไม่ตรงแม่แบบของหมวดนี้ ให้เช็กว่าเลือกไฟล์ถูกหมวด');
+  if (cols[0] !== want[0] || want.some((c) => c !== 'ช่องเวทต่อเลเวล' && !cols.includes(c))) throw new Error('ไฟล์ไม่ตรงแม่แบบของหมวดนี้ ให้เช็กว่าเลือกไฟล์ถูกหมวด');
   if (!rows.length) throw new Error('ในไฟล์ยังไม่มีข้อมูล');
   if (rows.length > 600) throw new Error('อัปโหลดได้ครั้งละไม่เกิน 600 รายการ');
   const races = new Map(env.races);
@@ -63,6 +63,13 @@ export const readTemplate = (text, kind, env) => {
     if (at('เต๋าเลือด')) data.die = at('เต๋าเลือด').replace(/^d/i, '');
     if (at('เลือกทักษะได้')) data.choose = at('เลือกทักษะได้');
     if (at('ซ้อนได้') === 'ได้') data.stack = '1';
+    // ช่องเวทต่อเลเวล: เลเวล:เลือกเพิ่ม:ครั้งระดับ1,ระดับ2,...
+    const slots = list(at('ช่องเวทต่อเลเวล')).map((t) => {
+      const [level, pick = '', use = ''] = t.split(':').map((x) => x.trim());
+      if (!/^\d+$/.test(level)) fail('ช่องเวทต่อเลเวล ให้กรอกแบบ 1:4:2|2:1:3');
+      return { level, pick, use: use.split(',').map((x) => x.trim()).slice(0, 9) };
+    });
+    if (slots.length) data.slots = slots;
     const classes = list(at('คลาสที่ใช้ได้'));
     const byRace = list(at('เผ่าที่ใช้ได้'));
     const classIds = classes.map((c) => find(env.classes, c, 'คลาส'));

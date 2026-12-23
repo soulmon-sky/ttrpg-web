@@ -1,7 +1,7 @@
 // หน้าห้องของ DM (ตามแบบร่าง): หมวดข้อมูล / ขั้นตอนสร้างตัวละคร / กฎของโลก
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
-import { formatInvite, numberList, parseRules } from './logic.js';
+import { formatInvite, loadStats, saveStats, parseRules } from './logic.js';
 
 const HINT = {
   race: 'โบนัสค่าพลัง · เลือด · ช่องเพิ่ม · ทักษะที่ได้', class: 'เต๋าเลือด · ช่องเพิ่ม · ทักษะที่ได้และเลือกเพิ่ม',
@@ -17,6 +17,7 @@ export async function render({ ctx, alive, go, id }) {
   const [room, members, cats, entries] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id)]);
   if (!alive()) return;
   const rules = parseRules(room.rules);
+  let statRows = loadStats(rules);
   const save = async () => { await api.updateRoom(id, { rules }); };
   const wrap = root.querySelector('.wrap');
 
@@ -76,9 +77,12 @@ export async function render({ ctx, alive, go, id }) {
   const num = (name, value, label) => `<input name="${name}" inputmode="numeric" value="${esc(value)}" aria-label="${label}">`;
   const rulesTab = () => `
     <form class="rules list">
-      <label><span>ชื่อค่าพลัง (คั่นด้วย ,)</span><input name="stats" value="${esc(rules.stats.join(', '))}" placeholder="พิมพ์ชื่อค่าพลังของโลกคุณ"></label>
-      <label><span>ชุดตัวเลขค่าพลัง</span><input name="set" value="${esc(rules.set.join(', '))}"></label>
-      <label><span>ค่าพลังที่ช่วยเลือด</span><select name="hpStat"><option value="">ไม่ใช้</option>${rules.stats.map((s) => `<option ${s === rules.hpStat ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      <b>ค่าพลัง <small>(ผู้เล่นแจกแต้มเอง · เพิ่ม 1 ใช้ 1 แต้ม)</small></b>
+      <div class="stats"><span>ชื่อ</span><span>เริ่มที่</span><span>สูงสุด</span><span></span>
+        ${statRows.map((s, i) => `<input name="sn${i}" value="${esc(s.name)}" maxlength="20" aria-label="ชื่อค่าพลัง">${num('ss' + i, s.start, 'ค่าเริ่มต้น')}${num('sm' + i, s.max, 'ค่าสูงสุด')}<button type="button" class="small danger" data-delstat="${i}" aria-label="ลบค่าพลัง">✕</button>`).join('')}</div>
+      <button type="button" class="dash" data-addstat>+ เพิ่มค่าพลัง</button>
+      <label><span>แต้มให้แจก</span>${num('points', rules.points, 'แต้มให้แจก')}</label>
+      <label><span>ค่าพลังที่ช่วยเลือด</span><select name="hpStat"><option value="">ไม่ใช้</option>${statRows.map((r) => r.name).filter(Boolean).map((s) => `<option ${s === rules.hpStat ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
       <label><span>ช่องสกิลพื้นฐาน</span>${num('skillSlots', rules.skillSlots, 'ช่องสกิล')}</label>
       <label><span>ช่องเวทพื้นฐาน</span>${num('spellSlots', rules.spellSlots, 'ช่องเวท')}</label>
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>
@@ -92,8 +96,10 @@ export async function render({ ctx, alive, go, id }) {
   const readRules = (form) => {
     const f = new FormData(form);
     const n = (k) => String(f.get(k) || '').trim();
-    rules.stats = n('stats').split(',').map((s) => s.trim()).filter(Boolean);
-    rules.set = numberList(n('set'));
+    const int = (k) => Math.max(0, parseInt(n(k), 10) || 0);
+    statRows = statRows.map((_, i) => ({ name: n('sn' + i), start: int('ss' + i), max: Math.max(int('ss' + i), int('sm' + i)) }));
+    Object.assign(rules, saveStats(statRows));
+    rules.points = int('points');
     rules.hpStat = n('hpStat');
     for (const k of ['skillSlots', 'spellSlots', 'itemSlots']) rules[k] = Math.max(0, parseInt(n(k), 10) || 0);
     rules.levels = rules.levels.map((l, i) => ({ level: l.level, skill: n('a' + i), spell: n('b' + i), stat: n('c' + i) }));
@@ -153,6 +159,8 @@ export async function render({ ctx, alive, go, id }) {
       if (t) { s.push({ title: t, kind: 'ขั้นตอนที่ตั้งเอง' }); return stepsChanged(); }
     });
     const form = wrap.querySelector('.rules');
+    on('[data-addstat]', () => { readRules(form); statRows.push({ name: '', start: 8, max: 20 }); draw(); });
+    on('[data-delstat]', (b) => { readRules(form); statRows.splice(+b.dataset.delstat, 1); Object.assign(rules, saveStats(statRows)); draw(); });
     on('[data-addlevel]', () => {
       readRules(form);
       rules.levels.push({ level: (rules.levels.at(-1)?.level || 1) + 1, skill: '', spell: '', stat: '' });
@@ -163,8 +171,7 @@ export async function render({ ctx, alive, go, id }) {
       busy(form.querySelector('[type=submit]'), async () => {
         readRules(form);
         await save(); draw();
-        const short = rules.stats.length > rules.set.length;
-        toast(short ? 'บันทึกแล้ว แต่ตัวเลขมีน้อยกว่าจำนวนค่าพลัง' : 'บันทึกกฎแล้ว', short);
+        toast('บันทึกกฎแล้ว');
       });
     });
   }

@@ -203,3 +203,7 @@ body{margin:0;background:#211008}
 #front .side .line>span{width:auto}
 #front .side .line input.num{flex:0 0 72px;min-height:40px;box-sizing:border-box;border:2px solid #1f130b;background:#faf3df;padding:0 8px;font:inherit}
 #front .side .line{display:flex;align-items:center;gap:8px;font-weight:700}#front .side .line input.num{width:72px}
+
+#front .stats{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+#front .slotgrid{display:grid;gap:4px;align-items:center;font-size:13px;overflow-x:auto}
+#front .stats input,#front .rules .slotgrid input{width:100%;min-width:0}

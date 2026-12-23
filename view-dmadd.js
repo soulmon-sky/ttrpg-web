@@ -41,6 +41,18 @@ export async function render({ ctx, alive, go, id, qs }) {
       + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : '')
     : '<em class="muted">ตั้งชื่อค่าพลังในแถบ "กฎของโลก" ก่อน</em>');
   const slotBoxes = () => `<b>ช่องสกิล +</b>${box('skillSlots', 'ช่องสกิลเพิ่ม', '0', 'num')}<b>ช่องเวท +</b>${box('spellSlots', 'ช่องเวทเพิ่ม', '0', 'num')}`;
+  // ตารางช่องเวทของคลาส: แถว = เลเวลตัวละคร, คอลัมน์ = ระดับเวท
+  const width = () => Math.max(3, ...d.slots.map((r) => r.use.length));
+  let cols = 0;
+  const slotTable = () => {
+    d.slots ||= [];
+    cols = Math.max(cols, width());
+    const cell = (i, key, v, aria) => `<input inputmode="numeric" data-sl="${i}" data-key="${key}" value="${esc(v ?? '')}" aria-label="${aria}">`;
+    return `<b>ช่องเวทต่อเลเวล <small>(เลือกเพิ่ม = ได้เวทใหม่กี่บท · ระดับ = ร่ายได้กี่ครั้ง · เว้นว่าง = ไม่มี)</small></b>
+      ${d.slots.length ? `<div class="slotgrid" style="grid-template-columns:repeat(${cols + 2},minmax(52px,1fr)) 40px"><span>เลเวล</span><span>เลือกเพิ่ม</span>${Array.from({ length: cols }, (_, n) => `<span>ระดับ ${n + 1}</span>`).join('')}<span></span>
+        ${d.slots.map((r, i) => cell(i, 'level', r.level, 'เลเวล') + cell(i, 'pick', r.pick, 'เลือกเวทเพิ่ม') + Array.from({ length: cols }, (_, n) => cell(i, n, r.use[n], `ร่ายระดับ ${n + 1}`)).join('') + `<button type="button" class="small danger" data-slrm="${i}" aria-label="ลบแถว">✕</button>`).join('')}</div>` : ''}
+      <div class="line"><button type="button" class="dash" data-sladd>+ เพิ่มเลเวล</button>${d.slots.length && cols < 9 ? '<button type="button" class="dash" data-slcol>+ ระดับเวทสูงขึ้น</button>' : ''}</div>`;
+  };
   const COLORS = [['', 'ไม่มีสี'], ['good', 'เขียว (ข้อดี)'], ['bad', 'แดง (ข้อเสีย)']];
   const traits = () => `<b>ข้อความผลของเผ่า</b>
     ${d.traits.map((t, i) => `<div class="custom"><select data-tc="${i}" aria-label="สี">${COLORS.map(([v, n]) => `<option value="${v}" ${t.color === v ? 'selected' : ''}>${n}</option>`).join('')}</select><i class="dot ${esc(t.color)}" aria-hidden="true"></i><input data-tt="${i}" value="${esc(t.text)}" placeholder="ความสามารถ / ข้อดี / ข้อเสีย" aria-label="ข้อความ"><button type="button" class="small danger" data-trm="${i}" aria-label="ลบข้อ">✕</button></div>`).join('')}
@@ -77,7 +89,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   const FIELDS = {
     race: () => bonus(true) + line('ความเร็วเดิน', box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
     class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus() + line('ช่องเพิ่ม', slotBoxes())
-      + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof'),
+      + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + slotTable(),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
       + select('stack', 'ซ้อนกันได้ไหม', [['', 'ไม่ได้ (ชิ้นละ 1 ช่อง)'], ['1', 'ได้ (1 ช่อง ×จำนวน)']])
@@ -139,6 +151,14 @@ export async function render({ ctx, alive, go, id, qs }) {
       set[n.checked ? 'add' : 'delete'](n.value);
       d[n.dataset.list] = [...set];
     });
+    all('[data-sl]', 'input', (n) => {
+      const r = d.slots[n.dataset.sl], k = n.dataset.key;
+      if (k === 'level' || k === 'pick') r[k] = n.value;
+      else r.use = Array.from({ length: Math.max(r.use.length, +k + 1) }, (_, i) => (i === +k ? n.value : r.use[i] || ''));
+    });
+    all('[data-slrm]', 'click', (n) => { d.slots.splice(+n.dataset.slrm, 1); dirty = true; draw(); });
+    q('[data-sladd]')?.addEventListener('click', () => { d.slots.push({ level: String((+d.slots.at(-1)?.level || 0) + 1), pick: '', use: [] }); dirty = true; draw(); });
+    q('[data-slcol]')?.addEventListener('click', () => { cols++; draw(); });
     all('[data-fl]', 'input', (n) => { d.fields[n.dataset.fl].label = n.value; });
     all('[data-fv]', 'input', (n) => { d.fields[n.dataset.fv].value = n.value; });
     all('[data-rm]', 'click', (n) => { d.fields.splice(+n.dataset.rm, 1); draw(); });
