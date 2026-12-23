@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { parseRules } from './logic.js';
-import { template, readTemplate } from './template.js';
+import { template, readTemplate, mergeRows } from './template.js';
 
 export async function render({ ctx, alive, go, id, qs }) {
   const root = page();
@@ -63,7 +63,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     ${kind === 'item' ? '' : line('ใช้ได้เมื่อ', box('condLevel', 'เลเวลขั้นต่ำ', 'เลเวลขั้นต่ำ') + pickOne('condClass', 'คลาส', 'class') + pickOne('condRace', 'เผ่า', 'race'))}
     ${line('ปาร์ตี้', (rules.parties || []).map((p) => `<label class="tick"><input type="checkbox" data-list="parties" value="${esc(p.id)}" ${(d.parties || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') + '<button type="button" class="small" data-party>+ ปาร์ตี้</button><em class="muted">ไม่ติ๊ก = ทุกปาร์ตี้</em>')}
     <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็น' : '○ ซ่อนจากผู้เล่น'}</button></fieldset>`;
-  const fileHelp = '<fieldset><legend>อัปโหลดไฟล์แม่แบบ</legend><p class="muted">1. กดโหลดไฟล์แม่แบบ (ชีต)<br>2. กรอกเอง หรือให้ AI ช่วยแปลงข้อมูลลงแบบ (หลายข้อในช่องเดียวคั่นด้วย |) แล้วบันทึกเป็น CSV<br>3. อัปโหลด แล้วดูรายการก่อนกดยืนยัน</p></fieldset>';
+  const fileHelp = '<fieldset><legend>อัปโหลดไฟล์แม่แบบ</legend><p class="muted">1. กดโหลดไฟล์แม่แบบ (ชีต)<br>2. กรอกเอง หรือให้ AI ช่วยแปลงข้อมูลลงแบบ (หลายข้อในช่องเดียวคั่นด้วย |) แล้วบันทึกเป็น CSV<br>3. อัปโหลด แล้วดูรายการก่อนกดยืนยัน<br>ชื่อซ้ำกับของเดิมจะถูกทับ ช่องที่เว้นว่างจะคงของเดิมไว้</p></fieldset>';
   const fileButtons = '<button type="button" class="small" data-up>อัปโหลดไฟล์แม่แบบ</button><button type="button" class="small" data-down>โหลดไฟล์แม่แบบ</button><input type="file" accept=".csv,text/csv" data-file hidden>';
   const raceSide = () => {
     const subs = old ? entries.filter((e) => e.data?.parent === old.id) : [];
@@ -220,17 +220,14 @@ export async function render({ ctx, alive, go, id, qs }) {
       if (!file) return;
       if (file.size > 2000000) throw new Error('ไฟล์ใหญ่เกินไป');
       const names = (kind) => new Map(entries.filter((x) => kindOf(x) === kind && !x.data?.parent).map((x) => [x.name, x.id]));
-      const rows = readTemplate(await file.text(), cat.kind, { stats: rules.stats, races: names('race'), classes: names('class'), newId: () => crypto.randomUUID() });
-      // ชื่อที่มีอยู่แล้วในหมวดนี้ข้ามไป อัปโหลดซ้ำจะได้ไม่เบิ้ล
-      const have = new Map(entries.filter((x) => x.category_id === catId).map((x) => [x.name, x.id]));
-      const moved = new Map(rows.filter((r) => have.has(r.name)).map((r) => [r.id, have.get(r.name)]));
-      const fresh = rows.filter((r) => !have.has(r.name));
-      for (const r of fresh) if (moved.has(r.data.parent)) r.data.parent = moved.get(r.data.parent);
-      if (!fresh.length) throw new Error('ทุกชื่อในไฟล์มีอยู่ในหมวดนี้แล้ว');
-      const skipped = rows.length - fresh.length;
-      if (!confirm(`จะเพิ่ม ${fresh.length} รายการเข้า "${cat.name}"${skipped ? ` (ข้ามชื่อซ้ำ ${skipped})` : ''}\n${fresh.map((r) => r.name).join(', ').slice(0, 700)}`)) return;
-      await api.addEntries(fresh.map((r, n) => ({ ...r, room_id: id, category_id: catId, sort: entries.length + n + 1 })));
-      toast(`เพิ่มแล้ว ${fresh.length} รายการ`); go(back);
+      const notes = new Set();
+      const rows = readTemplate(await file.text(), cat.kind, { stats: rules.stats, races: names('race'), classes: names('class'), newId: () => crypto.randomUUID(), warn: (t) => notes.add(t) });
+      const { out, added, replaced } = mergeRows(rows, entries.filter((x) => x.category_id === catId), { room_id: id, category_id: catId, sort: entries.length });
+      if (!out.length) throw new Error([...notes][0] || 'ไม่มีแถวที่ใส่ได้');
+      const skipped = notes.size ? `\n\nที่เว็บข้าม/อ่านไม่ออก ${notes.size} อย่าง:\n${[...notes].slice(0, 8).join('\n')}` : '';
+      if (!confirm(`หมวด "${cat.name}": เพิ่มใหม่ ${added} · ทับของเดิม ${replaced}${skipped}\n\n${out.map((r) => r.name).join(', ').slice(0, 500)}`)) return;
+      await api.saveEntries(out);
+      toast(`เพิ่มใหม่ ${added} · ทับ ${replaced} รายการ`); go(back);
     }));
   }
   draw();

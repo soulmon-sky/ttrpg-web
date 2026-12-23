@@ -60,7 +60,7 @@ export const entries = async (roomId) => {
   }
 };
 export const addEntry = (row) => q(sb.from('entries').insert(row).select().single());
-export const addEntries = (rows) => q(sb.from('entries').insert(rows));
+export const saveEntries = (rows) => q(sb.from('entries').upsert(rows)); // id ซ้ำ = ทับ
 export const updateEntry = (id, patch) => q(sb.from('entries').update(patch).eq('id', id));
 export const deleteEntry = (id) => q(sb.from('entries').delete().eq('id', id));
 
