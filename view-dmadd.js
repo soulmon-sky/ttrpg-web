@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { parseRules } from './logic.js';
-import { template, readRaces } from './template.js';
+import { template, readTemplate } from './template.js';
 
 export async function render({ ctx, alive, go, id, qs }) {
   const root = page();
@@ -51,6 +51,8 @@ export async function render({ ctx, alive, go, id, qs }) {
     ${kind === 'item' ? '' : line('ใช้ได้เมื่อ', box('condLevel', 'เลเวลขั้นต่ำ', 'เลเวลขั้นต่ำ') + pickOne('condClass', 'คลาส', 'class') + pickOne('condRace', 'เผ่า', 'race'))}
     ${line('ปาร์ตี้', (rules.parties || []).map((p) => `<label class="tick"><input type="checkbox" data-list="parties" value="${esc(p.id)}" ${(d.parties || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') + '<button type="button" class="small" data-party>+ ปาร์ตี้</button><em class="muted">ไม่ติ๊ก = ทุกปาร์ตี้</em>')}
     <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็น' : '○ ซ่อนจากผู้เล่น'}</button></fieldset>`;
+  const fileHelp = '<fieldset><legend>อัปโหลดไฟล์แม่แบบ</legend><p class="muted">1. กดโหลดไฟล์แม่แบบ (ชีต)<br>2. กรอกเอง หรือให้ AI ช่วยแปลงข้อมูลลงแบบ (หลายข้อในช่องเดียวคั่นด้วย |) แล้วบันทึกเป็น CSV<br>3. อัปโหลด แล้วดูรายการก่อนกดยืนยัน</p></fieldset>';
+  const fileButtons = '<button type="button" class="small" data-up>อัปโหลดไฟล์แม่แบบ</button><button type="button" class="small" data-down>โหลดไฟล์แม่แบบ</button><input type="file" accept=".csv,text/csv" data-file hidden>';
   const raceSide = () => {
     const subs = old ? entries.filter((e) => e.data?.parent === old.id) : [];
     const specials = entries.filter((e) => kindOf(e) === 'class' && e.data?.special);
@@ -65,7 +67,7 @@ export async function render({ ctx, alive, go, id, qs }) {
         ${specials.map((e) => `<label class="tick"><input type="checkbox" data-list="special" value="${e.id}" ${(d.special || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<p class="muted">ยังไม่มีคลาสพิเศษ</p>'}
         ${classCat ? '<button type="button" class="dash" data-then="special">+ สร้างคลาสพิเศษ</button>' : ''}
       </fieldset>
-      <fieldset><legend>อัปโหลดไฟล์แม่แบบ</legend><p class="muted">1. กดโหลดไฟล์แม่แบบ (ชีต)<br>2. กรอกเอง หรือให้ AI ช่วยแปลงข้อมูลลงแบบ (หลายข้อในช่องเดียวคั่นด้วย |) แล้วบันทึกเป็น CSV<br>3. อัปโหลด แล้วดูรายการก่อนกดยืนยัน</p></fieldset>
+      ${fileHelp}
     </div>`;
   };
   const preview = () => {
@@ -101,7 +103,7 @@ export async function render({ ctx, alive, go, id, qs }) {
       <a class="ghost" href="${back}">← กลับห้อง</a>
       <form class="board wide">
         <div class="head"><div><div class="kicker">${old ? 'EDIT' : 'NEW ENTRY'}</div><h1>${old ? 'แก้ไขข้อมูล' : isRace ? 'เพิ่มข้อมูล' : 'เพิ่มข้อมูลใหม่'}${what ? ': ' + what : ''}</h1></div>
-          <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}${isRace ? '<button type="button" class="small" data-up>อัปโหลดไฟล์แม่แบบ</button><button type="button" class="small" data-down>โหลดไฟล์แม่แบบ</button><input type="file" accept=".csv,text/csv" data-file hidden>' : `<a class="small" href="${back}">ยกเลิก</a>`}<button type="submit" class="main">บันทึก</button></div></div>
+          <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}${old ? '' : fileButtons}${isRace ? '' : `<a class="small" href="${back}">ยกเลิก</a>`}<button type="submit" class="main">บันทึก</button></div></div>
         <div class="cols"><div class="rules">
           ${isRace
             ? `<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
@@ -110,7 +112,7 @@ export async function render({ ctx, alive, go, id, qs }) {
           ${isRace ? conditions(cat.kind)
             : common() + conditions(cat?.kind)}
         </div>
-        ${isRace ? (d.parent ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div></div>`}
+        ${isRace ? (d.parent ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
         </div>
       </form>`;
     bind();
@@ -183,10 +185,11 @@ export async function render({ ctx, alive, go, id, qs }) {
       d.parties = [...(d.parties || []), made.id];
       draw();
     }));
+    const cat = cats.find((c) => c.id === catId);
     q('[data-down]')?.addEventListener('click', () => {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([template()], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'แม่แบบเผ่า.csv';
+      a.href = URL.createObjectURL(new Blob([template(cat.kind)], { type: 'text/csv;charset=utf-8' }));
+      a.download = `แม่แบบ ${cat.name.replace(/[\\/]/g, ' ')}.csv`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
@@ -195,12 +198,19 @@ export async function render({ ctx, alive, go, id, qs }) {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (file.size > 500000) throw new Error('ไฟล์ใหญ่เกินไป');
-      const list = readRaces(await file.text(), rules.stats);
-      const taken = new Set(entries.filter((x) => x.category_id === catId).map((x) => x.name));
-      if (!confirm(`จะเพิ่ม ${list.length} รายการ:\n${list.map((r) => r.name + (taken.has(r.name) ? ' (ชื่อซ้ำ)' : '')).join(', ').slice(0, 900)}`)) return;
-      for (const [n, r] of list.entries()) await api.addEntry({ ...r, description: '', visible, room_id: id, category_id: catId, sort: entries.length + n + 1 });
-      toast(`เพิ่มแล้ว ${list.length} รายการ`); go(back);
+      if (file.size > 2000000) throw new Error('ไฟล์ใหญ่เกินไป');
+      const names = (kind) => new Map(entries.filter((x) => kindOf(x) === kind && !x.data?.parent).map((x) => [x.name, x.id]));
+      const rows = readTemplate(await file.text(), cat.kind, { stats: rules.stats, races: names('race'), classes: names('class'), newId: () => crypto.randomUUID() });
+      // ชื่อที่มีอยู่แล้วในหมวดนี้ข้ามไป อัปโหลดซ้ำจะได้ไม่เบิ้ล
+      const have = new Map(entries.filter((x) => x.category_id === catId).map((x) => [x.name, x.id]));
+      const moved = new Map(rows.filter((r) => have.has(r.name)).map((r) => [r.id, have.get(r.name)]));
+      const fresh = rows.filter((r) => !have.has(r.name));
+      for (const r of fresh) if (moved.has(r.data.parent)) r.data.parent = moved.get(r.data.parent);
+      if (!fresh.length) throw new Error('ทุกชื่อในไฟล์มีอยู่ในหมวดนี้แล้ว');
+      const skipped = rows.length - fresh.length;
+      if (!confirm(`จะเพิ่ม ${fresh.length} รายการเข้า "${cat.name}"${skipped ? ` (ข้ามชื่อซ้ำ ${skipped})` : ''}\n${fresh.map((r) => r.name).join(', ').slice(0, 700)}`)) return;
+      await api.addEntries(fresh.map((r, n) => ({ ...r, room_id: id, category_id: catId, sort: entries.length + n + 1 })));
+      toast(`เพิ่มแล้ว ${fresh.length} รายการ`); go(back);
     }));
   }
   draw();

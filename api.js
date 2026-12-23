@@ -49,9 +49,18 @@ export const addCategory = (row) => q(sb.from('categories').insert(row).select()
 export const updateCategory = (id, patch) => q(sb.from('categories').update(patch).eq('id', id));
 export const deleteCategory = (id) => q(sb.from('categories').delete().eq('id', id));
 
-export const entries = (roomId) =>
-  q(sb.from('entries').select('*').eq('room_id', roomId).order('sort').order('created_at'));
+export const entries = async (roomId) => {
+  const all = [];
+  // Supabase returns at most 1000 rows per request
+  for (;;) {
+    const page = await q(sb.from('entries').select('*').eq('room_id', roomId)
+      .order('sort').order('created_at').order('id').range(all.length, all.length + 999));
+    all.push(...page);
+    if (page.length < 1000) return all;
+  }
+};
 export const addEntry = (row) => q(sb.from('entries').insert(row).select().single());
+export const addEntries = (rows) => q(sb.from('entries').insert(rows));
 export const updateEntry = (id, patch) => q(sb.from('entries').update(patch).eq('id', id));
 export const deleteEntry = (id) => q(sb.from('entries').delete().eq('id', id));
 
