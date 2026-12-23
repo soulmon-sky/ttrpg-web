@@ -138,3 +138,27 @@ body{margin:0;background:#211008}
 #front.warpin .wrap>*{animation:warpIn .7s ease-out}
 @keyframes warpIn{from{transform:scale(1.35);filter:blur(10px);opacity:0}}
 @media (prefers-reduced-motion: reduce){#front .pal,#front .floaty,#front.warpin .wrap>*{animation:none}}
+
+/* หน้าเพิ่มข้อมูล (หน้า 13 / 17 ในแบบร่าง) */
+#front .board.wide{flex-basis:100%;max-width:1080px}
+#front .cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+#front .cols>.rules{flex:1 1 460px;min-width:0}
+#front .side{flex:1 1 280px;max-width:360px;min-width:0;display:flex;flex-direction:column;gap:14px}
+#front fieldset{margin:0;padding:10px 12px;display:flex;flex-direction:column;gap:10px;min-width:0;border:2px solid #b9a373;background:#faf2dc}
+#front legend{font-weight:700;padding:0 4px}
+#front .side label:not(.tick){display:flex;align-items:center;gap:8px;font-weight:700}
+#front .side label:not(.tick) input{width:80px;min-height:40px;border:2px solid #1f130b;background:#faf3df;padding:0 8px;font:inherit}
+#front .side .tick{display:flex;gap:8px;align-items:center}
+#front .side .custom{justify-content:space-between;align-items:center}
+#front .custom select{flex:0 0 130px!important}
+#front .dot{flex:none;align-self:center;width:12px;height:12px;border-radius:50%;border:2px solid #5a4328}
+#front .dot.good{background:#3f7d2a;border-color:#3f7d2a}
+#front .dot.bad{background:#a32020;border-color:#a32020}
+#front .preview{padding:12px;background:#faf2dc;border:2px solid #b9a373;box-shadow:3px 4px 0 rgba(0,0,0,.25);transform:rotate(1deg);overflow-wrap:anywhere}
+#front .preview>b{display:block;font-size:18px}
+#front .preview img{width:100%;max-height:160px;object-fit:cover}
+#front .preview>div{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #b9a373;padding:4px 0}
+#front .worldbtns{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
+#front .worldcard button.danger{background:#e6b9b0;color:#5a1a12}
+#front .rules fieldset>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#front .rules fieldset>label:not(.tick)>span{width:160px}

@@ -36,6 +36,9 @@ export const joinRoom = (code) => q(sb.rpc('join_room', { code }));
 export const getRoom = (id) => q(sb.from('rooms').select('id, name, invite_code, owner_id, rules').eq('id', id).single());
 export const members = (roomId) => q(sb.from('room_members').select('user_id, role, profiles(display_name)').eq('room_id', roomId).order('joined_at'));
 export const updateRoom = (id, patch) => q(sb.from('rooms').update(patch).eq('id', id));
+export const deleteRoom = async (id) => {
+  if (!(await q(sb.from('rooms').delete().eq('id', id).select('id'))).length) throw new Error('ลบไม่ได้ บัญชีนี้ไม่ใช่ DM ของโลกนี้');
+};
 export const myRole = async (roomId, uid) =>
   (await q(sb.from('room_members').select('role').eq('room_id', roomId).eq('user_id', uid).maybeSingle()))?.role || null;
 

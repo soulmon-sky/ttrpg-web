@@ -31,6 +31,7 @@ export async function render({ ctx, alive, go, id }) {
           <button type="button" class="pic" data-pic>${rules.image ? `<img src="${esc(rules.image)}" alt="">` : 'ภาพโลก (กดเพื่อใส่รูป)'}</button>
           <h2>${esc(room.name)}</h2>
           <div class="invite"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" class="small" data-copy>คัดลอก</button></div>
+          <div class="worldbtns"><button type="button" class="small" data-renameworld>แก้ชื่อโลก</button><button type="button" class="small danger" data-delworld>ลบโลก</button></div>
         </div>
         <div class="note"><b>ผู้เล่นในห้อง</b>
           ${players.map((m) => `<div class="row">${esc(m.profiles?.display_name || '')}</div>`).join('') || '<div class="muted">ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</div>'}
@@ -55,7 +56,7 @@ export async function render({ ctx, alive, go, id }) {
         ${cat ? `<div class="head"><div><b class="big">${esc(cat.name)}</b> <button type="button" class="small" data-rename>แก้ชื่อหมวด</button></div>
           <a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>` : ''}
         ${rows.map((r, i) => `<div class="entry"><i>${i + 1}</i>
-            <div><b>${esc(r.name)}</b><small>${esc(r.description || HINT[cat.kind])}</small></div>
+            <div><b>${esc(r.name)}${r.data?.parent ? ` <em>(เผ่าย่อยของ ${esc(entries.find((e) => e.id === r.data.parent)?.name || '?')})</em>` : r.data?.special === true ? ' <em>(คลาสพิเศษ)</em>' : ''}</b><small>${esc(r.description || HINT[cat.kind])}</small></div>
             ${r.data?.image ? `<img src="${esc(r.data.image)}" alt="">` : ''}
             <button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● ผู้เล่นเห็น' : '○ ซ่อนอยู่'}</button>
             <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
@@ -106,6 +107,19 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-pic]', async () => {
       const url = await pickImage(ctx.user.id);
       if (url) { rules.image = url; await save(); draw(); }
+    });
+    on('[data-renameworld]', async () => {
+      const name = prompt('ชื่อโลก', room.name)?.trim().slice(0, 60);
+      if (!name) return;
+      await api.updateRoom(id, { name });
+      room.name = name; draw();
+    });
+    on('[data-delworld]', async () => {
+      const typed = prompt(`ลบโลก "${room.name}" ถาวร\nข้อมูล ตัวละคร และสมาชิกในโลกนี้จะหายทั้งหมด กู้คืนไม่ได้\n\nพิมพ์ชื่อโลกให้ตรง เพื่อยืนยัน`);
+      if (typed === null) return;
+      if (typed.trim() !== room.name) return toast('ชื่อไม่ตรง ยังไม่ได้ลบ', true);
+      await api.deleteRoom(id);
+      toast('ลบโลกแล้ว'); go('#/');
     });
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
