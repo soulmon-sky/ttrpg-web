@@ -128,16 +128,16 @@ body{margin:0;background:#211008}
 #front .pet:focus-visible{outline:3px solid #d8b36a}
 #front .pet span{position:absolute;left:-15px;top:-5px;width:180px;height:180px;background:url(img/pet.webp) 0 0/1440px 900px no-repeat;pointer-events:none}
 #front.desk.haspet .wrap{padding-bottom:200px}
-#front .pal{position:absolute;right:20px;bottom:0;width:260px;height:260px;background:url(img/pet.webp) 0 0/2080px 1300px no-repeat;animation:stand 14s step-end infinite}
+#front .pal{position:absolute;right:20px;bottom:0;width:260px;height:260px;background:url(img/pet.webp) 0 0/2080px 1300px no-repeat;animation:stand 12s step-end infinite}
 #front .floaty{animation:float 9s ease-in-out infinite}
-@keyframes stand{0%,25%,50%,75%,100%{background-position:0 0}12.5%,37.5%{background-position:-260px 0}62.5%{background-position:-520px 0}87.5%{background-position:-780px 0}}
+@keyframes stand{0%,31.5%,55%,65%,90%,98%,100%{background-position:0 0}30%,63.5%,96.5%{background-position:-520px 0}45%{background-position:-260px 0}80%{background-position:-780px 0}}
 @keyframes float{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -6px;rotate:1deg}}
 #front .dim{position:fixed;inset:0;z-index:30;background:rgba(10,5,2,.65);animation:fade .7s ease-out both}
 #front .sheet{position:fixed;z-index:31;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:32px;border:14px solid #6b4a2b;border-radius:8px 20px 20px 8px;background:#f1e6c8;color:#4a3320;text-align:center;font:600 28px 'Prompt',sans-serif;overflow-wrap:anywhere;animation:fade .2s linear .8s both}
 @keyframes fade{from{opacity:0}}
 #front.warpin .wrap>*{animation:warpIn .7s ease-out}
 @keyframes warpIn{from{transform:scale(1.35);filter:blur(10px);opacity:0}}
-@media (prefers-reduced-motion: reduce){#front .pal,#front .floaty,#front.warpin .wrap>*{animation:none}}
+@media (prefers-reduced-motion: reduce){#front.warpin .wrap>*{animation:none}}
 
 /* หน้าเพิ่มข้อมูล (หน้า 13 / 17 ในแบบร่าง) */
 #front .board.wide{flex-basis:100%;max-width:1080px}
