@@ -80,7 +80,7 @@ export function render({ ctx, go }) {
   enter.addEventListener('click', () => { if (started === null) started = performance.now(); });
   enter.addEventListener('mouseenter', () => { hover = 1; });
   enter.addEventListener('mouseleave', () => { hover = 0; });
-  $('[data-out]').addEventListener('click', async () => { await api.signOut(); go('#/login'); });
+  $('[data-out]').addEventListener('click', async () => { await api.signOut(); go('#/'); });
 
   const draw = (now) => {
     frame = requestAnimationFrame(draw);

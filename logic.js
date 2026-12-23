@@ -88,3 +88,12 @@ export function coverRect(w, h) {
   const s = Math.min(w, h);
   return { sx: Math.floor((w - s) / 2), sy: Math.floor((h - s) / 2), s };
 }
+
+// ---- กฎของโลก ----
+export const numberList = (s) => String(s).split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+
+const STEPS = [['เผ่า', 'เลือกจากรายการเผ่า'], ['คลาส/อาชีพ', 'เลือกจากรายการคลาส'], ['พื้นหลัง', 'เลือกจากรายการ (ซ่อนได้)'], ['ค่าพลัง', 'วางชุดตัวเลขของโลก'], ['ทักษะ', 'ได้อัตโนมัติ + เลือกเพิ่ม'], ['สกิล / เวท', 'เลือกตามจำนวนช่อง'], ['สรุป', 'แล้วไปเขียนประวัติ']];
+export const parseRules = (r = {}) => ({
+  stats: [], set: [15, 14, 13, 12, 10, 8], hpStat: '', skillSlots: 2, spellSlots: 0, itemSlots: 4, levels: [],
+  steps: STEPS.map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
+});

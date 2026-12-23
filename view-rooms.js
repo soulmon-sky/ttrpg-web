@@ -1,16 +1,15 @@
 // หน้าโลกของฉัน (สมุดบนโต๊ะไม้ ตามแบบร่าง)
 import * as api from './api.js';
 import { SITE_NAME } from './config.js';
-import { FIREFLIES, LOGO } from './deco.js';
-import { busy, esc, fullScreen, toast } from './ui.js';
+import { LOGO } from './deco.js';
+import { busy, esc, page, toast } from './ui.js';
 import { formatInvite } from './logic.js';
 
 const COVERS = ['red', 'navy', 'green', 'brown', 'purple', 'black'];
 let asPlayer = false; // DM กดสลับดูแบบผู้เล่นได้
 
-export async function render({ el, ctx, alive, go }) {
-  el.innerHTML = '';
-  const root = fullScreen('login desk', `${FIREFLIES}<div class="shade" aria-hidden="true"></div><div class="wrap"></div>`);
+export async function render({ ctx, alive, go }) {
+  const root = page('worlds');
   const rows = (await api.myRooms(ctx.user.id)).filter((r) => r.rooms);
   if (!alive()) return;
   const wrap = root.querySelector('.wrap');
@@ -39,7 +38,8 @@ export async function render({ el, ctx, alive, go }) {
           </div>
         </form>
       </div>
-      ${canDm ? `<button type="button" class="ghost switch">${dm ? 'ดูแบบผู้เล่น' : 'กลับไปโลกของฉัน (DM)'}</button>` : ''}`;
+      ${dm ? '<p class="foot">โลก = ห้องของ DM แต่ละคน ผู้เล่นเข้าด้วยรหัสเชิญ</p>' : ''}
+      ${canDm ? `<button type="button" class="ghost switch">${dm ? 'ดูแบบผู้เล่น (ตัวละครของฉัน)' : 'กลับไปโลกของฉัน (DM)'}</button>` : ''}`;
     wrap.querySelector('[data-out]').addEventListener('click', async () => { await api.signOut(); go('#/login'); });
     wrap.querySelector('.switch')?.addEventListener('click', () => { asPlayer = !asPlayer; draw(); });
     const form = wrap.querySelector('form');

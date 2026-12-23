@@ -9,6 +9,7 @@ export function render({ go }) {
   const root = fullScreen('login', `${FIREFLIES}<div class="shade" aria-hidden="true"></div>
     <div class="wrap">
       <header>${LOGO}<span>${esc(SITE_NAME)}</span></header>
+      <a class="ghost enter" href="#/">← กลับหน้าแรก</a>
       <section class="hero">
         <div class="kicker">ยินดีต้อนรับ</div>
         <h1>เปิดสมุดของคุณ</h1>

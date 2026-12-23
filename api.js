@@ -33,7 +33,9 @@ export const myRooms = (uid) =>
   q(sb.from('room_members').select('role, rooms(id, name, invite_code, room_members(role))').eq('user_id', uid).order('joined_at', { ascending: false }));
 export const createRoom = (name) => q(sb.rpc('create_room', { room_name: name }));
 export const joinRoom = (code) => q(sb.rpc('join_room', { code }));
-export const getRoom = (id) => q(sb.from('rooms').select('id, name, invite_code, owner_id').eq('id', id).single());
+export const getRoom = (id) => q(sb.from('rooms').select('id, name, invite_code, owner_id, rules').eq('id', id).single());
+export const members = (roomId) => q(sb.from('room_members').select('user_id, role, profiles(display_name)').eq('room_id', roomId).order('joined_at'));
+export const updateRoom = (id, patch) => q(sb.from('rooms').update(patch).eq('id', id));
 export const myRole = async (roomId, uid) =>
   (await q(sb.from('room_members').select('role').eq('room_id', roomId).eq('user_id', uid).maybeSingle()))?.role || null;
 
@@ -60,8 +62,8 @@ export const deleteCharacter = (id) => q(sb.from('characters').delete().eq('id',
 
 // ---- รูปไอคอน ----
 export async function uploadIcon(blob, uid) {
-  const path = `${uid}/${crypto.randomUUID()}.png`;
-  const { error } = await sb.storage.from('icons').upload(path, blob, { contentType: 'image/png', cacheControl: '31536000' });
+  const path = `${uid}/${crypto.randomUUID()}.webp`;
+  const { error } = await sb.storage.from('icons').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
   if (error) throw error;
   return sb.storage.from('icons').getPublicUrl(path).data.publicUrl;
 }

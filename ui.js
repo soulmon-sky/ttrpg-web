@@ -1,3 +1,5 @@
+import { uploadIcon } from './api.js';
+import { FIREFLIES } from './deco.js';
 // ตัวช่วยเล็กๆ ของหน้าเว็บ
 
 export function esc(s) {
@@ -46,16 +48,33 @@ export function closeFullScreen() {
   document.body.classList.remove('front-open');
 }
 
+// หน้าบนโต๊ะไม้ (หิ่งห้อย + เงา + พื้นที่เนื้อหา)
+export function page(cls = '') {
+  return fullScreen(`login desk ${cls}`, `${FIREFLIES}<div class="shade" aria-hidden="true"></div><div class="wrap"></div>`);
+}
+
+// เลือกรูปจากเครื่อง ย่อให้เล็ก แล้วอัปโหลด (คืน null ถ้ากดยกเลิก)
+export function pickImage(uid) {
+  return new Promise((resolve, reject) => {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+    input.addEventListener('cancel', () => resolve(null));
+    input.addEventListener('change', async () => {
+      try {
+        const img = await createImageBitmap(input.files[0]);
+        const k = Math.min(1, 512 / Math.max(img.width, img.height));
+        const c = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob((blob) => uploadIcon(blob, uid).then(resolve, reject), 'image/webp', 0.85);
+      } catch (e) { reject(new Error('เปิดไฟล์รูปนี้ไม่ได้')); }
+    });
+    input.click();
+  });
+}
+
 // ปุ่มที่กดแล้วทำงานช้า: ล็อกปุ่มระหว่างทำ กันกดซ้ำ
 export async function busy(btn, fn) {
   if (btn) btn.disabled = true;
   try { return await fn(); }
   catch (e) { toast(thaiError(e), true); }
   finally { if (btn) btn.disabled = false; }
-}
-
-export function iconImg(url, cls = '') {
-  return url
-    ? `<img class="icon ${cls}" src="${esc(url)}" alt="" width="256" height="256">`
-    : `<span class="icon empty ${cls}">ไม่มีรูป</span>`;
 }
