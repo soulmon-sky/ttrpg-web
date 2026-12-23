@@ -33,6 +33,7 @@ export async function render({ ctx, alive, go, id }) {
           <div class="invite"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" class="small" data-copy>คัดลอก</button></div>
           <div class="worldbtns"><button type="button" class="small" data-renameworld>แก้ชื่อโลก</button><button type="button" class="small danger" data-delworld>ลบโลก</button></div>
         </div>
+        <a class="storylink" href="#/room/${id}/story">✎ เขียนเนื้อเรื่อง</a>
         <div class="note"><b>ผู้เล่นในห้อง</b>
           ${players.map((m) => `<div class="row">${esc(m.profiles?.display_name || '')}</div>`).join('') || '<div class="muted">ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</div>'}
         </div>

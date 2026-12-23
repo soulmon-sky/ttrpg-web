@@ -162,3 +162,20 @@ body{margin:0;background:#211008}
 #front .worldcard button.danger{background:#e6b9b0;color:#5a1a12}
 #front .rules fieldset>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 #front .rules fieldset>label:not(.tick)>span{width:160px}
+
+/* เนื้อเรื่อง */
+#front a.storylink{display:flex;align-items:center;justify-content:center;min-height:44px;background:#921929;border:2px solid #d8b36a;color:#f6ecd2;font-weight:700;box-shadow:4px 6px 0 rgba(0,0,0,.4)}
+#front.desk.story .wrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 16px 30px}
+#front .storybar{align-self:stretch;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#front .spread{position:relative;width:min(1040px,100%);aspect-ratio:16/10;display:flex;padding:14px;box-sizing:border-box;background:#7a1420;border:3px solid #2b0f0b;border-radius:12px;box-shadow:10px 14px 0 rgba(0,0,0,.45)}
+#front .spread section{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:24px;background:url(img/paper.webp) center/100% 100%,#efd6a7;color:#2b1d12}
+#front .spread input,#front .spread textarea{box-sizing:border-box;width:100%;border:2px dashed #921929;background:rgba(255,253,242,.7);color:#2b1d12;font:16px 'IBM Plex Sans Thai',sans-serif;padding:6px 10px}
+#front .spread input[data-f=title]{font:600 22px 'Prompt',sans-serif}
+#front .spread textarea{flex:1;resize:none;line-height:1.8}
+#front .photo{position:absolute;padding:6px 6px 16px;background:#fffdf5;border:1px solid #cdbf98;box-shadow:3px 5px 0 rgba(0,0,0,.25);cursor:grab;touch-action:none}
+#front .photo img{display:block;width:100%;pointer-events:none}
+#front .photo.on{outline:3px solid #3b82f6}
+#front .storytools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#front .storytools button:disabled{opacity:.4;cursor:default}
+#front .storytools .save{background:#921929}
+@media (max-width:700px){#front .spread{aspect-ratio:auto;flex-direction:column}#front .spread section{min-height:320px}}
