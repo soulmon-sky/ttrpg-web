@@ -193,3 +193,13 @@ body{margin:0;background:#211008}
 #front .rules details>.rules{padding-top:8px}
 #front.desk:not(.worlds):not(.landing) .wrap:has(>.board.wide){padding-top:80px}
 #front .cols>.rules>label>span{width:120px}
+
+:root{color-scheme:only light}
+#front .rules fieldset .line>span{width:80px}
+#front .rules fieldset .line>input,#front .rules fieldset .line>select{flex:1 1 100px}
+#front .rules .line .tick{display:flex;gap:6px;align-items:center}
+#front .rules fieldset .line .tick{white-space:nowrap}
+#front .rules fieldset .line>input[type=checkbox],#front .rules .tick input{flex:none}
+#front .side .line>span{width:auto}
+#front .side .line input.num{flex:0 0 72px;min-height:40px;box-sizing:border-box;border:2px solid #1f130b;background:#faf3df;padding:0 8px;font:inherit}
+#front .side .line{display:flex;align-items:center;gap:8px;font-weight:700}#front .side .line input.num{width:72px}

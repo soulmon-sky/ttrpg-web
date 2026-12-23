@@ -2,6 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { parseRules } from './logic.js';
+import { template, readRaces } from './template.js';
 
 export async function render({ ctx, alive, go, id, qs }) {
   const root = page();
@@ -22,8 +23,6 @@ export async function render({ ctx, alive, go, id, qs }) {
   const parent = entries.find((e) => e.id === d.parent);
   const kindOf = (e) => cats.find((c) => c.id === e.category_id)?.kind;
   let dirty = false;
-  // เผ่าเก่าที่มีข้อมูลในช่องเพิ่มเติมอยู่แล้ว ให้กางไว้ จะได้ไม่เหมือนหาย
-  let more = Boolean(d.hp || desc || d.image || d.fields.length || d.profs?.length);
   const wrap = root.querySelector('.wrap');
   const back = `#/room/${id}`;
 
@@ -50,6 +49,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   // ไอเทมมีช่อง "ใครใช้ได้" ของตัวเอง จึงมีแค่ปุ่มการมองเห็น
   const conditions = (kind) => `<fieldset><legend>${kind === 'item' ? 'การมองเห็น' : 'เงื่อนไขและการมองเห็น'}</legend>
     ${kind === 'item' ? '' : line('ใช้ได้เมื่อ', box('condLevel', 'เลเวลขั้นต่ำ', 'เลเวลขั้นต่ำ') + pickOne('condClass', 'คลาส', 'class') + pickOne('condRace', 'เผ่า', 'race'))}
+    ${line('ปาร์ตี้', (rules.parties || []).map((p) => `<label class="tick"><input type="checkbox" data-list="parties" value="${esc(p.id)}" ${(d.parties || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') + '<button type="button" class="small" data-party>+ ปาร์ตี้</button><em class="muted">ไม่ติ๊ก = ทุกปาร์ตี้</em>')}
     <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็น' : '○ ซ่อนจากผู้เล่น'}</button></fieldset>`;
   const raceSide = () => {
     const subs = old ? entries.filter((e) => e.data?.parent === old.id) : [];
@@ -58,13 +58,14 @@ export async function render({ ctx, alive, go, id, qs }) {
     return `<div class="side">
       <fieldset><legend>เผ่าย่อย</legend>
         ${subs.map((s) => `<div class="custom"><span>${esc(s.name)}</span><a class="small" data-leave href="#/room/${id}/add?cat=${catId}&entry=${s.id}">แก้ไข</a></div>`).join('')}
-        ${old ? `<a class="small" data-leave href="#/room/${id}/add?cat=${catId}&parent=${old.id}">+ เพิ่มเผ่าย่อย</a>` : '<p class="muted">กดบันทึกเผ่านี้ก่อน แล้วค่อยกลับมาเพิ่มเผ่าย่อย</p>'}
+        <button type="button" class="dash" data-then="sub">+ เพิ่มเผ่าย่อย</button>
       </fieldset>
       <fieldset><legend>คลาสพิเศษของเผ่านี้</legend>
-        ${input('specialPick', 'เลือกได้ (จำนวน)', '1')}
+        ${line('เลือกได้', box('specialPick', 'เลือกคลาสพิเศษได้กี่อัน', '1', 'num') + 'อัน')}
         ${specials.map((e) => `<label class="tick"><input type="checkbox" data-list="special" value="${e.id}" ${(d.special || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<p class="muted">ยังไม่มีคลาสพิเศษ</p>'}
-        ${old && classCat ? `<a class="small" data-leave href="#/room/${id}/add?cat=${classCat.id}&special=${old.id}">+ สร้างคลาสพิเศษ</a>` : ''}
+        ${classCat ? '<button type="button" class="dash" data-then="special">+ สร้างคลาสพิเศษ</button>' : ''}
       </fieldset>
+      <fieldset><legend>อัปโหลดไฟล์แม่แบบ</legend><p class="muted">1. กดโหลดไฟล์แม่แบบ (ชีต)<br>2. กรอกเอง หรือให้ AI ช่วยแปลงข้อมูลลงแบบ (หลายข้อในช่องเดียวคั่นด้วย |) แล้วบันทึกเป็น CSV<br>3. อัปโหลด แล้วดูรายการก่อนกดยืนยัน</p></fieldset>
     </div>`;
   };
   const preview = () => {
@@ -99,14 +100,14 @@ export async function render({ ctx, alive, go, id, qs }) {
     wrap.innerHTML = `
       <a class="ghost" href="${back}">← กลับห้อง</a>
       <form class="board wide">
-        <div class="head"><div><div class="kicker">${old ? 'EDIT' : 'NEW ENTRY'}</div><h1>${old ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่'}${what ? ': ' + what : ''}</h1></div>
-          <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}<a class="small" href="${back}">ยกเลิก</a><button type="submit" class="main">บันทึก</button></div></div>
+        <div class="head"><div><div class="kicker">${old ? 'EDIT' : 'NEW ENTRY'}</div><h1>${old ? 'แก้ไขข้อมูล' : isRace ? 'เพิ่มข้อมูล' : 'เพิ่มข้อมูลใหม่'}${what ? ': ' + what : ''}</h1></div>
+          <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}${isRace ? '<button type="button" class="small" data-up>อัปโหลดไฟล์แม่แบบ</button><button type="button" class="small" data-down>โหลดไฟล์แม่แบบ</button><input type="file" accept=".csv,text/csv" data-file hidden>' : `<a class="small" href="${back}">ยกเลิก</a>`}<button type="submit" class="main">บันทึก</button></div></div>
         <div class="cols"><div class="rules">
           ${isRace
             ? `<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
             : `${line('หมวด / ชื่อ', `<select data-cat aria-label="หมวด" ${old ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อข้อมูล" aria-label="ชื่อข้อมูล">`)}`}
           ${FIELDS[cat?.kind]?.() || ''}
-          ${isRace ? conditions(cat.kind) + `<details ${more ? 'open' : ''}><summary>ช่องเพิ่มเติม (เลือด ทักษะ คำอธิบาย รูป)</summary><div class="rules">${input('hp', 'เลือดบวก / ลด', '+1 หรือ -1')}${checks('profs', 'ทักษะที่ได้เลย', 'prof')}${common()}</div></details>`
+          ${isRace ? conditions(cat.kind)
             : common() + conditions(cat?.kind)}
         </div>
         ${isRace ? (d.parent ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div></div>`}
@@ -126,10 +127,9 @@ export async function render({ ctx, alive, go, id, qs }) {
     all('[data-tt]', 'input', (n) => { d.traits[n.dataset.tt].text = n.value; });
     all('[data-trm]', 'click', (n) => { d.traits.splice(+n.dataset.trm, 1); dirty = true; draw(); });
     q('[data-tadd]')?.addEventListener('click', () => { d.traits.push({ color: '', text: '' }); dirty = true; draw(); });
-    q('details')?.addEventListener('toggle', (e) => { more = e.target.open; });
     q('[data-cat]')?.addEventListener('change', (e) => { catId = e.target.value; draw(); });
     q('[data-name]').addEventListener('input', (e) => { name = e.target.value; });
-    q('[data-desc]').addEventListener('input', (e) => { desc = e.target.value; });
+    q('[data-desc]')?.addEventListener('input', (e) => { desc = e.target.value; });
     all('[data-k]', 'input', (n) => { d[n.dataset.k] = n.value; });
     all('select[data-k="who"]', 'change', () => { d.whoList = []; draw(); });
     all('[data-list]', 'change', (n) => {
@@ -140,9 +140,9 @@ export async function render({ ctx, alive, go, id, qs }) {
     all('[data-fl]', 'input', (n) => { d.fields[n.dataset.fl].label = n.value; });
     all('[data-fv]', 'input', (n) => { d.fields[n.dataset.fv].value = n.value; });
     all('[data-rm]', 'click', (n) => { d.fields.splice(+n.dataset.rm, 1); draw(); });
-    q('[data-add]').addEventListener('click', () => { d.fields.push({ label: '', value: '' }); draw(); });
+    q('[data-add]')?.addEventListener('click', () => { d.fields.push({ label: '', value: '' }); draw(); });
     q('[data-vis]').addEventListener('click', () => { visible = !visible; draw(); });
-    q('[data-pic]').addEventListener('click', (e) => busy(e.target, async () => {
+    q('[data-pic]')?.addEventListener('click', (e) => busy(e.target, async () => {
       const url = await pickImage(ctx.user.id);
       if (url) { d.image = url; draw(); }
     }));
@@ -152,19 +152,56 @@ export async function render({ ctx, alive, go, id, qs }) {
       for (const s of subs) await api.deleteEntry(s.id);
       await api.deleteEntry(old.id); go(back);
     }));
+    const save = async () => {
+      const row = { name: name.trim(), description: desc, data: d, visible };
+      if (old) { await api.updateEntry(old.id, row); return old.id; }
+      const made = await api.addEntry({ ...row, room_id: id, category_id: catId, sort: entries.length + 1 });
+      if (specialFor) await api.updateEntry(specialFor.id, { data: { ...specialFor.data, special: [...(specialFor.data.special || []), made.id] } });
+      return made.id;
+    };
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!name.trim()) return;
-      busy(q('[type=submit]'), async () => {
-        const row = { name: name.trim(), description: desc, data: d, visible };
-        if (old) await api.updateEntry(old.id, row);
-        else {
-          const made = await api.addEntry({ ...row, room_id: id, category_id: catId, sort: entries.length + 1 });
-          if (specialFor) await api.updateEntry(specialFor.id, { data: { ...specialFor.data, special: [...(specialFor.data.special || []), made.id] } });
-        }
-        toast('บันทึกแล้ว'); go(back);
+      busy(q('[type=submit]'), async () => { await save(); toast('บันทึกแล้ว'); go(back); });
+    });
+    // เผ่าย่อย/คลาสพิเศษต้องมีเผ่าแม่ก่อน จึงบันทึกเผ่าให้เองแล้วพาไปต่อ
+    all('[data-then]', 'click', (b) => {
+      if (!name.trim()) { toast('ใส่ชื่อเผ่าก่อน'); q('[data-name]').focus(); return; }
+      busy(b, async () => {
+        const saved = await save();
+        const classCat = cats.find((c) => c.kind === 'class');
+        go(b.dataset.then === 'sub' ? `#/room/${id}/add?cat=${catId}&parent=${saved}` : `#/room/${id}/add?cat=${classCat.id}&special=${saved}`);
       });
     });
+    q('[data-party]')?.addEventListener('click', (e) => busy(e.target, async () => {
+      const label = prompt('ชื่อปาร์ตี้')?.trim().slice(0, 40);
+      if (!label) return;
+      const fresh = (await api.getRoom(id)).rules || {};
+      const made = { id: crypto.randomUUID(), name: label };
+      rules.parties = [...(fresh.parties || []), made];
+      await api.updateRoom(id, { rules: { ...fresh, parties: rules.parties } });
+      d.parties = [...(d.parties || []), made.id];
+      draw();
+    }));
+    q('[data-down]')?.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([template()], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'แม่แบบเผ่า.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    q('[data-up]')?.addEventListener('click', () => q('[data-file]').click());
+    q('[data-file]')?.addEventListener('change', (e) => busy(q('[data-up]'), async () => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (file.size > 500000) throw new Error('ไฟล์ใหญ่เกินไป');
+      const list = readRaces(await file.text(), rules.stats);
+      const taken = new Set(entries.filter((x) => x.category_id === catId).map((x) => x.name));
+      if (!confirm(`จะเพิ่ม ${list.length} รายการ:\n${list.map((r) => r.name + (taken.has(r.name) ? ' (ชื่อซ้ำ)' : '')).join(', ').slice(0, 900)}`)) return;
+      for (const [n, r] of list.entries()) await api.addEntry({ ...r, description: '', visible, room_id: id, category_id: catId, sort: entries.length + n + 1 });
+      toast(`เพิ่มแล้ว ${list.length} รายการ`); go(back);
+    }));
   }
   draw();
 }
