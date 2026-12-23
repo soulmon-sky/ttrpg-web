@@ -192,3 +192,4 @@ body{margin:0;background:#211008}
 #front .rules summary{cursor:pointer;font-weight:700;min-height:40px;line-height:40px}
 #front .rules details>.rules{padding-top:8px}
 #front.desk:not(.worlds):not(.landing) .wrap:has(>.board.wide){padding-top:80px}
+#front .cols>.rules>label>span{width:120px}
