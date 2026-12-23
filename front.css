@@ -1,0 +1,43 @@
+
+#front a{text-decoration:none;color:inherit}
+#front.moon button{font-family:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif}
+#front .lids{opacity:0;animation:blink 4s infinite}
+@keyframes blink{0%,44%,49%,100%{opacity:0}45%,48%{opacity:1}}
+@keyframes blinkM{0%{opacity:0}45%{opacity:1}49%{opacity:0}}
+#front .fog{animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-26px) scale(1.12)}}
+#front .shine{opacity:0;animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{0%,60%,92%,100%{opacity:0}75%{opacity:1}}
+#front .go{background:transparent;transition:box-shadow .3s}
+#front .go:hover{box-shadow:0 0 26px 8px rgba(200,215,255,.55),inset 0 0 22px rgba(255,255,255,.5)}
+#front .go:focus-visible{outline:3px solid #dce6ff;outline-offset:4px}
+@keyframes idleF{from{background-position:0 0}to{background-position:-484px 0}}
+@media (prefers-reduced-motion: reduce){.lids,.shine,.m-idle,.fog{animation:none !important}.go{transition:none}}
+
+/* กรอบเต็มจอของหน้าล็อกอินกับหน้าดวงจันทร์ */
+body.front-open #frame{display:none}
+#front{position:fixed;inset:0;z-index:10;overflow:hidden;color:#f6ecd2;font-family:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;font-size:16px;line-height:1.5}
+#front [hidden]{display:none!important}
+#front.moon{background:#04051b}
+#front .stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+#front.login{background:url(img/desk.webp) center/cover,#211008;overflow:auto}
+#front.login .ff{position:fixed!important}
+#front .shade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(31,19,11,.4),rgba(31,19,11,.62));pointer-events:none}
+#front .wrap{position:relative;min-height:100%;box-sizing:border-box;padding:110px max(20px,5vw) 30px;display:flex;flex-wrap:wrap;gap:30px;align-items:center;justify-content:space-between}
+#front header{position:absolute;left:max(20px,4vw);top:22px;display:flex;align-items:center;gap:12px;font:700 24px 'Prompt',sans-serif}
+#front .hero{flex:1 1 320px;max-width:480px}
+#front .hero h1{margin:8px 0;font:700 clamp(36px,5vw,61px)/1.2 'Prompt',sans-serif;color:inherit;text-align:left}
+#front .hero p{margin:0;font-size:18px}
+#front .kicker{font-family:'Cinzel',sans-serif;letter-spacing:.14em;font-size:15px;color:#e8c77f}
+#front .paper{flex:0 1 440px;width:100%;box-sizing:border-box;padding:30px 32px 24px;background:url(img/paper.webp) center/100% 100%,#efd6a7;border:3px solid #1f130b;box-shadow:inset 0 0 50px rgba(110,70,20,.35),5px 6px 0 rgba(0,0,0,.45);color:#2b1d12}
+#front .paper form,#front .paper label{display:flex;flex-direction:column}
+#front .paper form{gap:14px;margin:14px 0 0}
+#front .paper label{gap:4px;font-weight:600}
+#front .paper input{font:16px 'IBM Plex Sans Thai',sans-serif;height:46px;box-sizing:border-box;width:100%;padding:0 12px;border:2px solid #1f130b;border-radius:0;background:#f6ecd2;color:#2b1d12}
+#front .modes{display:flex;gap:6px}
+#front .paper button{font:600 16px 'IBM Plex Sans Thai',sans-serif;min-height:44px;padding:0 20px;border:2px solid #1f130b;border-radius:0;background:#d3bd8a;color:#2b1d12;cursor:pointer}
+#front .paper button.on{background:#921929;color:#f6ecd2;font-weight:700}
+#front .paper button.main{min-height:54px;font-size:19px;font-weight:700;background:#921929;color:#f6ecd2;border-width:3px;box-shadow:inset 0 0 0 2px #d8b36a}
+#front .hint{margin:0;font-size:14px;color:#5a4328}
+/* ให้ขอบซ้ายขวาของภาพกลืนกับพื้นหลังบนจอกว้าง */
+#front .stage>div::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#04051b,transparent 10%,transparent 90%,#04051b)}

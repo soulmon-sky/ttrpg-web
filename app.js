@@ -1,12 +1,13 @@
 import * as api from './api.js';
 import { SITE_NAME } from './config.js';
-import { esc, thaiError } from './ui.js';
+import { closeFullScreen, esc, thaiError } from './ui.js';
 import * as authView from './view-auth.js';
 import * as roomsView from './view-rooms.js';
 import * as roomView from './view-room.js';
 import * as dataView from './view-data.js';
 import * as creatorView from './view-creator.js';
 import * as bookView from './view-book.js';
+import * as welcomeView from './view-welcome.js';
 
 const view = document.getElementById('view');
 const top = document.getElementById('top');
@@ -49,10 +50,12 @@ async function route() {
     const { parts, qs } = parseHash();
     const [a, b, c] = parts;
     if (!ctx.user) { if (a !== 'login') return go('#/login'); }
-    else if (a === 'login') return go('#/');
+    else if (a === 'login') return go('#/welcome');
 
+    closeFullScreen();
     const env = { el: view, ctx, alive, go, id: b, qs };
-    if (a === 'login') await authView.render(env);
+    if (a === 'login') authView.render(env);
+    else if (a === 'welcome') welcomeView.render(env);
     else if (a === 'room' && b && !c) await roomView.render(env);
     else if (a === 'room' && b && c === 'data') await dataView.render(env);
     else if (a === 'room' && b && (c === 'new' || c === 'npc')) await creatorView.render({ ...env, roomId: b, npc: c === 'npc' });
@@ -61,6 +64,7 @@ async function route() {
     else await roomsView.render(env);
   } catch (e) {
     if (!alive()) return;
+    closeFullScreen();
     console.error(e);
     view.innerHTML = `<section class="notice"><h1>มีบางอย่างผิดพลาด</h1><p>${esc(thaiError(e))}</p>
       <p><a class="btn" href="#/">กลับหน้าแรก</a> <button class="btn ghost" id="retry">ลองใหม่</button></p></section>`;

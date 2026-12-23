@@ -28,6 +28,24 @@ export function thaiError(e) {
   return hit ? hit[1] : m;
 }
 
+// หน้าที่กินเต็มจอ (ล็อกอิน / ดวงจันทร์)
+export function fullScreen(cls, html) {
+  closeFullScreen();
+  const d = document.createElement('div');
+  d.id = 'front';
+  d.className = cls;
+  d.innerHTML = html;
+  document.body.classList.add('front-open');
+  document.body.appendChild(d);
+  return d;
+}
+export function closeFullScreen() {
+  const d = document.getElementById('front');
+  d?.cleanup?.();
+  d?.remove();
+  document.body.classList.remove('front-open');
+}
+
 // ปุ่มที่กดแล้วทำงานช้า: ล็อกปุ่มระหว่างทำ กันกดซ้ำ
 export async function busy(btn, fn) {
   if (btn) btn.disabled = true;

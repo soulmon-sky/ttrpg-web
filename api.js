@@ -25,7 +25,7 @@ export async function signIn(email, password) {
   return data;
 }
 export const signOut = () => sb.auth.signOut();
-export const myProfile = (uid) => q(sb.from('profiles').select('id, display_name').eq('id', uid).single());
+export const myProfile = (uid) => q(sb.from('profiles').select('id, display_name, can_dm').eq('id', uid).single());
 export const renameMe = (uid, name) => q(sb.from('profiles').update({ display_name: name }).eq('id', uid));
 
 // ---- ห้อง ----
