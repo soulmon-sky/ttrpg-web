@@ -41,3 +41,29 @@ body.front-open #frame{display:none}
 #front .hint{margin:0;font-size:14px;color:#5a4328}
 /* ให้ขอบซ้ายขวาของภาพกลืนกับพื้นหลังบนจอกว้าง */
 #front .stage>div::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#04051b,transparent 10%,transparent 90%,#04051b)}
+
+/* หน้าโลกของฉัน */
+#front.desk .wrap{display:block;padding:96px max(20px,7vw) 40px}
+#front.desk .who{position:absolute;right:max(20px,4vw);top:20px;display:flex;align-items:center;gap:16px;font-weight:600}
+#front.desk h1{margin:0 0 40px;font:600 34px/1.2 'Prompt',sans-serif;color:#f6ecd2;text-align:left;text-shadow:2px 3px 0 rgba(0,0,0,.5)}
+#front.desk h1 small{font-size:22px;color:#e6cfa8}
+#front .books{display:flex;flex-wrap:wrap;gap:50px 70px;justify-content:flex-start}
+#front .bk{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;width:270px;height:360px;box-sizing:border-box;padding:0 30px 28px 48px;margin:0;background-size:100% 100%;border-radius:6px 14px 14px 6px;box-shadow:8px 10px 0 rgba(0,0,0,.4);transform:rotate(var(--tilt,-.6deg));text-align:center;text-decoration:none;color:#ffe5a3;transition:transform .25s ease-out,filter .25s ease-out}
+#front .bk:hover,#front .bk:focus-visible{transform:translateY(-10px);filter:drop-shadow(0 0 8px rgba(255,236,190,.75)) drop-shadow(0 0 24px rgba(255,190,90,.85))}
+#front .bk b{align-self:stretch;padding:8px 6px;background:rgba(31,14,8,.82);border:1px solid #d8b36a;font:600 16px/1.3 'Prompt',sans-serif;overflow-wrap:anywhere}
+#front .bk span{font-size:13px;font-weight:600;padding:1px 10px;border-radius:11px;background:rgba(31,14,8,.82);border:1px solid #d8b36a}
+#front .bk.world b{background:#f1e6c8;border:2px solid #8a6f45;color:#2b1d12}
+#front .bk.world span{background:rgba(255,250,240,.94);border-color:#b9915a;color:#4a3320}
+#front .bk.world .code{color:#7a1420}
+#front .bk.add{justify-content:center;padding:0 24px;border:3px dashed rgba(246,236,210,.65);background:rgba(20,10,4,.45);box-shadow:none;color:#f6ecd2}
+#front .add .open{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;height:100%;justify-content:center;border:0;background:none;color:inherit;font:inherit;cursor:pointer;box-shadow:none}
+#front .add i{font-style:normal;font-size:84px;line-height:1;color:#d8b36a}
+#front .add b{align-self:center;background:none;border:0;padding:0;font-size:19px}
+#front .add .open span{background:none;border:0;font-weight:400;font-size:14px;color:#e6cfa8}
+#front .add .fill{align-self:stretch;display:flex;flex-direction:column;gap:12px}
+#front .add label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+#front .add input{font:16px 'IBM Plex Sans Thai',sans-serif;height:46px;width:100%;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;background:#f6ecd2;color:#2b1d12}
+#front button.ghost{font:600 15px 'IBM Plex Sans Thai',sans-serif;min-height:44px;padding:0 16px;border:2px solid #d8b36a;border-radius:0;background:rgba(31,19,11,.75);color:#f6ecd2;cursor:pointer;box-shadow:none}
+#front .switch{margin-top:56px}
+@media (prefers-reduced-motion: reduce){#front .bk{transition:none}#front .bk:hover{transform:none}}
+@media (max-width:700px){#front.desk .who{left:20px;right:auto;top:64px}#front.desk .wrap{padding-top:130px}}

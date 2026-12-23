@@ -34,6 +34,7 @@ async function route() {
   document.title = SITE_NAME;
   try {
     if (!api.configured) {
+      closeFullScreen();
       top.innerHTML = '';
       view.innerHTML = `<section class="notice"><h1>ยังไม่ได้ตั้งค่าเว็บ</h1>
         <p>เปิดไฟล์ <b>config.js</b> แล้วใส่ Project URL กับ anon public key จาก Supabase ตามคู่มือ</p></section>`;

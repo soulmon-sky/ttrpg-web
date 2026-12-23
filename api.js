@@ -30,7 +30,7 @@ export const renameMe = (uid, name) => q(sb.from('profiles').update({ display_na
 
 // ---- ห้อง ----
 export const myRooms = (uid) =>
-  q(sb.from('room_members').select('role, rooms(id, name, invite_code)').eq('user_id', uid).order('joined_at', { ascending: false }));
+  q(sb.from('room_members').select('role, rooms(id, name, invite_code, room_members(role))').eq('user_id', uid).order('joined_at', { ascending: false }));
 export const createRoom = (name) => q(sb.rpc('create_room', { room_name: name }));
 export const joinRoom = (code) => q(sb.rpc('join_room', { code }));
 export const getRoom = (id) => q(sb.from('rooms').select('id, name, invite_code, owner_id').eq('id', id).single());
