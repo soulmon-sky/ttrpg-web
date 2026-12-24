@@ -9,6 +9,7 @@ import { entryCard, openEntry, overlay, rowHint, slotTabs } from './book.js';
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'กดที่การ์ดเพื่อเลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'],
   ['ทักษะ', 'ทักษะ', 'ทักษะมี +2 ตอนเล่น เว็บไม่บวกให้'], ['สกิล', 'สกิล', 'เลือกได้ตามจำนวนช่อง'], ['เวท', 'เวท', 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้']];
 const FILL_FROM = 2; // เติมช่องว่างทีหลังเริ่มที่ขั้นทักษะ
+const SPELL_STEP = 4;
 const TAB_COLORS = ['#c9a24a', '#921929', '#7a5a8a', '#a06a3a', '#4f7a8a', '#5a5a6a'];
 const COVERS = { red: ['#6d121d', '#921929', 'แดง'], navy: ['#17243c', '#233858', 'น้ำเงิน'], green: ['#173a2b', '#22523c', 'เขียว'], brown: ['#623015', '#87431e', 'น้ำตาล'], purple: ['#351645', '#4d2064', 'ม่วง'], black: ['#171413', '#34302d', 'ดำ'] };
 const ROOM_PX = 380; // ความสูงที่หน้าขวาใส่แถวได้ เกินนี้ขึ้นหน้าใหม่ (ไม่เลื่อน)
@@ -100,17 +101,24 @@ export async function render({ ctx, alive, id, preview }) {
     return pages.length ? pages : [['<p class="muted">ยังไม่มีรายการ</p>']];
   };
 
+  // ข้อดี/ข้อเสียของเผ่าและเผ่าย่อย
+  const traitBlocks = (b) => {
+    const lines = [b.race, b.sub].flatMap((e) => e?.data?.traits || []);
+    return lines.length ? [headRow('ข้อดี / ข้อเสียของเผ่า'), ...lines.map((t) => ({ px: 26 + 22 * Math.floor(t.text.length / 45), html: `<ul class="traits">${traits({ data: { traits: [t] } })}</ul>` }))] : [];
+  };
+
   const blocks = (b) => [
     null, null,
     () => [...(b.autoProfs.length ? [headRow('ได้อัตโนมัติ'), ...b.autoProfs.map((e) => got(e.name, 'จากเผ่า/คลาส'))] : []),
       ...(b.profCount ? [headRow('เลือกเพิ่ม', count('profs', b.profCount)), ...list('profs', b.profOptions, b, 40)] : [note('คลาสนี้ไม่มีทักษะให้เลือกเพิ่ม')])],
-    () => (b.skillCount ? [headRow('สกิล', `${count('skills', b.skillCount)} ช่อง`), ...list('skills', b.skillOptions, b, 42)] : [note('ไม่มีสกิลให้เลือก')]),
-    () => (b.spellCount ? [headRow('เวท', `${count('spells', b.spellCount)} ช่อง`), { px: 36, html: slotTabs(spellUse) }, ...list('spells', bySlot(b.spellOptions, spellUse), b, 42)] : [note('คลาสนี้ไม่มีเวทให้เลือก')]),
+    () => (b.skillCount ? [headRow('สกิล', `${count('skills', b.skillCount)} ช่อง`), ...list('skills', b.skillOptions, b, 42)] : [note(b.cls ? 'ไม่มีสกิลให้เลือก' : 'เลือกคลาสก่อน')]),
+    () => (b.spellCount ? [headRow('เวท', `${count('spells', b.spellCount)} ช่อง`), { px: 36, html: slotTabs(spellUse) }, ...list('spells', bySlot(b.spellOptions, spellUse), b, 42)] : [note('เลือกคลาสก่อน')]),
     () => {
       const lack = missing(p, name, icon, b);
       return [...[['เผ่า', [b.race?.name, b.sub?.name].filter(Boolean).join(' · ')], ['คลาส', [b.cls?.name, ...b.special.map((e) => e.name)].filter(Boolean).join(' · ')],
-        ['ทักษะ', [...b.autoProfs.map((e) => e.name), ...names(p.profs)].join(', ')], ['สกิล', names(p.skills).join(', ')], ['เวท', names(p.spells).join(', ')]]
+        ['ทักษะ', [...b.autoProfs.map((e) => e.name), ...names(p.profs)].join(', ')], ['สกิล', names(p.skills).join(', ')], ...(b.spellCount ? [['เวท', names(p.spells).join(', ')]] : [])]
         .map(([k, v]) => ({ px: 46, html: `<div class="bsum"><span>${k}</span><b>${esc(v || 'ยังว่าง')}</b></div>` })),
+      ...traitBlocks(b),
       { px: 84, html: `${filling ? '' : lack.length ? `<p class="lack">ยังขาด: ${lack.join(', ')}</p>` : ''}
         <button type="button" class="bdone" data-save ${preview || (lack.length && !filling) ? 'disabled' : ''}>${preview ? 'DM ดูตัวอย่าง กดสร้างไม่ได้' : filling ? 'บันทึกที่เลือกเพิ่ม' : 'สร้างเสร็จ'}</button>` }];
     },
@@ -124,12 +132,11 @@ export async function render({ ctx, alive, id, preview }) {
       return { px: h, html: `<div class="brow on" style="min-height:${h}px"><button type="button" class="bmain" data-info="view" data-id="${e.id}"><b>${twoLine(esc(e.name))}</b><small>${esc(rowHint(e, title === 'เวท'))}</small></button></div>` };
     }) : [{ px: 24, html: '<p class="muted">ไม่มี</p>' }])];
     const empty = (p.profs || []).length < b.profCount || (p.skills || []).length < b.skillCount || (p.spells || []).length < b.spellCount;
-    const lines = [b.race, b.sub].flatMap((e) => e?.data?.traits || []);
     return [...(empty ? [{ px: 46, html: '<button type="button" class="bdone slim" data-fill>มีช่องว่าง กดเพื่อเลือกเพิ่ม</button>' }] : []),
       ...(b.casts.length ? [headRow('ช่องร่ายเวท'), ...b.casts.map((c) => ({ px: 34, html: `<div class="casts"><span>ระดับ ${c.tier}</span>${Array.from({ length: c.count }, (_, i) => `<label><input type="checkbox" data-cast="${c.tier}" ${i < (used[c.tier] || 0) ? 'checked' : ''} aria-label="ใช้เวทระดับ ${c.tier} ครั้งที่ ${i + 1}"></label>`).join('')}</div>` })),
         { px: 44, html: '<button type="button" class="bdone slim" data-rest>พักยาว (คืนช่องทั้งหมด)</button>' }] : []),
-      ...picked('เวท', p.spells), ...picked('สกิล', p.skills), ...picked('ทักษะ', [...b.autoProfs.map((e) => e.id), ...(p.profs || [])]),
-      ...(lines.length ? [headRow('ลักษณะเผ่า'), ...lines.map((t) => ({ px: 20 + 20 * Math.floor(t.text.length / 45), html: `<ul class="traits">${traits({ data: { traits: [t] } })}</ul>` }))] : [])];
+      ...(b.spellCount || p.spells?.length ? picked('เวท', p.spells) : []), ...picked('สกิล', p.skills), ...picked('ทักษะ', [...b.autoProfs.map((e) => e.id), ...(p.profs || [])]),
+      ...traitBlocks(b)];
   };
   const bioBody = () => `<div class="kick">STORY</div><h2>ประวัติตัวละคร</h2>
     <textarea class="bio" data-bio maxlength="4000" placeholder="เขียนที่มา นิสัย เป้าหมายของตัวละคร" aria-label="ประวัติตัวละคร">${esc(bio)}</textarea>
@@ -143,6 +150,9 @@ export async function render({ ctx, alive, id, preview }) {
     sub = Math.max(0, Math.min(sub, pages.length - 1));
     const lo = filling ? FILL_FROM : 0;
     const photo = !(sheet || filling);
+    // คลาสที่ไม่มีเวท: ไม่แสดงแถบและขั้นเวท
+    const tabs = STEPS.map((_, i) => i).filter((i) => i >= lo && !(i === SPELL_STEP && b.cls && !b.spellCount));
+    const at = tabs.indexOf(step);
     wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,${COVERS[c][0]},${COVERS[c][1]} 50%,${COVERS[c][0]})">
       <a class="bbar bback" href="${preview ? `#/room/${id}` : '#/'}">${preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a><button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>
       <div class="bwrap">
@@ -156,21 +166,21 @@ export async function render({ ctx, alive, id, preview }) {
               <div class="chips"><div><span>เผ่า</span> <b>${esc([b.race?.name, b.sub?.name].filter(Boolean).join(' · ') || '—')}</b></div><div><span>คลาส</span> <b>${esc([b.cls?.name, ...b.special.map((e) => e.name)].filter(Boolean).join(' · ') || '—')}</b></div></div>
               <div class="hpbar"><b>เลือด (HP) ${b.hp || '—'}</b><span>${b.hp ? `d${b.die}${b.hp !== Number(b.die) ? ' ' + sign(b.hp - b.die) : ''}` : ''}</span></div>
               ${photo ? `<div class="points">แต้มเหลือ <b>${b.left}</b> / ${b.points}</div>` : ''}
-              <div class="bstats">${b.stats.map((s) => `<div><span>${esc(s.name)}</span><div>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button>` : ''}<b>${s.base}${s.bonus ? ` <em>${sign(s.bonus)}</em>` : ''}</b>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button>` : ''}</div></div>`).join('')}</div>
+              <div class="bstats">${b.stats.map((s) => `<div><span>${esc(s.name)}</span><div>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button>` : ''}<b>${s.base}</b>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button>` : ''}</div>${s.bonus ? `<em>${sign(s.bonus)}</em>` : ''}</div>`).join('')}</div>
             </div>
           </section>
           <section class="rp">
             ${bioOpen ? bioBody() : `${sheet ? `<div class="kick">CHARACTER</div><h2>${esc(name)}</h2><div class="help">อยู่ในโลก ${esc(room.name)}</div>`
-    : `<div class="kick">STEP ${step + 1} / ${STEPS.length}</div><h2>${STEPS[step][1]}</h2><div class="help">${STEPS[step][2]}</div>`}
+    : `<div class="kick">STEP ${lo + at + 1} / ${lo + tabs.length}</div><h2>${STEPS[step][1]}</h2><div class="help">${STEPS[step][2]}</div>`}
               <div class="brows">${pages[sub].join('')}</div>
-              <div class="bnav"><button type="button" data-turn="-1" ${(!sheet && step > lo) || sub ? '' : 'disabled'}>◀ ก่อนหน้า</button><span>หน้า ${sub + 1} / ${pages.length}</span><button type="button" data-turn="1" ${(!sheet && step < STEPS.length - 1) || sub < pages.length - 1 ? '' : 'style="visibility:hidden"'}>ถัดไป ▶</button></div>`}
+              <div class="bnav"><button type="button" data-turn="-1" ${(!sheet && at > 0) || sub ? '' : 'disabled'}>◀ ก่อนหน้า</button><span>หน้า ${sub + 1} / ${pages.length}</span><button type="button" data-turn="1" ${(!sheet && at < tabs.length - 1) || sub < pages.length - 1 ? '' : 'style="visibility:hidden"'}>ถัดไป ▶</button></div>`}
           </section>
         </div>
         ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
         ${turn && !first ? `<div class="leaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></div>` : ''}
         ${first ? `<div class="lf" aria-hidden="true"></div><div class="cv" aria-hidden="true"><div><img src="img/plain-${c}.webp" alt=""><b>${esc(name || 'ตัวละครใหม่')}</b></div><div></div></div>` : ''}
       </div>
-      ${sheet ? '' : STEPS.map((s, i) => (i < lo ? '' : `<button type="button" class="btab ${i === step && !bioOpen ? 'on' : ''}" data-step="${i}" style="top:${116 + i * 68}px;background:${TAB_COLORS[i]}">${i + 1} ${s[0]}</button>`)).join('')}
+      ${sheet ? '' : tabs.map((i, n) => `<button type="button" class="btab ${i === step && !bioOpen ? 'on' : ''}" data-step="${i}" style="top:${116 + (lo + n) * 68}px;background:${TAB_COLORS[i]}">${lo + n + 1} ${STEPS[i][0]}</button>`).join('')}
       <button type="button" class="btab dm" data-suggest>เสนอ DM</button>
       <button type="button" class="btab dm hist" data-hist aria-pressed="${bioOpen}">ประวัติตัวละคร</button>
     </div>`;
@@ -231,7 +241,11 @@ export async function render({ ctx, alive, id, preview }) {
     on('[data-turn]', 'click', (n) => {
       const by = Number(n.dataset.turn);
       if (sub + by >= 0 && sub + by < total) go(step, sub + by);
-      else if (!char || filling) go(step + by, by < 0 ? 999 : 0); // ย้อนกลับไปหน้าย่อยสุดท้ายของขั้นก่อน
+      else if (!char || filling) {
+        let to = step + by;
+        if (to === SPELL_STEP && b.cls && !b.spellCount) to += by;
+        go(to, by < 0 ? 999 : 0);
+      } // ย้อนกลับไปหน้าย่อยสุดท้ายของขั้นก่อน
     });
     on('[data-name]', 'input', (n) => { name = n.value; });
     on('[data-name]', 'change', () => draw());

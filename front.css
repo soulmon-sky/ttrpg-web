@@ -496,14 +496,21 @@ body{margin:0;background:#211008}
 #front .p1{top:28px;height:202px}
 #front .p2{top:84px}
 #front .linfo{top:240px}
-#front .points{font-size:13px;color:#5a4328}
-#front .points b{font-size:16px;color:#921929}
-#front .bstats>div{height:auto;min-height:60px;padding:3px 6px;flex-direction:column;justify-content:center;gap:2px}
-#front .bstats>div>div{display:flex;align-items:center;justify-content:space-between;width:100%}
-#front .bstats b{flex:1;text-align:center;font-size:22px;line-height:1.2}
-#front .bstats b em{display:inline;font-size:15px;font-weight:700}
-#front .bstats button{flex:none;width:28px;height:28px;padding:0;border:2px solid #1f130b;border-radius:50%;background:#ddd0ae;color:#2b1d12;font-size:16px;line-height:1;cursor:pointer}
+#front .points{font-size:18px;color:#2b1d12}
+#front .points b{font-size:24px;color:#a31522}
+#front .bstats>div{position:relative;height:auto;min-height:62px;padding:5px 8px;flex-direction:column;align-items:flex-start;justify-content:space-between}
+#front .bstats span{font-size:13px}
+#front .bstats>div>div{display:flex;align-items:center;gap:6px;width:auto}
+#front .bstats b{min-width:26px;text-align:center;font-size:21px;line-height:1.2}
+#front .bstats>div>em{position:absolute;top:-2px;right:6px;width:30px;height:42px;display:flex;justify-content:center;padding-top:9px;box-sizing:border-box;background:#ffde59;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);font-size:14px;font-weight:700;color:#1f130b}
+#front .bstats button{flex:none;width:20px;height:20px;padding:0;border:1.5px solid #1f130b;border-radius:50%;background:#ddd0ae;color:#2b1d12;font-size:14px;line-height:1;cursor:pointer}
 #front .bstats button:disabled{opacity:.35;cursor:default}
+/* จุดข้อความเผ่า: ดำเด่น, ข้อดีเขียว ข้อเสียแดงทั้งบรรทัด */
+#front .dot{width:14px;height:14px;background:#111;border-color:#111}
+#front .dot.good{background:#2f6b1f;border-color:#2f6b1f}
+#front .dot.bad{background:#a32020;border-color:#a32020}
+#front .traits li:has(.dot.good){color:#2f6b1f;font-weight:600}
+#front .traits li:has(.dot.bad){color:#a32020;font-weight:600}
 #front .brows{overflow:hidden}
 #front .brows>.ecards{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
 #front .brows .ecards>div{position:relative;min-height:0}
@@ -574,9 +581,10 @@ body{margin:0;background:#211008}
 #front .ebook .el{height:180px}
 #front .elid{display:none}
 #front .leaf{display:none}
-#front .bstats button{width:22px;height:22px;font-size:14px}
-#front .bstats b{font-size:17px;white-space:nowrap}
-#front .bstats b em{font-size:12px}
+#front .bstats>div{padding:5px 4px}
+#front .bstats>div>div{gap:3px}
+#front .bstats b{font-size:18px;min-width:22px}
+#front .bstats>div>em{width:24px;height:28px;right:3px;padding-top:3px;font-size:12px}
 #front .brows .ecard .ebody img,#front .brows .ecard .ebody .eimg{display:none}
 #front .brows>.ecards{grid-template-rows:none}
 #front .sticky,#front .ecards>div:nth-child(even)>.sticky{left:0;right:0;top:auto;bottom:0;width:auto;transform:none}
