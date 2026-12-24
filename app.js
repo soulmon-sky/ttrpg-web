@@ -51,7 +51,7 @@ async function route() {
       const role = await api.myRole(b, ctx.user.id);
       if (!alive()) return;
       if (!role) return message('เข้าห้องนี้ไม่ได้', 'ใส่รหัสเชิญจาก DM ที่หน้าแรกก่อน');
-      if (role !== 'dm') return await charView.render(env);
+      if (role !== 'dm' || c === 'player') return await charView.render({ ...env, preview: role === 'dm' });
       await ({ add: dmAddView, story: storyView }[c] || dmRoomView).render(env);
     } else await roomsView.render(env);
   } catch (e) {

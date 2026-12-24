@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { formatInvite, parseRules } from './logic.js';
-import { build, bySlot, canAdd, missing, prune, richDesc, usable } from './char.js';
+import { build, playerSees, bySlot, canAdd, missing, prune, richDesc, usable } from './char.js';
 import { openScroll } from './suggest.js';
 import { entryCard, openEntry, overlay, rowHint, slotTabs } from './book.js';
 
@@ -25,12 +25,15 @@ export function paginate(blocks, room = ROOM_PX) {
   return pages;
 }
 
-export async function render({ ctx, alive, id }) {
+// preview = DM ดูมุมมองผู้เล่นใหม่: ลองเลือกได้ แต่ไม่บันทึกและไม่อัปโหลดอะไร
+export async function render({ ctx, alive, id, preview }) {
   const root = page('story bookstage');
   const [room, cats, entries, chars, members] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id), api.members(id)]);
   if (!alive()) return;
+  if (preview) entries.splice(0, entries.length, ...playerSees(entries));
   const data = { cats, entries, rules: parseRules(room.rules) };
-  let char = chars.find((c) => c.owner_id === ctx.user.id && !c.is_npc);
+  const noSave = () => toast('โหมดดูมุมมองผู้เล่น ไม่บันทึกอะไร');
+  let char = preview ? undefined : chars.find((c) => c.owner_id === ctx.user.id && !c.is_npc);
   let p = structuredClone(char?.picks || { level: 1 });
   let name = char?.name || '';
   let icon = char?.icon_url || '';
@@ -132,7 +135,7 @@ export async function render({ ctx, alive, id }) {
     const lo = filling ? 3 : 0;
     const photo = !(sheet || filling);
     wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,${COVERS[c][0]},${COVERS[c][1]} 50%,${COVERS[c][0]})">
-      <a class="bbar bback" href="#/">← กลับ</a><button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>
+      <a class="bbar bback" href="${preview ? `#/room/${id}` : '#/'}">${preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a><button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages">
@@ -210,7 +213,7 @@ export async function render({ ctx, alive, id }) {
       coverDialog();
     };
     o.querySelectorAll('[data-color]').forEach((n) => n.addEventListener('click', () => busy(n, () => set({ c: n.dataset.color }))));
-    o.querySelector('[data-art]').addEventListener('click', (e) => busy(e.target, async () => { const url = await pickImage(ctx.user.id); if (url) await set({ art: url }); }));
+    o.querySelector('[data-art]').addEventListener('click', (e) => busy(e.target, async () => { if (preview) return noSave(); const url = await pickImage(ctx.user.id); if (url) await set({ art: url }); }));
     o.querySelector('[data-noart]')?.addEventListener('click', (e) => busy(e.target, () => set({ art: '' })));
   };
 
@@ -225,8 +228,8 @@ export async function render({ ctx, alive, id }) {
     });
     on('[data-name]', 'input', (n) => { name = n.value; });
     on('[data-name]', 'change', () => draw());
-    on('[data-face]', 'click', (n) => busy(n, async () => { icon = (await pickImage(ctx.user.id)) || icon; draw(); }));
-    on('[data-face2]', 'click', (n) => busy(n, async () => { p.pic2 = (await pickImage(ctx.user.id)) || p.pic2; draw(); }));
+    on('[data-face]', 'click', (n) => busy(n, async () => { if (preview) return noSave(); icon = (await pickImage(ctx.user.id)) || icon; draw(); }));
+    on('[data-face2]', 'click', (n) => busy(n, async () => { if (preview) return noSave(); p.pic2 = (await pickImage(ctx.user.id)) || p.pic2; draw(); }));
     on('[data-pick]', 'click', (n) => pick(n.dataset.pick, n.dataset.id));
     on('[data-info]', 'click', (n) => info(n.dataset.info, byId(n.dataset.id), b));
     on('[data-view]', 'click', (n) => info(n.closest('[data-kind]').dataset.kind, byId(n.dataset.view), b));
@@ -237,6 +240,7 @@ export async function render({ ctx, alive, id }) {
       draw();
     });
     on('[data-save]', 'click', (n) => busy(n, async () => {
+      if (preview) return noSave();
       if (filling) await save({ picks: p });
       else {
         const picks = { ...p, level: 1, stats: Object.fromEntries(b.stats.map((s) => [s.name, s.base])) };
@@ -247,7 +251,7 @@ export async function render({ ctx, alive, id }) {
       toast('บันทึกแล้ว');
       draw();
     }));
-    on('[data-suggest]', 'click', (n) => busy(n, () => openScroll(root, { roomId: id, cats, userId: ctx.user.id, onSent: () => {
+    on('[data-suggest]', 'click', (n) => busy(n, () => preview ? noSave() : openScroll(root, { roomId: id, cats, userId: ctx.user.id, onSent: () => {
       const tab = wrap.querySelector('.btab.dm');
       tab.textContent = '✓ ส่งแล้ว';
       tab.classList.add('bump');

@@ -4,6 +4,8 @@ import { loadStats } from './logic.js';
 const num = (v) => Number(v) || 0;
 export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.includes(label))?.value || '';
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));
+// DM ดูมุมมองผู้เล่น: กรองแบบเดียวกับสิทธิ์ในฐานข้อมูล (ซ่อน หรือเห็นเฉพาะคนเสนอ = ไม่เห็น)
+export const playerSees = (list) => list.filter((e) => e.visible && !e.data?.onlyUser);
 // ปุ่มแยกเวท: ใช้ช่องเวท (ระดับ 1+) กับเวทเล็กที่ไม่ใช้
 export const bySlot = (items, use) => (use ? items.filter((e) => (spellLevel(e) > 0) === (use === 'yes')) : items);
 

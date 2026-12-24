@@ -160,6 +160,7 @@ body{margin:0;background:#211008}
 
 /* เนื้อเรื่อง */
 #front a.storylink{display:flex;align-items:center;justify-content:center;min-height:44px;background:#921929;border:2px solid #d8b36a;color:#f6ecd2;font-weight:700;box-shadow:4px 6px 0 rgba(0,0,0,.4)}
+#front a.storylink.peek{background:#233858}
 #front.desk.story .wrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 16px 30px}
 #front .storybar{align-self:stretch;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 #front .spread{position:relative;width:min(1040px,100%);aspect-ratio:16/10;display:flex;padding:14px;box-sizing:border-box;background:#7a1420;border:3px solid #2b0f0b;border-radius:12px;box-shadow:10px 14px 0 rgba(0,0,0,.45)}
