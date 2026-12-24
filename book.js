@@ -1,6 +1,6 @@
 // การ์ดข้อมูล (เผ่า/คลาส ฯลฯ) และหน้าต่างรายละเอียดที่กางออกเหมือนเปิดหนังสือ ใช้ร่วมกันฝั่งผู้เล่นกับ DM
 import { esc } from './ui.js';
-import { richDesc } from './char.js';
+import { field, richDesc, spellLevel } from './char.js';
 
 export function entryCard(e, { on = false, off = false, chip = '', mark = '', foot = '' } = {}) {
   return `<article class="ecard ${on ? 'on' : ''} ${off && !on ? 'off' : ''}">
@@ -10,6 +10,13 @@ export function entryCard(e, { on = false, off = false, chip = '', mark = '', fo
       <span><span class="edesc">${esc(e.description || '')}</span>${chip ? `<em>${esc(chip)}</em>` : ''}</span></button>
     <footer><span class="emark">${esc(mark)}</span><button type="button" data-view="${e.id}">ดูรายละเอียด</button>${foot}</footer></article>`;
 }
+
+// ปุ่มแยกเวท
+export const slotTabs = (use) => `<div class="stabs">${[['', 'ทั้งหมด'], ['yes', 'ใช้ Spell Slot'], ['no', 'ไม่ใช้ (เวทเล็ก)']]
+  .map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${v === use}">${t}</button>`).join('')}</div>`;
+
+// บรรทัดสรุปใต้ชื่อในแถว
+export const rowHint = (e, spell) => [spell ? (spellLevel(e) ? `ระดับ ${spellLevel(e)}` : 'เวทเล็ก') : '', field(e, 'ค่า') || e.data?.dice, e.description?.split('\n')[0]].filter(Boolean).join(' · ');
 
 export function overlay(root, html, label) {
   root.querySelector('.over')?.remove();

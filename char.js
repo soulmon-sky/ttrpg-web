@@ -4,6 +4,8 @@ import { loadStats } from './logic.js';
 const num = (v) => Number(v) || 0;
 export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.includes(label))?.value || '';
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));
+// ปุ่มแยกเวท: ใช้ช่องเวท (ระดับ 1+) กับเวทเล็กที่ไม่ใช้
+export const bySlot = (items, use) => (use ? items.filter((e) => (spellLevel(e) > 0) === (use === 'yes')) : items);
 
 // shortcut: เงื่อนไขปาร์ตี้ยังไม่เช็ก เพราะยังไม่มีระบบจัดผู้เล่นเข้าปาร์ตี้
 export function usable(e, { raceIds, classIds, level }) {

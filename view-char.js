@@ -2,9 +2,9 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { formatInvite, parseRules } from './logic.js';
-import { build, canAdd, field, missing, prune, richDesc, spellLevel, usable } from './char.js';
+import { build, bySlot, canAdd, missing, prune, richDesc, usable } from './char.js';
 import { openScroll } from './suggest.js';
-import { entryCard, openEntry, overlay } from './book.js';
+import { entryCard, openEntry, overlay, rowHint, slotTabs } from './book.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'ตัวเลขด้านซ้ายเปลี่ยนตามที่เลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'], ['ค่าพลัง', 'แจกแต้มค่าพลัง', ''],
   ['ทักษะ', 'ทักษะ', 'ทักษะมี +2 ตอนเล่น เว็บไม่บวกให้'], ['สกิล / เวท', 'สกิล / เวท', 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้']];
@@ -18,7 +18,7 @@ export function paginate(blocks, room = ROOM_PX) {
   let used = 0;
   blocks.forEach((x, i) => {
     const need = x.px + 8 + (x.head ? (blocks[i + 1]?.px || 0) + 8 : 0);
-    if (used + need > room && pages.at(-1).length) { pages.push([]); used = 0; }
+    if ((x.brk || used + need > room) && pages.at(-1).length) { pages.push([]); used = 0; }
     pages.at(-1).push(x.html);
     used += x.px + 8;
   });
@@ -36,7 +36,8 @@ export async function render({ ctx, alive, id }) {
   let icon = char?.icon_url || '';
   let step = 0, sub = 0, first = true, turn = false;
   let filling = false; // เติมช่องว่างหลังสร้างแล้ว: ของที่เลือกไปแล้วเปลี่ยนไม่ได้
-  const opened = new Map(); // รายละเอียดที่กางไว้ ให้คงอยู่หลังวาดใหม่
+  const opened = new Map();
+  let spellUse = ''; // รายละเอียดที่กางไว้ ให้คงอยู่หลังวาดใหม่
   const wrap = root.querySelector('.wrap');
   const fit = () => root.style.setProperty('--k', Math.min(innerWidth / 1280, innerHeight / 820));
   fit();
@@ -61,7 +62,7 @@ export async function render({ ctx, alive, id }) {
   const hint = (kind, e) => {
     if (kind === 'race' || kind === 'sub') return [e.data?.bonusStat && `${e.data.bonusStat} ${e.data.bonus || ''}`, e.data?.speed && `เดิน ${e.data.speed}`, e.description].filter(Boolean).join(' · ');
     if (kind === 'cls' || kind === 'special') return `เลือด d${e.data?.die || 8} · ${e.data?.slots?.length ? 'ใช้เวท' : 'ไม่ใช้เวท'}${e.data?.condRace ? ' · เฉพาะบางเผ่า' : ''}`;
-    return [kind === 'spells' && spellLevel(e) ? `ระดับ ${spellLevel(e)}` : '', field(e, 'ค่า') || e.data?.dice, e.description?.split('\n')[0]].filter(Boolean).join(' · ');
+    return rowHint(e, kind === 'spells');
   };
   const row = (kind, e, b, h) => {
     const s = stateOf(kind, e, b);
@@ -98,7 +99,7 @@ export async function render({ ctx, alive, id }) {
     () => [...(b.autoProfs.length ? [headRow('ได้อัตโนมัติ'), ...b.autoProfs.map((e) => got(e.name, 'จากเผ่า/คลาส'))] : []),
       ...(b.profCount ? [headRow('เลือกเพิ่ม', count('profs', b.profCount)), ...list('profs', b.profOptions, b, 40)] : [note('คลาสนี้ไม่มีทักษะให้เลือกเพิ่ม')])],
     () => [...(b.skillCount ? [headRow('สกิล', `${count('skills', b.skillCount)} ช่อง`), ...list('skills', b.skillOptions, b, 42)] : [note('ไม่มีสกิลให้เลือก')]),
-      ...(b.spellCount ? [headRow('เวท', `${count('spells', b.spellCount)} ช่อง`), ...list('spells', b.spellOptions, b, 42)] : [note('คลาสนี้ไม่มีเวทให้เลือก')])],
+      ...(b.spellCount ? [{ ...headRow('เวท', `${count('spells', b.spellCount)} ช่อง`), brk: true }, { px: 36, html: slotTabs(spellUse) }, ...list('spells', bySlot(b.spellOptions, spellUse), b, 42)] : [note('คลาสนี้ไม่มีเวทให้เลือก')])],
     () => {
       const lack = missing(p, name, icon, b);
       return [...[['เผ่า', [b.race?.name, b.sub?.name].filter(Boolean).join(' · ')], ['คลาส', [b.cls?.name, ...b.special.map((e) => e.name)].filter(Boolean).join(' · ')],
@@ -163,6 +164,7 @@ export async function render({ ctx, alive, id }) {
       if (opened.has(d.dataset.d)) d.open = opened.get(d.dataset.d);
       d.querySelector('summary').addEventListener('click', () => opened.set(d.dataset.d, !d.open));
     });
+    wrap.querySelectorAll('[data-use]').forEach((n) => n.addEventListener('click', () => { spellUse = n.dataset.use; draw(); }));
     bind(b, pages.length);
   };
 

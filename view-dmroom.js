@@ -2,8 +2,9 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
+import { bySlot } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules } from './logic.js';
-import { entryCard, openEntry } from './book.js';
+import { entryCard, openEntry, rowHint, slotTabs } from './book.js';
 
 const HINT = {
   race: 'โบนัสค่าพลัง · เลือด · ช่องเพิ่ม · ทักษะที่ได้', class: 'เต๋าเลือด · ช่องเพิ่ม · ทักษะที่ได้และเลือกเพิ่ม',
@@ -15,6 +16,8 @@ let tab = 0;
 let sel = null;
 let pg = 0; // หน้าของรายการ (จำไว้ตอนกลับจากหน้าแก้ไข)
 const PER = 4;
+const ROWS = ['prof', 'skill', 'spell']; // หมวดที่แสดงเป็นแถว
+let spellUse = '';
 const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5a6a', '#4a6b45'];
 
 export async function render({ ctx, alive, go, id }) {
@@ -74,20 +77,30 @@ export async function render({ ctx, alive, go, id }) {
   };
 
   const pager = (n) => (n > 1 ? `<div class="pager"><button type="button" class="small" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="small" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>` : '');
-  const pages = (rows) => { const n = Math.max(1, Math.ceil(rows.length / PER)); pg = Math.min(pg, n - 1); return n; };
+  const pages = (rows, per) => { const n = Math.max(1, Math.ceil(rows.length / per)); pg = Math.min(pg, n - 1); return n; };
   const chipOf = (kind, e) => {
     if (e.data?.parent) return `เผ่าย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
     if (kind === 'race') return e.data?.speed ? `เดิน ${e.data.speed}` : '';
     if (kind === 'class') return `${e.data?.special === true ? 'คลาสพิเศษ · ' : ''}เลือด d${e.data?.die || 8}`;
     return '';
   };
-  const dataTab = (cat, rows, n = pages(rows)) => (cat ? `
+  const acts = (cat, r) => `<div class="eacts"><button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button>
+    <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="small danger" data-delentry="${r.id}">ลบ</button></div>`;
+  const dataTab = (cat, rows) => {
+    if (!cat) return '<p class="muted">ยังไม่มีหมวด กด + หมวดใหม่</p>';
+    const asRows = ROWS.includes(cat.kind);
+    const shown = cat.kind === 'spell' ? bySlot(rows, spellUse) : rows;
+    const per = asRows ? 6 : PER;
+    const n = pages(shown, per);
+    const part = shown.slice(pg * per, (pg + 1) * per);
+    return `
     <div class="head"><button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
-    <div class="ecards">${rows.slice(pg * PER, (pg + 1) * PER).map((r) => entryCard(r, { on: false, chip: chipOf(cat.kind, r), foot: `
-      <div class="eacts"><button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button>
-      <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="small danger" data-delentry="${r.id}">ลบ</button></div>` })).join('')}</div>
-    ${rows.length ? '' : '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
-    ${pager(n)}` : '<p class="muted">ยังไม่มีหมวด กด + หมวดใหม่</p>');
+    ${cat.kind === 'spell' ? slotTabs(spellUse) : ''}
+    ${asRows ? part.map((r) => `<div class="brow"><button type="button" class="bmain" data-view="${r.id}"><b>${esc(r.name)}</b><small>${esc(rowHint(r, cat.kind === 'spell'))}</small></button>${acts(cat, r)}</div>`).join('')
+    : `<div class="ecards">${part.map((r) => entryCard(r, { on: false, chip: chipOf(cat.kind, r), foot: acts(cat, r) })).join('')}</div>`}
+    ${shown.length ? '' : '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
+    ${pager(n)}`;
+  };
 
   const stepsTab = () => `
     <div class="list">
@@ -136,6 +149,7 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; draw(); });
     on('[data-view]', (b) => { openEntry(root, entries.find((x) => x.id === b.dataset.view)); });
     on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
+    on('[data-use]', (b) => { spellUse = b.dataset.use; pg = 0; draw(); });
     on('[data-copy]', async () => { await navigator.clipboard.writeText(formatInvite(room.invite_code)); toast('คัดลอกแล้ว'); });
     on('[data-pic]', async () => {
       const url = await pickImage(ctx.user.id);
