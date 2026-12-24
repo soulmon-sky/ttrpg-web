@@ -119,3 +119,7 @@ export function coins(n) {
 export const mayBuy = (d, p) => (d?.who === 'race' ? (d.whoList || []).some((x) => x === p.race || x === p.sub)
   : d?.who === 'class' ? (d.whoList || []).includes(p.cls)
     : d?.who === 'level' ? (+p.level || 1) >= digits(d.whoLevel) : true);
+
+// เลเวลอัปทั้งปาร์ตี้: ไม่รวม NPC และคนที่เลเวล 20 แล้ว
+export const levelUps = (chars) => chars.filter((c) => !c.is_npc && (+c.picks?.level || 1) < 20)
+  .map((c) => ({ c, level: (+c.picks?.level || 1) + 1 }));

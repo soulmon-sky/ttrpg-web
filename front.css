@@ -760,3 +760,9 @@ body{margin:0;background:#211008}
   #front .tbl th,#front .tbl td{padding-right:6px}
   #front .tbl .sbtn{white-space:nowrap;padding:0 8px;font-size:12px}
 }
+#front .lvall{position:absolute;top:24px;left:852px;z-index:11;min-height:48px;padding:0 18px;border:2px solid #1f130b;border-radius:8px;background:#f2c230;color:#1f130b;font:700 17px 'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;cursor:pointer}
+@media (max-width:800px){
+  #front .lvall{position:static;flex-basis:100%}
+  #front .dmbar{justify-content:center}
+  #front .dmbar button{font-size:13px;padding:0 10px}
+}

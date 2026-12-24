@@ -3,7 +3,7 @@ import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { bySlot, twoLine } from './char.js';
-import { formatInvite, loadStats, saveStats, parseRules, speedText } from './logic.js';
+import { formatInvite, loadStats, saveStats, parseRules, speedText, levelUps } from './logic.js';
 import { takeCover } from './fx.js';
 import { bindLevels, levelsTab } from './view-levels.js';
 import { bindSearch, ribbons, entryCard, matches, openEntry, rowHint, searchBox, slotTabs } from './book.js';
@@ -56,6 +56,7 @@ export async function render({ ctx, alive, go, id }) {
     wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,#6d121d,#921929 50%,#6d121d)">
       <a class="bbar bback" href="#/">← กลับโลกของฉัน</a>
       ${ribbons(id)}
+      <button type="button" class="lvall" data-lvall>⬆ เลเวลอัปทุกคน</button>
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages board">
@@ -166,6 +167,19 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
     on('[data-grp]', (b) => { subRaces = !!b.dataset.grp; pg = 0; draw(); });
     on('[data-use]', (b) => { spellUse = b.dataset.use; pg = 0; draw(); });
+    on('[data-lvall]', async () => {
+      const ups = levelUps(await api.characters(id)); // อ่านล่าสุด จะได้ไม่ทับของที่ผู้เล่นเพิ่งแก้
+      if (!ups.length) return toast('ไม่มีตัวละครผู้เล่นให้เลเวลอัป', true);
+      if (!confirm(`เลเวลอัปทุกคน?\n${ups.map(({ c, level }) => `${c.name}: ${level - 1} → ${level}`).join('\n')}`)) return;
+      const done = [];
+      try {
+        for (const { c, level } of ups) { await api.updateCharacter(c.id, { picks: { ...c.picks, level } }); done.push(c.name); }
+        toast(`เลเวลอัปแล้ว ${done.length} คน`);
+      } catch (e) {
+        // บอกชื่อคนที่ขึ้นแล้ว จะได้ไม่กดซ้ำแล้วขึ้นสองรอบ
+        toast(`${thaiError(e)} · ขึ้นแล้ว: ${done.join(', ') || 'ยังไม่มีใคร'}`, true);
+      }
+    });
     on('[data-copy]', async () => { await navigator.clipboard.writeText(formatInvite(room.invite_code)); toast('คัดลอกแล้ว'); });
     on('[data-pic]', async () => {
       const url = await pickImage(ctx.user.id);
