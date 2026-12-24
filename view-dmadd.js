@@ -50,7 +50,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     const on = d.slots.length > 0;
     return `<div class="line spellask"><span>คลาสนี้ใช้เวทมั้ย</span><button type="button" class="${on ? '' : 'on'}" data-sp="off">ไม่ใช้</button><button type="button" class="${on ? 'on' : ''}" data-sp="on">ใช้เวท</button></div>
       ${d.slots.map((r, i) => `<div class="lvbox">
-        <div class="line"><strong>เลเวล ${esc(r.level)}</strong>ได้เลือกเวทใหม่ ${step('pick', i, 0, Number(r.pick) || 0, 'จำนวนบท')} บท</div>
+        <div class="line"><strong>เลเวล ${esc(r.level)}</strong>ได้เลือกเวทใหม่ <span class="chip">${step('pick', i, 0, Number(r.pick) || 0, 'จำนวนบท')} บท</span></div>
         <div class="line">ร่ายได้ ${r.use.map((v, k) => `<span class="chip">ระดับ ${k + 1} ${step('use', i, k, Number(v) || 0, 'จำนวนครั้ง')}</span>`).join('')}
           ${r.use.length < 9 ? `<button type="button" class="dash" data-sp="tier" data-i="${i}">+ เวทระดับ ${r.use.length + 1}</button>` : ''}${r.use.length > 1 ? `<button type="button" class="dash" data-sp="untier" data-i="${i}">ลบระดับ ${r.use.length}</button>` : ''}</div>
         <small>สรุป: เลือกเวทใหม่ ${Number(r.pick) || 0} บท${r.use.map((v, k) => (Number(v) ? ` · ร่ายระดับ ${k + 1} ได้ ${Number(v)} ครั้ง` : '')).join('')}</small></div>`).join('')}

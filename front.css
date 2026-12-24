@@ -210,6 +210,7 @@ body{margin:0;background:#211008}
 #front .lvbox strong{width:80px;font-size:18px}
 #front .lvbox b{min-width:22px;text-align:center}
 #front .board .sb{flex:none;width:40px;height:40px;padding:0;border-radius:50%;font-size:20px}
+#front .rules .line>span.chip{width:auto}
 #front .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:30px;background:#efe0bc}
 
 /* สร้างตัวละคร: สมุดสองหน้า */
