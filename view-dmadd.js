@@ -102,7 +102,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   };
   const FIELDS = {
     race: () => bonus(true) + line('ความเร็วเดิน', box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
-    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus() + line('ช่องเพิ่ม', slotBoxes())
+    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('ช่องเพิ่ม', slotBoxes())
       + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + spellBox(),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
