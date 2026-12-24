@@ -2,7 +2,7 @@
 import { richDesc } from './char.js';
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
-import { parseRules } from './logic.js';
+import { parseRules, loadStats } from './logic.js';
 import { template, readTemplate, mergeRows } from './template.js';
 
 export async function render({ ctx, alive, go, id, qs }) {
@@ -33,14 +33,12 @@ export async function render({ ctx, alive, go, id, qs }) {
     const list = entries.filter((e) => kindOf(e) === kind);
     return `<div class="checks"><span>${label}</span><div>${list.map((e) => `<label><input type="checkbox" data-list="${key}" value="${e.id}" ${(d[key] || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<em>ยังไม่มีรายการให้เลือก เพิ่มในหมวดนั้นก่อน</em>'}</div></div>`;
   };
-  const stats = [['', 'ไม่มี'], ...rules.stats.map((s) => [s, s])];
+  const stats = [['', 'ไม่มี'], ...loadStats(rules).map((s) => [s.name, s.name])];
   const box = (key, aria, ph, cls = '') => `<input class="${cls}" data-k="${key}" value="${esc(d[key] ?? '')}" placeholder="${ph}" aria-label="${aria}">`;
   const drop = (key, aria, opts) => `<select data-k="${key}" aria-label="${aria}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(d[key] ?? '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const line = (label, html) => `<div class="line"><span>${label}</span>${html}</div>`;
-  const bonus = (two) => line('โบนัสค่าพลัง', rules.stats.length
-    ? drop('bonusStat', 'ค่าพลังที่ได้โบนัส', stats) + box('bonus', 'ค่าโบนัส', '+2', 'num')
-      + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : '')
-    : '<em class="muted">ตั้งชื่อค่าพลังในแถบ "กฎของโลก" ก่อน</em>');
+  const bonus = (two) => line('โบนัสค่าพลัง', drop('bonusStat', 'ค่าพลังที่ได้โบนัส', stats) + box('bonus', 'ค่าโบนัส', '+2', 'num')
+      + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : ''));
   const slotBoxes = () => `<b>ช่องสกิล +</b>${box('skillSlots', 'ช่องสกิลเพิ่ม', '0', 'num')}<b>ช่องเวท +</b>${box('spellSlots', 'ช่องเวทเพิ่ม', '0', 'num')}`;
   // ช่องเวทของคลาส (แบบร่างหน้า 19): หนึ่งเลเวลหนึ่งกล่อง
   let stash = [];
@@ -237,7 +235,7 @@ export async function render({ ctx, alive, go, id, qs }) {
       if (file.size > 2000000) throw new Error('ไฟล์ใหญ่เกินไป');
       const names = (kind) => new Map(entries.filter((x) => kindOf(x) === kind && !x.data?.parent).map((x) => [x.name, x.id]));
       const notes = new Set();
-      const rows = readTemplate(await file.text(), cat.kind, { stats: rules.stats, races: names('race'), classes: names('class'), newId: () => crypto.randomUUID(), warn: (t) => notes.add(t) });
+      const rows = readTemplate(await file.text(), cat.kind, { stats: loadStats(rules).map((s) => s.name), races: names('race'), classes: names('class'), newId: () => crypto.randomUUID(), warn: (t) => notes.add(t) });
       const { out, added, replaced } = mergeRows(rows, entries.filter((x) => x.category_id === catId), { room_id: id, category_id: catId, sort: entries.length });
       if (!out.length) throw new Error([...notes][0] || 'ไม่มีแถวที่ใส่ได้');
       const skipped = notes.size ? `\n\nที่เว็บข้าม/อ่านไม่ออก ${notes.size} อย่าง:\n${[...notes].slice(0, 8).join('\n')}` : '';
