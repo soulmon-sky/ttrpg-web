@@ -3,7 +3,7 @@ import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { bySlot, twoLine } from './char.js';
-import { formatInvite, loadStats, saveStats, parseRules } from './logic.js';
+import { formatInvite, loadStats, saveStats, parseRules, speedText } from './logic.js';
 import { entryCard, openEntry, rowHint, slotTabs } from './book.js';
 
 const HINT = {
@@ -81,7 +81,7 @@ export async function render({ ctx, alive, go, id }) {
   const pages = (rows, per) => { const n = Math.max(1, Math.ceil(rows.length / per)); pg = Math.min(pg, n - 1); return n; };
   const chipOf = (kind, e) => {
     if (e.data?.parent) return `เผ่าย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
-    if (kind === 'race') return e.data?.speed ? `เดิน ${e.data.speed}` : '';
+    if (kind === 'race') return e.data?.speed ? speedText(rules, e.data.speed) : '';
     if (kind === 'class') return `${e.data?.special === true ? 'คลาสพิเศษ · ' : ''}เลือด d${e.data?.die || 8}`;
     return '';
   };
@@ -114,6 +114,7 @@ export async function render({ ctx, alive, go, id }) {
     </div>`;
 
   const num = (name, value, label) => `<input name="${name}" inputmode="numeric" value="${esc(value)}" aria-label="${label}">`;
+  const statPick = (key) => `<select name="${key}"><option value="">ไม่ใช้</option>${statRows.map((r) => r.name).filter(Boolean).map((s) => `<option ${s === rules[key] ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`;
   const rulesTab = () => `
     <form class="rules list">
       <b>ค่าพลัง <small>(ผู้เล่นแจกแต้มเอง · เพิ่ม 1 ใช้ 1 แต้ม)</small></b>
@@ -121,7 +122,10 @@ export async function render({ ctx, alive, go, id }) {
         ${statRows.map((s, i) => `<input name="sn${i}" value="${esc(s.name)}" maxlength="20" aria-label="ชื่อค่าพลัง">${num('ss' + i, s.start, 'ค่าเริ่มต้น')}${num('sm' + i, s.max, 'ค่าสูงสุด')}<button type="button" class="small danger" data-delstat="${i}" aria-label="ลบค่าพลัง">✕</button>`).join('')}</div>
       <button type="button" class="dash" data-addstat>+ เพิ่มค่าพลัง</button>
       <label><span>แต้มให้แจก</span>${num('points', rules.points, 'แต้มให้แจก')}</label>
-      <label><span>ค่าพลังที่ช่วยเลือด</span><select name="hpStat"><option value="">ไม่ใช้</option>${statRows.map((r) => r.name).filter(Boolean).map((s) => `<option ${s === rules.hpStat ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      <label><span>ค่าพลังที่ช่วยเลือด</span>${statPick('hpStat')}</label>
+      <label><span>ค่าพลังที่ช่วย AC <small>(ไม่ใช้ = ไม่แสดง AC)</small></span>${statPick('acStat')}</label>
+      <label><span>AC ตั้งต้น</span>${num('acBase', rules.acBase, 'AC ตั้งต้น')}</label>
+      <label><span>หน่วยความเร็ว</span><select name="speedUnit">${['ฟุต', 'ช่อง'].map((u) => `<option ${u === rules.speedUnit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label><span>ช่องสกิลพื้นฐาน</span>${num('skillSlots', rules.skillSlots, 'ช่องสกิล')}</label>
       <label><span>ช่องเวทพื้นฐาน</span>${num('spellSlots', rules.spellSlots, 'ช่องเวท')}</label>
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>
@@ -139,7 +143,8 @@ export async function render({ ctx, alive, go, id }) {
     statRows = statRows.map((_, i) => ({ name: n('sn' + i), start: int('ss' + i), max: Math.max(int('ss' + i), int('sm' + i)) }));
     Object.assign(rules, saveStats(statRows));
     rules.points = int('points');
-    rules.hpStat = n('hpStat');
+    for (const k of ['hpStat', 'acStat', 'speedUnit']) rules[k] = n(k);
+    rules.acBase = int('acBase');
     for (const k of ['skillSlots', 'spellSlots', 'itemSlots']) rules[k] = Math.max(0, parseInt(n(k), 10) || 0);
     rules.levels = rules.levels.map((l, i) => ({ level: l.level, skill: n('a' + i), spell: l.spell, stat: n('c' + i) }));
   };

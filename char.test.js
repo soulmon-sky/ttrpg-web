@@ -33,3 +33,8 @@ assert.deepEqual(missing({ ...p, profs: ['p1'], skills: ['s1', 'w1'], spells: ['
   if (h !== '<p>เกริ่น</p><div class="kv"><b>ลูกเต๋า:</b> D12</div><h4>ความสามารถติดตัว</h4><ul class="abil"><li><b>Rage</b> — คลั่ง</li><li>&lt;x></li></ul><details><summary>ความสามารถตามเลเวล</summary><ul class="abil"><li><b>เลเวล 2 · A</b> — b</li></ul></details>') throw new Error(h);
 }
 console.log('char ok');
+
+// AC = ค่าตั้งต้น + ตัวปรับของค่าที่ DM เลือก, ไม่เลือก = ไม่แสดง, เลือด "ไม่ใช้" = ไม่บวกตัวปรับ
+assert.equal(build({ cls: 'bard' }, data).ac, null);
+assert.equal(build({ race: 'elf', cls: 'bard', stats: { CON: 12 } }, { ...data, rules: parseRules({ acStat: 'CON', acBase: 10 }) }).ac, 12);
+assert.equal(build({ cls: 'bard' }, { ...data, rules: parseRules({ hpStat: '' }) }).hp, 8);

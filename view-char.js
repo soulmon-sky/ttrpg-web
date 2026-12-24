@@ -1,7 +1,7 @@
 // หน้าสร้างตัวละคร + สมุดตัวละครของผู้เล่น (ตามแบบร่างหน้า 8, 15, 18)
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
-import { formatInvite, parseRules } from './logic.js';
+import { formatInvite, parseRules, speedText } from './logic.js';
 import { build, twoLine, playerSees, bySlot, canAdd, missing, prune, richDesc, usable } from './char.js';
 import { openScroll } from './suggest.js';
 import { entryCard, openEntry, overlay, rowHint, slotTabs } from './book.js';
@@ -64,7 +64,7 @@ export async function render({ ctx, alive, id, preview }) {
     return { on, off, label: on ? 'เลือกแล้ว' : can ? 'เลือก' : '🔒 ล็อก' };
   };
   const hint = (kind, e) => {
-    if (kind === 'race' || kind === 'sub') return [e.data?.bonusStat && `${e.data.bonusStat} ${e.data.bonus || ''}`, e.data?.speed && `เดิน ${e.data.speed}`, e.description].filter(Boolean).join(' · ');
+    if (kind === 'race' || kind === 'sub') return [e.data?.bonusStat && `${e.data.bonusStat} ${e.data.bonus || ''}`, e.data?.speed && speedText(data.rules, e.data.speed), e.description].filter(Boolean).join(' · ');
     if (kind === 'cls' || kind === 'special') return `เลือด d${e.data?.die || 8} · ${e.data?.slots?.length ? 'ใช้เวท' : 'ไม่ใช้เวท'}${e.data?.condRace ? ' · เฉพาะบางเผ่า' : ''}`;
     return rowHint(e, kind === 'spells');
   };
@@ -81,7 +81,7 @@ export async function render({ ctx, alive, id, preview }) {
   const list = (kind, items, b, h) => (items.length ? items.map((e) => row(kind, e, b, h)) : [note('ยังไม่มีรายการ')]);
   const count = (kind, n) => `${(p[kind] || []).length} / ${n}`;
 
-  const chip = (kind, e) => (kind === 'race' || kind === 'sub' ? (e.data?.speed ? `เดิน ${e.data.speed}` : '') : `เลือด d${e.data?.die || 8}`);
+  const chip = (kind, e) => (kind === 'race' || kind === 'sub' ? (e.data?.speed ? speedText(data.rules, e.data.speed) : '') : `เลือด d${e.data?.die || 8}`);
   // โน้ตแปะข้างการ์ด: เลือกเผ่าย่อย หรือคลาสพิเศษของเผ่า
   const sticky = (b) => {
     const [kind, title, items] = step === 0 ? ['sub', 'เลือกเผ่าพันธุ์', b.subs] : ['special', `เลือกคลาสพิเศษ ${count('special', b.specialCount)}`, b.specialCount ? b.specialOptions : []];
@@ -164,7 +164,7 @@ export async function render({ ctx, alive, id, preview }) {
             <div class="linfo">
               <label>ชื่อตัวละคร<input type="text" data-name maxlength="60" value="${esc(name)}" placeholder="ตั้งชื่อ" ${photo ? '' : 'disabled'}></label>
               <div class="chips"><div><span>เผ่า</span> <b>${esc([b.race?.name, b.sub?.name].filter(Boolean).join(' · ') || '—')}</b></div><div><span>คลาส</span> <b>${esc([b.cls?.name, ...b.special.map((e) => e.name)].filter(Boolean).join(' · ') || '—')}</b></div></div>
-              <div class="hpbar"><b>เลือด (HP) ${b.hp || '—'}</b><span>${b.hp ? `d${b.die}${b.hp !== Number(b.die) ? ' ' + sign(b.hp - b.die) : ''}` : ''}</span></div>
+              <div class="hpbar"><b>เลือด (HP) ${b.hp || '—'}</b>${b.ac === null ? '' : `<b>AC ${b.ac}</b>`}<span>${b.hp ? `d${b.die}${b.hp !== Number(b.die) ? ' ' + sign(b.hp - b.die) : ''}` : ''}</span></div>
               ${photo ? `<div class="points">แต้มเหลือ <b>${b.left}</b> / ${b.points}</div>` : ''}
               <div class="bstats">${b.stats.map((s) => `<div><span>${esc(s.name)}</span><div>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button>` : ''}<b>${s.base}</b>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button>` : ''}</div>${s.bonus ? `<em>${sign(s.bonus)}</em>` : ''}</div>`).join('')}</div>
             </div>

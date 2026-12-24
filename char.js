@@ -48,7 +48,9 @@ export function build(p, { cats, entries, rules }) {
   });
   const points = num(rules.points) + upSum('stat');
   const left = points - stats.reduce((n, s) => n + s.base - s.start, 0);
-  const hpStat = stats.find((s) => s.name === (rules.hpStat || 'CON'));
+  const hpStat = stats.find((s) => s.name === rules.hpStat);
+  const acStat = stats.find((s) => s.name === rules.acStat);
+  const ac = acStat ? num(rules.acBase) + Math.floor((acStat.total - 10) / 2) : null;
   const die = num(cls?.data?.die) || 8;
   // เลเวล 1 ได้เต็มลูกเต๋า เลเวลถัดไปได้ค่าเฉลี่ย บวกตัวปรับค่าพลังทุกเลเวล
   const mod = hpStat ? Math.floor((hpStat.total - 10) / 2) : 0;
@@ -78,7 +80,7 @@ export function build(p, { cats, entries, rules }) {
     .sort((a, b) => spellLevel(a) - spellLevel(b));
   const spellCount = Math.min(spellOptions.length, rows.reduce((n, r) => n + num(r.pick), 0) + bonusSpells);
 
-  return { level, race, sub, cls, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hp,
+  return { level, race, sub, cls, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hp, ac,
     autoProfs, profOptions, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellCount, casts };
 }
 

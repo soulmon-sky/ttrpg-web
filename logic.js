@@ -101,7 +101,8 @@ export const saveStats = (rows) => {
   const pick = (k) => Object.fromEntries(named.map((s) => [s.name, s[k]]));
   return { stats: [...new Set(named.map((s) => s.name))], statStart: pick('start'), statMax: pick('max') };
 };
+export const speedText = (rules, v) => `เดิน ${v} ${rules.speedUnit}`;
 export const parseRules = (r = {}) => ({
-  stats: [], statStart: {}, statMax: {}, points: 24, hpStat: '', skillSlots: 2, spellSlots: 0, itemSlots: 4, levels: [],
+  stats: [], statStart: {}, statMax: {}, points: 24, hpStat: 'CON', acStat: '', acBase: 10, speedUnit: 'ฟุต', skillSlots: 2, spellSlots: 0, itemSlots: 4, levels: [],
   steps: STEPS.map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
 });
