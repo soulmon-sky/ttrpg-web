@@ -9,6 +9,7 @@ import * as dmRoomView from './view-dmroom.js';
 import * as dmAddView from './view-dmadd.js';
 import * as storyView from './view-story.js';
 import * as charView from './view-char.js';
+import * as booksView from './view-books.js';
 
 const ctx = { user: null, profile: null };
 let runId = 0;
@@ -52,7 +53,8 @@ async function route() {
       if (!alive()) return;
       if (!role) return message('เข้าห้องนี้ไม่ได้', 'ใส่รหัสเชิญจาก DM ที่หน้าแรกก่อน');
       if (role !== 'dm' || c === 'player') return await charView.render({ ...env, preview: role === 'dm' });
-      await ({ add: dmAddView, story: storyView }[c] || dmRoomView).render(env);
+      if (c === 'sheet') return await charView.render({ ...env, peek: qs.get('c') });
+      await ({ add: dmAddView, story: storyView, books: booksView }[c] || dmRoomView).render(env);
     } else await roomsView.render(env);
   } catch (e) {
     if (!alive()) return;

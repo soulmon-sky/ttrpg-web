@@ -1,5 +1,5 @@
 // หน้าเพิ่ม/แก้ข้อมูล (ตามแบบร่าง): ช่องกรอกเปลี่ยนตามหมวด
-import { richDesc } from './char.js';
+import { richDesc, FX } from './char.js';
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { parseRules, loadStats } from './logic.js';
@@ -34,7 +34,8 @@ export async function render({ ctx, alive, go, id, qs }) {
     return `<div class="checks"><span>${label}</span><div>${list.map((e) => `<label><input type="checkbox" data-list="${key}" value="${e.id}" ${(d[key] || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<em>ยังไม่มีรายการให้เลือก เพิ่มในหมวดนั้นก่อน</em>'}</div></div>`;
   };
   const stats = [['', 'ไม่มี'], ...loadStats(rules).map((s) => [s.name, s.name])];
-  const own = [['', 'ตามกฎของโลก'], ...stats.slice(1)];
+  const plus = [['', 'ไม่มี'], ...stats.slice(1).filter(([v]) => v !== 'DEX')];
+  const fxList = [['', 'ไม่บวกอะไร'], ...Object.entries(FX), ...stats.slice(1)];
   const box = (key, aria, ph, cls = '') => `<input class="${cls}" data-k="${key}" value="${esc(d[key] ?? '')}" placeholder="${ph}" aria-label="${aria}">`;
   const drop = (key, aria, opts) => `<select data-k="${key}" aria-label="${aria}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(d[key] ?? '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const line = (label, html) => `<div class="line"><span>${label}</span>${html}</div>`;
@@ -68,9 +69,14 @@ export async function render({ ctx, alive, go, id, qs }) {
     if (sp === 'drop') d.slots.pop();
   };
   const COLORS = [['', 'ไม่มีสี'], ['good', 'เขียว (ข้อดี)'], ['bad', 'แดง (ข้อเสีย)']];
-  const traits = () => `<b>ข้อความผลของเผ่า</b>
-    ${d.traits.map((t, i) => `<div class="custom"><select data-tc="${i}" aria-label="สี">${COLORS.map(([v, n]) => `<option value="${v}" ${t.color === v ? 'selected' : ''}>${n}</option>`).join('')}</select><i class="dot ${esc(t.color)}" aria-hidden="true"></i><input data-tt="${i}" value="${esc(t.text)}" placeholder="ความสามารถ / ข้อดี / ข้อเสีย" aria-label="ข้อความ"><button type="button" class="small danger" data-trm="${i}" aria-label="ลบข้อ">✕</button></div>`).join('')}
+  const opt = (list, cur) => list.map(([v, n]) => `<option value="${esc(v)}" ${(cur || '') === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const traits = () => {
+    const classes = [['', 'คลาสตัวเอง'], ...entries.filter((e) => kindOf(e) === 'class').map((e) => [e.id, e.name])];
+    return `<b>ข้อความผลของเผ่า</b>
+    ${d.traits.map((t, i) => `<div class="trait"><div class="custom"><select data-tc="${i}" aria-label="สี">${opt(COLORS, t.color)}</select><i class="dot ${esc(t.color)}" aria-hidden="true"></i><input data-tt="${i}" value="${esc(t.text)}" placeholder="ความสามารถ / ข้อดี / ข้อเสีย" aria-label="ข้อความ"><button type="button" class="small danger" data-trm="${i}" aria-label="ลบข้อ">✕</button></div>
+      <div class="custom tfx"><span>บวกค่า</span><select data-tf="${i}" aria-label="บวกค่าอะไร">${opt(fxList, t.fx)}</select>${t.fx ? `<input class="num" data-tn="${i}" value="${esc(t.n ?? '')}" placeholder="+1" aria-label="บวกเท่าไร">` : ''}${t.fx === 'cantrip' ? `<span>จาก</span><select data-tfrom="${i}" aria-label="เวทเล็กของคลาส">${opt(classes, t.from)}</select>` : ''}</div></div>`).join('')}
     <button type="button" class="dash" data-tadd>+ เพิ่มข้อ</button>`;
+  };
   const pickOne = (key, label, kind) => drop(key, label, [['', kind === 'race' ? 'ทุกเผ่า' : 'ทุกคลาส'], ...entries.filter((e) => kindOf(e) === kind && e.id !== old?.id).map((e) => [e.id, e.name])]);
   // ไอเทมมีช่อง "ใครใช้ได้" ของตัวเอง จึงมีแค่ปุ่มการมองเห็น
   const conditions = (kind) => `<fieldset><legend>${kind === 'item' ? 'การมองเห็น' : 'เงื่อนไขและการมองเห็น'}</legend>
@@ -103,7 +109,8 @@ export async function render({ ctx, alive, go, id, qs }) {
   };
   const FIELDS = {
     race: () => bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
-    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('ค่าที่ช่วย', `<b>เลือด</b>${drop('hpStat', 'ค่าพลังที่ช่วยเลือดของคลาสนี้', own)}<b>AC</b>${drop('acStat', 'ค่าพลังที่ช่วย AC ของคลาสนี้', own)}`) + line('ช่องเพิ่ม', slotBoxes())
+    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', 'AC ตั้งต้นของคลาส', '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
+      + line('AC พิเศษ', `<b>บวกอีกค่า</b>${drop('acPlus', 'ค่าพลังที่บวก AC เพิ่ม', plus)}`) + line('ช่องเพิ่ม', slotBoxes())
       + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + spellBox(),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
@@ -159,6 +166,9 @@ export async function render({ ctx, alive, go, id, qs }) {
     form.querySelectorAll('[data-leave]').forEach((a) => a.addEventListener('click', (e) => { if (dirty && !confirm('ยังไม่ได้บันทึก ออกจากหน้านี้เลยไหม')) e.preventDefault(); }));
     all('[data-tc]', 'change', (n) => { d.traits[n.dataset.tc].color = n.value; n.nextElementSibling.className = 'dot ' + n.value; });
     all('[data-tt]', 'input', (n) => { d.traits[n.dataset.tt].text = n.value; });
+    all('[data-tf]', 'change', (n) => { d.traits[n.dataset.tf].fx = n.value; dirty = true; draw(); });
+    all('[data-tn]', 'input', (n) => { d.traits[n.dataset.tn].n = n.value; });
+    all('[data-tfrom]', 'change', (n) => { d.traits[n.dataset.tfrom].from = n.value; dirty = true; });
     all('[data-trm]', 'click', (n) => { d.traits.splice(+n.dataset.trm, 1); dirty = true; draw(); });
     q('[data-tadd]')?.addEventListener('click', () => { d.traits.push({ color: '', text: '' }); dirty = true; draw(); });
     q('[data-cat]')?.addEventListener('change', (e) => { catId = e.target.value; draw(); });

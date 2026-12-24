@@ -34,14 +34,20 @@ assert.deepEqual(missing({ ...p, profs: ['p1'], skills: ['s1', 'w1'], spells: ['
 }
 console.log('char ok');
 
-// AC = ค่าตั้งต้น + ตัวปรับของค่าที่ DM เลือก, ไม่เลือก = ไม่แสดง, เลือด "ไม่ใช้" = ไม่บวกตัวปรับ
-assert.equal(build({ cls: 'bard' }, data).ac, null);
-assert.equal(build({ race: 'elf', cls: 'bard', stats: { CON: 12 } }, { ...data, rules: parseRules({ acStat: 'CON', acBase: 10 }) }).ac, 12);
-assert.equal(build({ cls: 'bard' }, { ...data, rules: parseRules({ hpStat: '' }) }).hp, 8);
-// ตัวปรับ: 12 = +1, 14 = +2, 8 = -1 และคลาสตั้งค่าช่วยเลือด/AC ทับกฎของโลกได้
+// เลือด + CON, AC (ของคลาส หรือ 10) + DEX เสมอ
+assert.equal(build({ cls: 'bard' }, data).ac, 9); // DEX 8 = -1
+assert.equal(build({ cls: 'bard', stats: { CON: 12 } }, { ...data, rules: parseRules({ hpBase: 20 }) }).hp, 21);
+// ตัวปรับ: 12 = +1, 14 = +2, 8 = -1
 assert.deepEqual(['CON', 'STR'].map((n) => build({ race: 'elf', stats: { CON: 12 } }, data).stats.find((s) => s.name === n).mod), [2, -1]);
 {
-  const own = { ...data, entries: [...entries, e('class', 'rog', { die: '8', hpStat: 'DEX', acStat: 'DEX' })] };
-  const r = build({ cls: 'rog', stats: { DEX: 14 } }, own);
-  assert.deepEqual([r.hp, r.ac], [10, 12]);
+  const own = { ...data, entries: [...entries,
+    e('class', 'monk', { die: '8', ac: '12', acPlus: 'WIS' }),
+    e('race', 'tough', { traits: [{ fx: 'ac', n: '+1' }, { fx: 'hplv', n: '1' }, { fx: 'DEX', n: '2' }, { fx: 'cantrip', n: '1', from: 'wiz' }] }),
+    e('spell', 'z1', { fields: [{ label: 'เลเวลเวท', value: '0' }], condClass: 'wiz' }),
+    e('spell', 'z2', { fields: [{ label: 'เลเวลเวท', value: '0' }], condClass: 'wiz' })] };
+  const r = build({ race: 'tough', cls: 'monk', stats: { DEX: 12, WIS: 14 } }, own);
+  assert.deepEqual([r.ac, r.hp], [12 + 2 + 2 + 1, 8 - 1 + 1]); // DEX 14, WIS 14, เผ่า +1 · CON 8
+  assert.deepEqual([r.spellCount, r.spellOptions.map((x) => x.id)], [1, ['z1', 'z2']]);
+  assert.ok(canAdd('spells', 'z1', { spells: [] }, r));
+  assert.ok(!canAdd('spells', 'z2', { spells: ['z1'] }, r));
 }

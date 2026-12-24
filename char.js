@@ -2,6 +2,9 @@
 import { loadStats } from './logic.js';
 
 const num = (v) => Number(v) || 0;
+// ผลของข้อความเผ่าที่ DM ตั้ง (ต่อท้ายด้วยตัวเลข)
+export const FX = { hp: 'เลือด', hplv: 'เลือดต่อเลเวล', ac: 'AC', skill: 'ช่องสกิล', spell: 'ช่องเวท', cantrip: 'เวทเล็ก' };
+export const fxText = (t) => (t.fx && num(t.n) ? `${num(t.n) > 0 ? '+' : ''}${num(t.n)} ${FX[t.fx] || t.fx}` : '');
 export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.includes(label))?.value || '';
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));
 // DM ดูมุมมองผู้เล่น: กรองแบบเดียวกับสิทธิ์ในฐานข้อมูล (ซ่อน หรือเห็นเฉพาะคนเสนอ = ไม่เห็น)
@@ -40,21 +43,25 @@ export function build(p, { cats, entries, rules }) {
   const ups = (rules.levels || []).filter((l) => num(l.level) > 1 && num(l.level) <= level);
   const upSum = (key) => ups.reduce((n, l) => n + num(l[key]), 0);
 
+  const traitList = [race, sub].flatMap((e) => e?.data?.traits || []);
+  const fx = (key) => traitList.reduce((n, t) => n + (t.fx === key ? num(t.n) : 0), 0);
   const stats = loadStats(rules).map((s) => {
     const base = p.stats?.[s.name] ?? s.start;
     const bonus = sources.reduce((n, e) => n + [['bonusStat', 'bonus'], ['bonusStat2', 'bonus2']]
-      .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0);
+      .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0) + fx(s.name);
     return { ...s, base, bonus, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
   });
   const points = num(rules.points) + upSum('stat');
   const left = points - stats.reduce((n, s) => n + s.base - s.start, 0);
-  const hpStat = stats.find((s) => s.name === (cls?.data?.hpStat || rules.hpStat));
-  const acStat = stats.find((s) => s.name === (cls?.data?.acStat || rules.acStat));
-  const ac = acStat ? num(rules.acBase) + Math.floor((acStat.total - 10) / 2) : null;
+  // เลือดบวก CON และ AC บวก DEX เสมอ คลาส/เผ่าเพิ่มพิเศษได้ตามที่ DM ตั้ง
+  const modOf = (n) => stats.find((s) => s.name === n)?.mod || 0;
+  const acPlus = cls?.data?.acPlus === 'DEX' ? 0 : modOf(cls?.data?.acPlus);
+  const ac = (num(cls?.data?.ac) || 10) + modOf('DEX') + acPlus + fx('ac');
   const die = num(cls?.data?.die) || 8;
-  // เลเวล 1 ได้เต็มลูกเต๋า เลเวลถัดไปได้ค่าเฉลี่ย บวกตัวปรับค่าพลังทุกเลเวล
-  const mod = hpStat ? Math.floor((hpStat.total - 10) / 2) : 0;
-  const hp = cls ? Math.max(level, die + mod + (level - 1) * (die / 2 + 1 + mod)) : 0;
+  const hpBase = num(rules.hpBase) || die;
+  // เลเวล 1 ได้ค่าตั้งต้นเต็ม เลเวลถัดไปได้ค่าเฉลี่ยของเต๋า บวก CON ทุกเลเวล
+  const mod = modOf('CON');
+  const hp = cls ? Math.max(level, hpBase + mod + (level - 1) * (die / 2 + 1 + mod)) + fx('hp') + fx('hplv') * level : 0;
 
   const profAll = of('prof');
   const autoProfs = [...new Set(sources.flatMap((e) => e.data?.profs || []))].map(by).filter(Boolean);
@@ -70,18 +77,24 @@ export function build(p, { cats, entries, rules }) {
   const skillWide = of('skill').filter((e) => usable(e, { ...who, classIds: [...classIds, ...extraFrom] }));
   const skillOwn = skillWide.filter((e) => usable(e, who));
   const skillCount = Math.min(skillWide.length,
-    (own !== '' ? num(own) : num(rules.skillSlots) + num(cls?.data?.skillSlots)) + num(race?.data?.skillSlots) + num(sub?.data?.skillSlots) + upSum('skill') + extra);
+    (own !== '' ? num(own) : num(rules.skillSlots) + num(cls?.data?.skillSlots)) + num(race?.data?.skillSlots) + num(sub?.data?.skillSlots) + upSum('skill') + extra + fx('skill'));
 
   const rows = (cls?.data?.slots || []).filter((r) => num(r.level) <= level).sort((a, b) => num(a.level) - num(b.level));
   const casts = (rows.at(-1)?.use || []).map((v, i) => ({ tier: i + 1, count: num(v) })).filter((c) => c.count > 0);
   const maxTier = casts.at(-1)?.tier || 0;
-  const bonusSpells = num(rules.spellSlots) + sum('spellSlots') + upSum('spell');
-  const spellOptions = of('spell').filter((e) => usable(e, who) && spellLevel(e) <= Math.max(maxTier, bonusSpells ? 1 : 0))
+  const bonusSpells = sum('spellSlots') + upSum('spell') + fx('spell');
+  // เวทเล็กจากข้อความเผ่า: เลือกข้ามคลาสได้ตามคลาสที่ DM กำหนด
+  const cantrips = traitList.filter((t) => t.fx === 'cantrip' && num(t.n) > 0);
+  const spellExtra = cantrips.reduce((n, t) => n + num(t.n), 0);
+  const fromIds = cantrips.map((t) => t.from).filter(Boolean);
+  const spellOwn = of('spell').filter((e) => usable(e, who) && spellLevel(e) <= Math.max(maxTier, bonusSpells ? 1 : 0));
+  const spellOptions = of('spell').filter((e) => spellOwn.includes(e)
+    || (spellExtra && spellLevel(e) === 0 && usable(e, { ...who, classIds: [...classIds, ...fromIds] })))
     .sort((a, b) => spellLevel(a) - spellLevel(b));
-  const spellCount = Math.min(spellOptions.length, rows.reduce((n, r) => n + num(r.pick), 0) + bonusSpells);
+  const spellCount = Math.min(spellOptions.length, rows.reduce((n, r) => n + num(r.pick), 0) + bonusSpells + spellExtra);
 
-  return { level, race, sub, cls, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hp, ac,
-    autoProfs, profOptions, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellCount, casts };
+  return { level, race, sub, cls, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
+    autoProfs, profOptions, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellOwn, spellExtra, spellCount, casts };
 }
 
 // ติ๊กเลือกได้ไหม: ยังไม่เต็ม และสกิลที่ได้มาจากคลาสอื่น (เผ่าให้) ต้องไม่เกินจำนวนที่เผ่าให้
@@ -89,9 +102,10 @@ export function canAdd(kind, id, p, b) {
   const have = p[kind] || [];
   const max = { profs: b.profCount, skills: b.skillCount, spells: b.spellCount, special: b.specialCount }[kind];
   if (have.includes(id) || have.length >= max) return false;
-  if (kind !== 'skills') return true;
-  const outside = (x) => !b.skillOwn.some((e) => e.id === x);
-  return !outside(id) || have.filter(outside).length < b.skillExtra;
+  if (kind !== 'skills' && kind !== 'spells') return true;
+  const [own, extra] = kind === 'skills' ? [b.skillOwn, b.skillExtra] : [b.spellOwn, b.spellExtra];
+  const outside = (x) => !own.some((e) => e.id === x);
+  return !outside(id) || have.filter(outside).length < extra;
 }
 
 // ล้างตัวเลือกที่ใช้ไม่ได้แล้วหลังเปลี่ยนเผ่า/คลาส

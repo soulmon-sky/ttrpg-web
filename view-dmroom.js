@@ -4,20 +4,21 @@ import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { bySlot, twoLine } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules, speedText } from './logic.js';
-import { entryCard, openEntry, rowHint, slotTabs } from './book.js';
+import { bindSearch, entryCard, matches, openEntry, rowHint, searchBox, slotTabs } from './book.js';
 
 const HINT = {
   race: 'โบนัสค่าพลัง · เลือด · ช่องเพิ่ม · ทักษะที่ได้', class: 'เต๋าเลือด · ช่องเพิ่ม · ทักษะที่ได้และเลือกเพิ่ม',
   prof: 'ชื่อกับคำอธิบาย', skill: 'ค่า/ลูกเต๋า · เลเวลขั้นต่ำ', spell: 'ค่า/ลูกเต๋า · เลเวลขั้นต่ำ',
   item: 'ค่า/ลูกเต๋า · ใครใช้ได้ · ซ้อนได้ไหม', other: 'หมวดที่ตั้งเอง',
 };
-const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้างตัวละคร', 'กฎของโลก', 'กล่องข้อความ'];
+const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้างตัวละคร', 'กฎของโลก', 'กล่องข้อความ', 'ระบบขึ้นเลเวล'];
 let tab = 0;
 let sel = null;
 let pg = 0; // หน้าของรายการ (จำไว้ตอนกลับจากหน้าแก้ไข)
 const PER = 4;
 const ROWS = ['prof', 'skill', 'spell']; // หมวดที่แสดงเป็นแถว
 let spellUse = '';
+let find = ''; // คำค้นเวท
 let subRaces = false; // หมวดเผ่า: หน้าแรก = เผ่าหลัก, เพิ่มเติม = เผ่าย่อย
 const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5a6a', '#4a6b45'];
 
@@ -55,13 +56,13 @@ export async function render({ ctx, alive, go, id }) {
               <div class="invite"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" class="small" data-copy>คัดลอก</button></div>
               <div class="worldbtns"><button type="button" class="small" data-renameworld>แก้ชื่อโลก</button><button type="button" class="small danger" data-delworld>ลบโลก</button></div>
             </div>
-            <div class="note"><b>ผู้เล่นในห้อง</b>
+            <div class="note"><div class="notehead"><b>ผู้เล่นในห้อง</b><a class="small" href="#/room/${id}/books">📖 สมุดผู้เล่น</a></div>
               ${players.map((m) => `<div class="row">${esc(m.profiles?.display_name || '')}</div>`).join('') || '<div class="muted">ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</div>'}
             </div>
           </section>
           <section class="rp">
             <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
-            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
+            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : (tab === 4 ? levelsTab : [dataTab, stepsTab, rulesTab][tab])(cat, rows)}</div>
           </section>
         </div>
         ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
@@ -70,11 +71,12 @@ export async function render({ ctx, alive, go, id }) {
       <nav class="dtabs">
         ${cats.map((c, i) => `<button type="button" data-cat="${c.id}" class="${tab === 0 && c.id === cat?.id ? 'on' : ''}" style="background:${TAB_COLORS[i % TAB_COLORS.length]}">${esc(c.name)} <small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}
         <button type="button" class="plus" data-newcat>+ หมวดใหม่</button>
-        ${[1, 2, 3].map((i) => `<button type="button" data-tab="${i}" class="plain ${i === tab ? 'on' : ''}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}
+        ${[1, 2, 4, 3].map((i) => `<button type="button" data-tab="${i}" class="plain ${i === tab ? 'on' : ''}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}
       </nav>
     </div>`;
     first = false;
     bind(cat);
+    bindSearch(wrap, (v) => { find = v; pg = 0; draw(); });
   };
 
   const pager = (n) => (n > 1 ? `<div class="pager"><button type="button" class="small" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="small" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>` : '');
@@ -82,7 +84,7 @@ export async function render({ ctx, alive, go, id }) {
   const chipOf = (kind, e) => {
     if (e.data?.parent) return `เผ่าย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
     if (kind === 'race') return e.data?.speed ? speedText(rules, e.data.speed) : '';
-    if (kind === 'class') return `${e.data?.special === true ? 'คลาสพิเศษ · ' : ''}เลือด d${e.data?.die || 8}`;
+    if (kind === 'class') return `${e.data?.special === true ? 'คลาสพิเศษ · ' : ''}เลือด d${e.data?.die || 8} · AC ${e.data?.ac || 10}`;
     return '';
   };
   const acts = (cat, r) => `<div class="eacts"><button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button>
@@ -90,12 +92,12 @@ export async function render({ ctx, alive, go, id }) {
   const dataTab = (cat, rows) => {
     if (!cat) return '<p class="muted">ยังไม่มีหมวด กด + หมวดใหม่</p>';
     const asRows = ROWS.includes(cat.kind);
-    const shown = cat.kind === 'spell' ? bySlot(rows, spellUse) : cat.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : rows;
-    const per = asRows ? 5 : PER;
+    const shown = cat.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : cat.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : rows;
+    const per = cat.kind === 'spell' ? 4 : asRows ? 5 : PER;
     const n = pages(shown, per);
     const part = shown.slice(pg * per, (pg + 1) * per);
     return `
-    ${cat.kind === 'spell' ? slotTabs(spellUse) : ''}
+    ${cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : ''}
     ${cat.kind === 'race' ? `<div class="rgroups">${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="small" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}
       <a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a></div>` : ''}
     ${asRows ? part.map((r) => `<div class="brow"><button type="button" class="bmain" data-view="${r.id}"><b>${twoLine(esc(r.name))}</b><small>${esc(rowHint(r, cat.kind === 'spell'))}</small></button>${acts(cat, r)}</div>`).join('')
@@ -114,7 +116,6 @@ export async function render({ ctx, alive, go, id }) {
     </div>`;
 
   const num = (name, value, label) => `<input name="${name}" inputmode="numeric" value="${esc(value)}" aria-label="${label}">`;
-  const statPick = (key) => `<select name="${key}"><option value="">ไม่ใช้</option>${statRows.map((r) => r.name).filter(Boolean).map((s) => `<option ${s === rules[key] ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`;
   const rulesTab = () => `
     <form class="rules list">
       <b>ค่าพลัง <small>(ผู้เล่นแจกแต้มเอง · เพิ่ม 1 ใช้ 1 แต้ม)</small></b>
@@ -122,19 +123,27 @@ export async function render({ ctx, alive, go, id }) {
         ${statRows.map((s, i) => `<input name="sn${i}" value="${esc(s.name)}" maxlength="20" aria-label="ชื่อค่าพลัง">${num('ss' + i, s.start, 'ค่าเริ่มต้น')}${num('sm' + i, s.max, 'ค่าสูงสุด')}<button type="button" class="small danger" data-delstat="${i}" aria-label="ลบค่าพลัง">✕</button>`).join('')}</div>
       <button type="button" class="dash" data-addstat>+ เพิ่มค่าพลัง</button>
       <label><span>แต้มให้แจก</span>${num('points', rules.points, 'แต้มให้แจก')}</label>
-      <label><span>ค่าพลังที่ช่วยเลือด</span>${statPick('hpStat')}</label>
-      <label><span>ค่าพลังที่ช่วย AC <small>(ไม่ใช้ = ไม่แสดง AC)</small></span>${statPick('acStat')}</label>
-      <label><span>AC ตั้งต้น</span>${num('acBase', rules.acBase, 'AC ตั้งต้น')}</label>
+      <label><span>เลือด <small>(เว้นว่าง = ตามเต๋าคลาส)</small></span>${num('hpBase', rules.hpBase, 'เลือดตั้งต้น')}<b>+ CON อัตโนมัติ</b></label>
       <label><span>หน่วยความเร็ว</span><select name="speedUnit">${['ฟุต', 'ช่อง'].map((u) => `<option ${u === rules.speedUnit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label><span>ช่องสกิลพื้นฐาน</span>${num('skillSlots', rules.skillSlots, 'ช่องสกิล')}</label>
-      <label><span>ช่องเวทพื้นฐาน</span>${num('spellSlots', rules.spellSlots, 'ช่องเวท')}</label>
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>
-      <b>ตารางเลเวล <small>(เว้นว่าง = ไม่เพิ่ม)</small></b>
+      <button type="submit" class="main">บันทึกกฎ</button>
+    </form>`;
+
+  const levelsTab = () => `
+    <form class="rules list">
+      <p class="muted">ตั้งว่าถึงเลเวลไหนได้อะไรเพิ่ม (เว้นว่าง = ไม่เพิ่ม) ส่วนเวทที่ได้ตามเลเวล ตั้งในแต่ละคลาส</p>
       <div class="levels"><span>ถึงเลเวล</span><span>ช่องสกิลเพิ่ม</span><span>ค่าพลังเพิ่ม</span>
         ${rules.levels.map((l, i) => `<b>${l.level}</b>${num('a' + i, l.skill, 'ช่องสกิลเพิ่ม')}${num('c' + i, l.stat, 'ค่าพลังเพิ่ม')}`).join('')}</div>
       <button type="button" class="dash" data-addlevel>+ เพิ่มเลเวล</button>
-      <button type="submit" class="main">บันทึกกฎ</button>
+      <button type="submit" class="main">บันทึกเลเวล</button>
     </form>`;
+
+  const readLevels = () => {
+    const f = new FormData(wrap.querySelector('.rules'));
+    const n = (k) => String(f.get(k) || '').trim();
+    rules.levels = rules.levels.map((l, i) => ({ level: l.level, skill: n('a' + i), spell: l.spell, stat: n('c' + i) }));
+  };
 
   const readRules = (form) => {
     const f = new FormData(form);
@@ -143,10 +152,9 @@ export async function render({ ctx, alive, go, id }) {
     statRows = statRows.map((_, i) => ({ name: n('sn' + i), start: int('ss' + i), max: Math.max(int('ss' + i), int('sm' + i)) }));
     Object.assign(rules, saveStats(statRows));
     rules.points = int('points');
-    for (const k of ['hpStat', 'acStat', 'speedUnit']) rules[k] = n(k);
-    rules.acBase = int('acBase');
-    for (const k of ['skillSlots', 'spellSlots', 'itemSlots']) rules[k] = Math.max(0, parseInt(n(k), 10) || 0);
-    rules.levels = rules.levels.map((l, i) => ({ level: l.level, skill: n('a' + i), spell: l.spell, stat: n('c' + i) }));
+    rules.hpBase = n('hpBase') && int('hpBase') ? int('hpBase') : '';
+    rules.speedUnit = n('speedUnit');
+    for (const k of ['skillSlots', 'itemSlots']) rules[k] = int(k);
   };
 
   const on = (selector, fn) => wrap.querySelectorAll(selector).forEach((b) => b.addEventListener('click', () => busy(b, () => fn(b))));
@@ -218,16 +226,16 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-addstat]', () => { readRules(form); statRows.push({ name: '', start: 8, max: 20 }); draw(); });
     on('[data-delstat]', (b) => { readRules(form); statRows.splice(+b.dataset.delstat, 1); Object.assign(rules, saveStats(statRows)); draw(); });
     on('[data-addlevel]', () => {
-      readRules(form);
+      readLevels();
       rules.levels.push({ level: (rules.levels.at(-1)?.level || 1) + 1, skill: '', spell: '', stat: '' });
       draw();
     });
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
       busy(form.querySelector('[type=submit]'), async () => {
-        readRules(form);
+        if (tab === 4) readLevels(); else readRules(form);
         await save(); draw();
-        toast('บันทึกกฎแล้ว');
+        toast(tab === 4 ? 'บันทึกเลเวลแล้ว' : 'บันทึกกฎแล้ว');
       });
     });
   }

@@ -603,3 +603,17 @@ body{margin:0;background:#211008}
 #front.dmbook .dscroll .entry div{flex:1 1 90px}
 #front.dmbook .dscroll .entry button{padding:0 10px}
 #front.dmbook .cv b{box-sizing:border-box;padding:6px 8px;background:rgba(255,250,240,.9);border:1px solid #b9995a;border-radius:6px;color:#6d121d}
+
+#front .fx{font-style:normal;font-weight:700;font-size:12px;white-space:nowrap;color:#2f6b2a}
+#front .trait{display:flex;flex-direction:column;gap:4px}
+#front .rules .tfx{align-items:center;flex-wrap:wrap;padding-left:8px;font-size:13px}
+#front .rules .tfx select{flex:0 1 170px!important}
+#front .rules .tfx input.num{width:64px;flex:none}
+#front .find{box-sizing:border-box;width:100%;min-height:40px;padding:6px 12px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'IBM Plex Sans Thai',sans-serif}
+#front .notehead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#front.ringpage .bring{position:relative;height:430px;touch-action:pan-y;user-select:none;cursor:grab}
+#front.ringpage .bring.drag{cursor:grabbing}
+#front.ringpage .bring .bk{position:absolute;transition:left .35s,top .35s,transform .35s,filter .35s}
+#front.ringpage .bring.drag .bk{transition:none}
+#front.ringpage .turns{display:flex;justify-content:center;align-items:center;gap:16px;color:#f6ecd2}
+@media (max-width:700px){#front .trait>.custom:first-child{flex-wrap:wrap}#front .trait>.custom:first-child input{order:3;flex:1 0 100%}}

@@ -1,6 +1,6 @@
 // การ์ดข้อมูล (เผ่า/คลาส ฯลฯ) และหน้าต่างรายละเอียดที่กางออกเหมือนเปิดหนังสือ ใช้ร่วมกันฝั่งผู้เล่นกับ DM
 import { esc } from './ui.js';
-import { field, richDesc, spellLevel } from './char.js';
+import { field, fxText, richDesc, spellLevel } from './char.js';
 
 export function entryCard(e, { on = false, off = false, chip = '', mark = '', foot = '', act = 'ดู' } = {}) {
   return `<article class="ecard ${on ? 'on' : ''} ${off && !on ? 'off' : ''}">
@@ -14,6 +14,24 @@ export function entryCard(e, { on = false, off = false, chip = '', mark = '', fo
 // ปุ่มแยกเวท
 export const slotTabs = (use) => `<div class="stabs">${[['', 'ทั้งหมด'], ['yes', 'ใช้ Spell Slot'], ['no', 'ไม่ใช้ (เวทเล็ก)']]
   .map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${v === use}">${t}</button>`).join('')}</div>`;
+
+// ช่องพิมพ์หาเวท: วาดใหม่ทุกตัวอักษรแล้วคืนเคอร์เซอร์ไว้ที่เดิม
+export const searchBox = (q) => `<input type="search" class="find" data-find value="${esc(q)}" placeholder="พิมพ์หาเวท" aria-label="พิมพ์หาเวท">`;
+export const matches = (q) => (e) => e.name.toLowerCase().includes(q.trim().toLowerCase());
+export function bindSearch(wrap, redraw) {
+  const el = wrap.querySelector('[data-find]');
+  if (!el) return;
+  const run = (ev) => {
+    if (ev.isComposing) return;
+    const at = el.selectionStart;
+    redraw(el.value);
+    const next = wrap.querySelector('[data-find]');
+    next?.focus();
+    next?.setSelectionRange(at, at);
+  };
+  el.addEventListener('input', run);
+  el.addEventListener('compositionend', run);
+}
 
 // บรรทัดสรุปใต้ชื่อในแถว
 export const rowHint = (e, spell) => [spell ? (spellLevel(e) ? `ระดับ ${spellLevel(e)}` : 'เวทเล็ก') : '', field(e, 'ค่า') || e.data?.dice, e.description?.split('\n')[0]].filter(Boolean).join(' · ');
@@ -31,7 +49,7 @@ export function overlay(root, html, label) {
 // ซ้าย = รูปใหญ่ ขวา = คำอธิบาย ปกพลิกจากขวาไปซ้าย
 // full = เต็มจอ กางออกจากม้วนคัมภีร์ด้านขวา (หน้าผู้เล่น)
 export function openEntry(root, e, buttons = '', { full = false } = {}) {
-  const traits = (e.data?.traits || []).map((t) => `<li><i class="dot ${esc(t.color)}" aria-hidden="true"></i>${esc(t.text)}</li>`).join('');
+  const traits = (e.data?.traits || []).map((t) => `<li><i class="dot ${esc(t.color)}" aria-hidden="true"></i>${esc(t.text)}${fxText(t) ? ` <em class="fx">${esc(fxText(t))}</em>` : ''}</li>`).join('');
   const fields = (e.data?.fields || []).filter((f) => f.label && f.value).map((f) => `<div class="kv"><b>${esc(f.label)}:</b> ${esc(f.value)}</div>`).join('');
   const o = overlay(root, `<section class="el">${e.data?.image ? `<img src="${esc(e.data.image)}" alt="${esc(e.name)}">` : '<span class="noimg">ยังไม่มีรูป</span>'}</section>
     <section class="er"><h3>${esc(e.name)}</h3><div class="ibody">${richDesc(e.description, esc)}${traits ? `<ul class="traits">${traits}</ul>` : ''}${fields}</div>

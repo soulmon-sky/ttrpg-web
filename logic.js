@@ -103,6 +103,6 @@ export const saveStats = (rows) => {
 };
 export const speedText = (rules, v) => `เดิน ${v} ${rules.speedUnit}`;
 export const parseRules = (r = {}) => ({
-  stats: [], statStart: {}, statMax: {}, points: 24, hpStat: 'CON', acStat: '', acBase: 10, speedUnit: 'ฟุต', skillSlots: 2, spellSlots: 0, itemSlots: 4, levels: [],
+  stats: [], statStart: {}, statMax: {}, points: 24, hpBase: '', speedUnit: 'ฟุต', skillSlots: 2, itemSlots: 4, levels: [],
   steps: STEPS.map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
 });
