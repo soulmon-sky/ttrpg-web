@@ -451,6 +451,8 @@ body{margin:0;background:#211008}
 #front.dmbook .dscroll .brow{min-height:48px;gap:8px;padding:2px 8px 2px 12px}
 #front.dmbook .dscroll .brow .bmain{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
 #front.dmbook .dscroll .brow .bmain small{font-weight:400}
+#front.dmbook .dscroll .brow .bmain b{font-size:15px;line-height:1.25}
+#front.dmbook .dscroll .brow .bmain small{line-height:1.25}
 #front.dmbook .brow .eacts{display:flex;gap:4px;flex:none}
 #front.dmbook .brow .eacts>*{flex:none;box-sizing:border-box;width:52px;display:flex;align-items:center;justify-content:center}
 #front .stabs{display:flex;gap:6px}

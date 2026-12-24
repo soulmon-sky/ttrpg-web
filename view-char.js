@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { formatInvite, parseRules } from './logic.js';
-import { build, playerSees, bySlot, canAdd, missing, prune, richDesc, usable } from './char.js';
+import { build, twoLine, playerSees, bySlot, canAdd, missing, prune, richDesc, usable } from './char.js';
 import { openScroll } from './suggest.js';
 import { entryCard, openEntry, overlay, rowHint, slotTabs } from './book.js';
 
@@ -67,10 +67,11 @@ export async function render({ ctx, alive, id, preview }) {
     if (kind === 'cls' || kind === 'special') return `เลือด d${e.data?.die || 8} · ${e.data?.slots?.length ? 'ใช้เวท' : 'ไม่ใช้เวท'}${e.data?.condRace ? ' · เฉพาะบางเผ่า' : ''}`;
     return rowHint(e, kind === 'spells');
   };
-  const row = (kind, e, b, h) => {
+  const row = (kind, e, b, base) => {
     const s = stateOf(kind, e, b);
+    const h = base + (twoLine(e.name) === e.name ? 0 : 18);
     return { px: h, html: `<div class="brow ${s.on ? 'on' : ''} ${s.off && !s.on ? 'off' : ''}" style="min-height:${h}px">
-      <button type="button" class="bmain" data-info="${kind}" data-id="${e.id}"><b>${esc(e.name)}</b><small>${esc(hint(kind, e))}</small></button>
+      <button type="button" class="bmain" data-info="${kind}" data-id="${e.id}"><b>${twoLine(esc(e.name))}</b><small>${esc(hint(kind, e))}</small></button>
       <button type="button" class="bbtn" data-pick="${kind}" data-id="${e.id}" aria-pressed="${s.on}" ${s.off ? 'disabled' : ''}>${s.label}</button></div>` };
   };
   const got = (title, from) => ({ px: 40, html: `<div class="brow on" style="min-height:40px"><div class="bmain"><b>${esc(title)}</b><small>${from}</small></div><span class="bbtn">ได้แล้ว</span></div>` });

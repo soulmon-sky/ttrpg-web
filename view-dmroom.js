@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
-import { bySlot } from './char.js';
+import { bySlot, twoLine } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules } from './logic.js';
 import { entryCard, openEntry, rowHint, slotTabs } from './book.js';
 
@@ -91,13 +91,13 @@ export async function render({ ctx, alive, go, id }) {
     if (!cat) return '<p class="muted">ยังไม่มีหมวด กด + หมวดใหม่</p>';
     const asRows = ROWS.includes(cat.kind);
     const shown = cat.kind === 'spell' ? bySlot(rows, spellUse) : rows;
-    const per = asRows ? 6 : PER;
+    const per = asRows ? 5 : PER;
     const n = pages(shown, per);
     const part = shown.slice(pg * per, (pg + 1) * per);
     return `
     <div class="head"><button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
     ${cat.kind === 'spell' ? slotTabs(spellUse) : ''}
-    ${asRows ? part.map((r) => `<div class="brow"><button type="button" class="bmain" data-view="${r.id}"><b>${esc(r.name)}</b><small>${esc(rowHint(r, cat.kind === 'spell'))}</small></button>${acts(cat, r)}</div>`).join('')
+    ${asRows ? part.map((r) => `<div class="brow"><button type="button" class="bmain" data-view="${r.id}"><b>${twoLine(esc(r.name))}</b><small>${esc(rowHint(r, cat.kind === 'spell'))}</small></button>${acts(cat, r)}</div>`).join('')
     : `<div class="ecards">${part.map((r) => entryCard(r, { on: false, chip: chipOf(cat.kind, r), foot: acts(cat, r) })).join('')}</div>`}
     ${shown.length ? '' : '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
     ${pager(n)}`;
