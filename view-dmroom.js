@@ -12,6 +12,8 @@ const HINT = {
 const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้างตัวละคร', 'กฎของโลก', 'กล่องข้อความ'];
 let tab = 0;
 let sel = null;
+let pg = 0; // หน้าของรายการ (จำไว้ตอนกลับจากหน้าแก้ไข)
+const PER = 5;
 
 export async function render({ ctx, alive, go, id }) {
   const root = page();
@@ -49,7 +51,9 @@ export async function render({ ctx, alive, go, id }) {
     bind(cat);
   };
 
-  const dataTab = (cat, rows) => `
+  const pager = (n) => (n > 1 ? `<div class="pager"><button type="button" class="small" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="small" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>` : '');
+  const pages = (rows) => { const n = Math.max(1, Math.ceil(rows.length / PER)); pg = Math.min(pg, n - 1); return n; };
+  const dataTab = (cat, rows, n = pages(rows)) => `
     <div class="split">
       <nav class="cats">
         ${cats.map((c) => `<button type="button" data-cat="${c.id}" class="${c.id === cat?.id ? 'on' : ''}"><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length} รายการ</small></button>`).join('')}
@@ -58,11 +62,12 @@ export async function render({ ctx, alive, go, id }) {
       <div class="list">
         ${cat ? `<div class="head"><div><b class="big">${esc(cat.name)}</b> <button type="button" class="small" data-rename>แก้ชื่อหมวด</button></div>
           <a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>` : ''}
-        ${rows.map((r, i) => `<div class="entry"><i>${i + 1}</i>
+        ${rows.slice(pg * PER, (pg + 1) * PER).map((r, i) => `<div class="entry"><i>${pg * PER + i + 1}</i>
             <div><b>${esc(r.name)}${r.data?.parent ? ` <em>(เผ่าย่อยของ ${esc(entries.find((e) => e.id === r.data.parent)?.name || '?')})</em>` : r.data?.special === true ? ' <em>(คลาสพิเศษ)</em>' : ''}</b><small class="brief">${esc(r.description?.trim().split('\n')[0] || HINT[cat.kind])}</small></div>
             ${r.data?.image ? `<img src="${esc(r.data.image)}" alt="">` : ''}
             <button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● ผู้เล่นเห็น' : '○ ซ่อนอยู่'}</button>
             <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="small danger" data-delentry="${r.id}">ลบ</button></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
+        ${pager(n)}
       </div>
     </div>`;
 
@@ -110,7 +115,8 @@ export async function render({ ctx, alive, go, id }) {
   const stepsChanged = async () => { await save(); draw(); };
   function bind(cat) {
     on('[data-tab]', (b) => { tab = +b.dataset.tab; draw(); });
-    on('[data-cat]', (b) => { sel = b.dataset.cat; draw(); });
+    on('[data-cat]', (b) => { sel = b.dataset.cat; pg = 0; draw(); });
+    on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
     on('[data-copy]', async () => { await navigator.clipboard.writeText(formatInvite(room.invite_code)); toast('คัดลอกแล้ว'); });
     on('[data-pic]', async () => {
       const url = await pickImage(ctx.user.id);
@@ -133,7 +139,7 @@ export async function render({ ctx, alive, go, id }) {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
       if (!name) return;
       const c = await api.addCategory({ room_id: id, name: name.slice(0, 40), sort: cats.length + 1 });
-      cats.push(c); sel = c.id; draw();
+      cats.push(c); sel = c.id; pg = 0; draw();
     });
     on('[data-rename]', async () => {
       const name = prompt('ชื่อหมวด', cat.name)?.trim();
