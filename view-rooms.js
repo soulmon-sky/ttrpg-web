@@ -1,3 +1,4 @@
+import { coverKey, coverSrc, paintCovers } from './cover.js';
 // หน้าโลกของฉัน (สมุดบนโต๊ะไม้ ตามแบบร่าง)
 import * as api from './api.js';
 import { SITE_NAME } from './config.js';
@@ -7,7 +8,6 @@ import { formatInvite } from './logic.js';
 import { openBook } from './fx.js';
 import { startPet } from './pet.js';
 
-const COVERS = ['red', 'navy', 'green', 'brown', 'purple', 'black'];
 let asPlayer = false; // DM กดสลับดูแบบผู้เล่นได้
 
 export async function render({ ctx, alive, go }) {
@@ -32,9 +32,9 @@ export async function render({ ctx, alive, go }) {
         ${list.map((r, i) => {
           // ปกของผู้เล่น = สีกับรูปที่แต่งไว้ในสมุดตัวละครของห้องนั้น
           const cover = dm ? null : mine.find((c) => c.room_id === r.rooms.id)?.cover;
-          const color = COVERS.includes(cover?.c) ? cover.c : 'red';
+          const color = coverKey(cover?.c);
           return `
-          <a class="bk ${dm ? 'world' : ''}" href="#/room/${esc(r.rooms.id)}" style="--tilt:${i % 2 ? 1 : -1.4}deg;background-image:url(img/${dm ? 'world-white' : 'plain-' + color}.webp)">
+          <a class="bk ${dm ? 'world' : ''}" href="#/room/${esc(r.rooms.id)}" ${dm ? '' : `data-tint="${color}"`} style="--tilt:${i % 2 ? 1 : -1.4}deg;background-image:url(${dm ? 'img/world-white.webp' : coverSrc(color)})">
             ${cover?.art ? `<img class="art" src="${esc(cover.art)}" alt="">` : ''}
             <b>${esc(r.rooms.name)}</b>
             ${dm ? `<span>ผู้เล่น ${(r.rooms.room_members || []).filter((m) => m.role === 'player').length} คน</span>` : ''}
@@ -52,6 +52,7 @@ export async function render({ ctx, alive, go }) {
       </div>
       ${dm ? '<p class="foot">โลก = ห้องของ DM แต่ละคน ผู้เล่นเข้าด้วยรหัสเชิญ</p>' : ''}
       ${canDm ? `<button type="button" class="ghost switch">${dm ? 'ดูแบบผู้เล่น (ตัวละครของฉัน)' : 'กลับไปโลกของฉัน (DM)'}</button>` : ''}`;
+    paintCovers(wrap);
     stopPet?.();
     stopPet = dm ? null : startPet(root, !list.length);
     root.classList.toggle('haspet', !dm);

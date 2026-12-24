@@ -106,3 +106,16 @@ export const parseRules = (r = {}) => ({
   stats: [], statStart: {}, statMax: {}, points: 24, hpBase: '', speedUnit: 'ฟุต', skillSlots: 2, itemSlots: 4, levels: [],
   steps: STEPS.map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
 });
+
+// เงินเก็บเป็นทองแดง: 1 ทอง = 10 เงิน = 100 ทองแดง (ต้องคิดตรงกับ shop_money ในฐานข้อมูล)
+const digits = (v) => +String(v ?? '').replace(/\D/g, '') || 0;
+export const copper = (d, k) => digits(d?.[k + 'g']) * 100 + digits(d?.[k + 's']) * 10 + digits(d?.[k + 'c']);
+export function coins(n) {
+  const a = Math.abs(n);
+  const t = [[Math.floor(a / 100), 'ทอง'], [Math.floor(a / 10) % 10, 'เงิน'], [a % 10, 'ทองแดง']].filter((x) => x[0]).map((x) => x.join(' ')).join(' ');
+  return t ? (n < 0 ? '−' : '') + t : '0 ทอง';
+}
+// ใครใช้/ซื้อได้ (ตรงกับ shop_allowed)
+export const mayBuy = (d, p) => (d?.who === 'race' ? (d.whoList || []).some((x) => x === p.race || x === p.sub)
+  : d?.who === 'class' ? (d.whoList || []).includes(p.cls)
+    : d?.who === 'level' ? (+p.level || 1) >= digits(d.whoLevel) : true);

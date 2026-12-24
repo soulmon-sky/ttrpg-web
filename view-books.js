@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { esc, page } from './ui.js';
 import { openBook } from './fx.js';
-import { COVERS } from './view-char.js';
+import { coverKey, coverSrc, paintCovers } from './cover.js';
 
 export async function render({ alive, id }) {
   const root = page('worlds ringpage');
@@ -15,13 +15,14 @@ export async function render({ alive, id }) {
     <h1>สมุดผู้เล่น <small>(${esc(room.name)})</small></h1>
     ${list.length ? `<div class="bring">${list.map((c) => {
       const cover = c.picks?.cover;
-      return `<a class="bk" draggable="false" href="#/room/${id}/sheet?c=${c.id}" style="background-image:url(img/plain-${COVERS[cover?.c] ? cover.c : 'red'}.webp)">
+      return `<a class="bk" draggable="false" href="#/room/${id}/sheet?c=${c.id}" data-tint="${coverKey(cover?.c)}" style="background-image:url(${coverSrc(cover?.c)})">
         ${cover?.art ? `<img class="art" draggable="false" src="${esc(cover.art)}" alt="">` : ''}
         <b>${esc(c.name)}</b><span>${esc(c.profiles?.display_name || '')}</span></a>`;
     }).join('')}</div>
     <div class="turns"><button type="button" class="ghost" data-turn="1" aria-label="หมุนไปเล่มก่อนหน้า">◀</button><span>ลากเพื่อหมุน · กดเล่มหน้าสุดเพื่อเปิด</span><button type="button" class="ghost" data-turn="-1" aria-label="หมุนไปเล่มถัดไป">▶</button></div>`
     : '<p class="foot">ยังไม่มีผู้เล่นคนไหนสร้างตัวละคร</p>'}`;
   if (!list.length) return;
+  paintCovers(wrap);
 
   const ring = wrap.querySelector('.bring');
   const books = [...ring.children];

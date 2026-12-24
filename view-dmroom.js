@@ -6,7 +6,7 @@ import { bySlot, twoLine } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules, speedText } from './logic.js';
 import { takeCover } from './fx.js';
 import { bindLevels, levelsTab } from './view-levels.js';
-import { bindSearch, entryCard, matches, openEntry, rowHint, searchBox, slotTabs } from './book.js';
+import { bindSearch, ribbons, entryCard, matches, openEntry, rowHint, searchBox, slotTabs } from './book.js';
 
 const HINT = {
   race: 'โบนัสค่าพลัง · เลือด · ช่องเพิ่ม · ทักษะที่ได้', class: 'เต๋าเลือด · ช่องเพิ่ม · ทักษะที่ได้และเลือกเพิ่ม',
@@ -30,7 +30,7 @@ const inkOn = (hex) => ([1, 3, 5].reduce((n, at, k) => n + parseInt(hex.slice(at
 export async function render({ ctx, alive, go, id }) {
   const opening = !!document.body.dataset.book; // มาจากการกดปกสมุดในหน้าเลือกโลก
   delete document.body.dataset.book;
-  const [room, members, cats, entries, asks] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id), api.proposals(id)]);
+  const [room, members, cats, entries, asks, chars] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id), api.proposals(id), api.characters(id)]);
   if (!alive()) return;
   const root = page('story bookstage dmbook');
   const rules = parseRules(room.rules);
@@ -52,10 +52,10 @@ export async function render({ ctx, alive, go, id }) {
     const cat = cats.find((c) => c.id === sel) || cats[0];
     const rows = entries.filter((e) => e.category_id === cat?.id);
     const players = members.filter((m) => m.role === 'player');
-    const waiting = asks.filter((a) => a.status === 'pending').length;
+    const waiting = asks.filter((a) => a.status === 'pending').length + chars.reduce((n, c) => n + (c.picks.orders?.length || 0), 0);
     wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,#6d121d,#921929 50%,#6d121d)">
       <a class="bbar bback" href="#/">← กลับโลกของฉัน</a>
-      <a class="ribbon peek" href="#/room/${id}/player">👁 ดูมุมมองผู้เล่น</a><a class="ribbon" href="#/room/${id}/story">✎ เขียนเนื้อเรื่อง</a>
+      ${ribbons(id)}
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages board">
@@ -71,8 +71,9 @@ export async function render({ ctx, alive, go, id }) {
             </div>
           </section>
           <section class="rp">
-            <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><label class="catcolor">สี<input type="color" data-catcolor value="${catColor(cat, cats.indexOf(cat))}"></label>${cat.kind === 'other' ? '<button type="button" class="small danger" data-delcat>ลบหมวด</button>' : ''}<a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
-            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : tab === 4 ? levelsTab({ rules, items: lvItems() }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
+            <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
+            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks, chars }) : tab === 4 ? levelsTab({ rules, items: lvItems() }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
+            ${tab === 0 && cat ? `<div class="catfoot">${cat.kind === 'other' ? '<button type="button" class="small danger" data-delcat>ลบหมวด</button>' : ''}<label class="catcolor">สี<input type="color" data-catcolor value="${catColor(cat, cats.indexOf(cat))}"></label></div>` : ''}
           </section>
         </div>
         ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
@@ -233,7 +234,7 @@ export async function render({ ctx, alive, go, id }) {
       const t = prompt('ชื่อขั้นตอนใหม่')?.trim();
       if (t) { s.push({ title: t, kind: 'ขั้นตอนที่ตั้งเอง' }); return stepsChanged(); }
     });
-    if (tab === 3) bindInbox({ wrap, roomId: id, rules, cats, entries, asks, save, draw });
+    if (tab === 3) bindInbox({ wrap, roomId: id, rules, cats, entries, asks, chars, save, draw });
     const form = wrap.querySelector('.rules');
     on('[data-addstat]', () => { readRules(form); statRows.push({ name: '', start: 8, max: 20 }); draw(); });
     on('[data-delstat]', (b) => { readRules(form); statRows.splice(+b.dataset.delstat, 1); Object.assign(rules, saveStats(statRows)); draw(); });

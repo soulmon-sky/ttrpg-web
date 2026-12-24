@@ -59,3 +59,11 @@ export function openEntry(root, e, buttons = '', { full = false } = {}) {
   if (full) o.firstChild.classList.add('full');
   return o;
 }
+
+// ริบบิ้นบนหน้าของ DM: สีกับสัญลักษณ์แทนข้อความ
+const svg = (d) => `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const ribbons = (id, inShop = false) => [
+  ['peek', `#/room/${id}/player`, 'ดูมุมมองผู้เล่น', '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'],
+  ['pen', `#/room/${id}/story`, 'เขียนเนื้อเรื่อง', '<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>'],
+  ['coin', inShop ? `#/room/${id}` : `#/room/${id}/shop`, inShop ? 'ปิดหน้าร้านค้า' : 'ร้านค้า', '<circle cx="14" cy="13" r="8"/><path d="M14 9v8M16.5 10.5c-1-1.2-5-1-5 .8s5 1.4 5 3.2-4 2-5 .8"/><path d="M5 2v6M2 5h6"/>'],
+].map(([k, href, label, d]) => `<a class="ribbon ${k}" href="${href}" aria-label="${label}" title="${label}">${svg(d)}</a>`).join('');

@@ -307,6 +307,7 @@ body{margin:0;background:#211008}
 #front .bbar{position:absolute;top:20px;z-index:12;display:flex;align-items:center;min-height:44px;padding:0 18px;background:#1f130b;border:2px solid #d8b36a;color:#f6ecd2;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
 #front .bback{left:36px}
 #front .bcover{right:36px}
+#front .bshop{right:170px;background:#ffbd59;color:#2b1d12}
 #front .bwrap{position:absolute;left:110px;top:96px;width:1000px;height:620px;perspective:1800px}
 #front .shell{position:absolute;inset:-16px;background:var(--edge);border:3px solid #2b0f0b;border-radius:12px;box-shadow:10px 14px 0 rgba(0,0,0,.45)}
 #front .bpages{position:absolute;inset:0;display:flex}
@@ -440,8 +441,10 @@ body{margin:0;background:#211008}
 @keyframes elid{0%,15%{transform:rotateY(0)}100%{transform:rotateY(-180deg)}}
 @keyframes ebookIn{from{transform:translateY(40px) scale(.85);opacity:0}35%,100%{transform:none;opacity:1}}
 /* ห้อง DM เป็นสมุด */
-#front a.ribbon{position:absolute;left:740px;top:14px;width:104px;height:90px;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding:0 4px 10px;background:#921929;color:#f6ecd2;font-size:12px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none;clip-path:polygon(0 0,50% 24%,100% 0,100% 100%,0 100%);z-index:4}
-#front a.ribbon.peek{left:626px;background:#233858}
+#front a.ribbon{position:absolute;top:14px;width:76px;height:90px;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding-bottom:24px;text-decoration:none;clip-path:polygon(0 0,50% 18%,100% 0,100% 100%,0 100%);z-index:4}
+#front a.ribbon.peek{left:640px;background:#233759;color:#f6ecd2}
+#front a.ribbon.pen{left:724px;background:#00bf63;color:#1f130b}
+#front a.ribbon.coin{left:1090px;background:#ffbd59;color:#1f130b}
 #front a.ribbon:hover,#front a.ribbon:focus-visible{filter:brightness(1.25)}
 #front.dmbook .rtitle{display:flex;align-items:center;gap:10px}
 #front.dmbook .rtitle h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -495,9 +498,6 @@ body{margin:0;background:#211008}
 #front .cbook>span{position:absolute;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;background:rgba(31,14,8,.8);border:1px solid #d8b36a;border-radius:6px;font-size:14px}
 #front .cpanel{width:300px;box-sizing:border-box;padding:24px;background:#efd6a7;border:3px solid #2b0f0b;border-radius:10px;display:flex;flex-direction:column;gap:14px;color:#2b1d12}
 #front .cpanel h2{margin:0;font:600 24px 'Prompt',sans-serif;color:#2b1d12;text-shadow:none}
-#front .swatches{display:flex;flex-wrap:wrap;gap:12px}
-#front .over .swatches button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%}
-#front .over .swatches button[aria-pressed=true]{border:4px solid #f3d27a;outline:2px solid #1f130b}
 /* หน้าผู้เล่น: ทุกอย่างพอดีหน้า */
 #front .p1{top:28px;height:202px}
 #front .p2{top:84px}
@@ -570,7 +570,7 @@ body{margin:0;background:#211008}
 #front .bpages{position:static;flex-direction:column}
 #front.bookstage>.wrap,#front .stage{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #front .bwrap,#front .bpages>section{min-width:0}
-#front a.ribbon,#front a.ribbon.peek{position:static;width:auto;height:44px;padding:0 12px;align-items:center;clip-path:none}
+#front a.ribbon,#front a.ribbon.peek,#front a.ribbon.pen,#front a.ribbon.coin{position:static;width:56px;height:48px;padding:0;align-items:center;clip-path:none}
 #front.dmbook .rtitle{flex-wrap:wrap}
 #front .bpages>section{padding:20px}
 #front.bookstage .bpages>section{padding-left:20px;padding-right:20px}
@@ -662,3 +662,101 @@ body{margin:0;background:#211008}
 #front.dmbook .rtitle{flex-wrap:wrap;row-gap:6px}
 #front .catcolor{display:flex;align-items:center;gap:4px;font-weight:700;font-size:13px;cursor:pointer}
 #front .catcolor input{width:40px;height:40px;padding:2px;border:2px solid #1f130b;background:#ddd0ae;cursor:pointer}
+
+/* ท้ายหน้าขวาของสมุด DM: ลบหมวด (เล็ก) กับช่องสี (ล่างขวา) */
+#front.dmbook .catfoot{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:-28px}
+#front.dmbook .catfoot .catcolor input{width:36px;height:36px}
+@media (max-width:800px){#front.dmbook .catfoot{margin-bottom:0}}
+#front.dmbook .catfoot button{min-height:36px;padding:0 10px;font-size:12px}
+#front.dmbook .catfoot .catcolor{margin-left:auto}
+#front .anycolor{display:block}
+#front .anycolor input{display:block;width:100%;height:56px;padding:4px;border:2px solid #1f130b;border-radius:8px;background:#ddd0ae;cursor:pointer}
+
+/* หน้าต่างเงิน/กระเป๋าของ DM */
+#front .over .pursebox{background:#f3e6c8;color:#2b1d12;border:3px solid #1f130b;border-radius:12px;padding:20px;width:min(420px,100%);max-height:100%;overflow:auto}
+#front .purse{display:flex;flex-direction:column;gap:10px}
+#front .purse h2{margin:0;font-size:20px}
+#front .coinin{display:flex;gap:8px}
+#front .coinin label{display:flex;flex-direction:column;flex:1;min-width:0;font-weight:700}
+#front .coinin input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;text-align:center}
+#front .pitem{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* ร้านค้า / ตลาดมืด */
+#front.shop{overflow:auto;background:#2a160b;color:#f6ecd2}
+#front.shop.dark{background:#160a1f}
+#front.shop .wrap{display:block;padding:0 0 24px;min-height:100%}
+#front .awning{height:34px;background:repeating-linear-gradient(90deg,#8a1c2b 0 64px,#f1e6c8 64px 128px);border-bottom:4px solid #1f130b}
+#front .stop{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 28px}
+#front .stop h1{margin:0;font:700 28px 'Prompt',sans-serif}
+#front.shop.dark .stop h1{color:#d9b8ff}
+#front .sbtn,#front.shop .good button,#front .reroll{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid #1f130b;border-radius:8px;background:#e6d5a8;color:#2b1d12;font:700 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer;text-align:center}
+#front.shop button:disabled{cursor:default;background:#c9bda0;color:#3d3226}
+#front.shop button:focus-visible,#front.shop a:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
+#front .sbtn.night{background:#3b1457;color:#f6ecd2;border-color:#c9a0ff}
+#front .sbtn.yes{background:#8ee0ae}
+#front .sbtn.no{background:#e9b0a8}
+#front .sbtn.gold{background:#f2c230}
+#front .sbtn.red{background:#921929;color:#fff6e0}
+#front .pills{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+#front .pills span{border-radius:20px;padding:6px 16px;font-weight:700;color:#2b1d12;background:#f2c230}
+#front .pills .s{background:#d9dde3}
+#front .pills .c{background:#d9905c}
+#front .floor{display:flex;align-items:flex-start;gap:20px;padding:0 28px}
+#front .shelves{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+#front .goods{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 14px}
+#front .good{display:flex;flex-direction:column;gap:6px;padding:10px;background:#f3e6c8;color:#2b1d12;border:3px solid #1f130b;border-radius:10px;box-shadow:0 14px 0 -1px #8a5a2b;overflow-wrap:anywhere}
+#front .good>img,#front .good>.noimg{width:100%;height:96px;object-fit:contain;background:#e3d2a6;border-radius:8px}
+#front .good>.noimg{display:flex;align-items:center;justify-content:center;color:#5a4328}
+#front .good>b{font-size:17px}
+#front .good>small{font-size:13px;color:#5a4328;min-height:20px}
+#front .good .price{margin-top:auto;font-weight:700}
+#front.shop.dark .good{background:#2a1a33;color:#f6ecd2;border-color:#6b4a82;box-shadow:none}
+#front.shop.dark .good.cursed{background:#3b1457;border-color:#f2c230}
+#front.shop.dark .good>small{color:#e6d9ee}
+#front.shop.dark .good>img,#front.shop.dark .good>.noimg{background:#160a1f;color:#d9b8ff}
+#front.shop .reroll{background:#c9a0ff;font-size:17px;padding:0 36px;min-height:56px}
+#front .floor aside{flex:0 0 250px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;background:#4a2a16;border:3px solid #1f130b;border-radius:12px}
+#front.shop.dark aside{background:#24102f;border-color:#c9a0ff}
+#front .big{font-size:19px}
+#front .slot{min-height:64px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 8px;border:2px dashed #d8b36a;border-radius:10px}
+#front.shop.dark .slot{border-color:#c9a0ff}
+#front .people{margin-top:14px;border-top:1px solid #d8b36a;padding-top:10px}
+#front .people div{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:14px}
+#front .warn{margin:0 28px 18px;padding:10px 20px;background:#5c0d18;border:2px solid #ff9aa2;border-radius:10px;font-weight:700}
+#front .closed{margin:40px 0;font-size:18px}
+#front .card{box-sizing:border-box;background:#f3e6c8;color:#2b1d12;border-radius:12px;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+#front .card.night{background:#24102f;color:#f6ecd2;border:2px solid #c9a0ff}
+#front .card a:not(.sbtn){text-decoration:underline}
+#front .grow{flex:1;min-width:0}
+#front .col{flex:0 0 38%;display:flex;flex-direction:column;gap:14px;min-width:0}
+#front .chead,#front .wal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+#front .step{display:flex;align-items:center;gap:8px}
+#front .step b{min-width:72px;text-align:center}
+#front .tbl{overflow-x:auto}
+#front .tbl table{width:100%;border-collapse:collapse}
+#front .tbl th,#front .tbl td{text-align:left;padding:3px 8px 3px 0}
+#front .giver{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#front .giver span{flex:1 1 180px}
+#front.dmshop a.ribbon{top:0}
+#front.dmshop a.ribbon.peek{left:40px}
+#front.dmshop a.ribbon.pen{left:128px}
+#front.dmshop a.ribbon.coin{left:auto;right:44px}
+#front.dmshop .stop{padding:22px 130px 22px 224px;min-height:112px;box-sizing:border-box}
+@media (max-width:800px){
+  #front .floor{flex-direction:column;align-items:stretch;padding:0 16px}
+  #front .floor aside,#front .col{flex:none}
+  #front .goods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #front .stop{padding:12px 16px}
+  #front .warn{margin:0 16px 18px}
+  #front.dmshop .stop{padding:12px 16px;min-height:0}
+  #front.dmshop .wrap{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:flex-start;justify-content:center;padding-top:12px}
+  #front.dmshop .stop,#front.dmshop .floor{flex-basis:100%}
+}
+@media (max-width:800px){
+  #front a.ribbon,#front a.ribbon.peek,#front a.ribbon.pen,#front a.ribbon.coin{width:48px}
+  #front.dmbook .bbar.bback{padding:0 10px;font-size:13px}
+  #front.dmshop .card{padding:14px 12px}
+  #front .tbl table{font-size:13px}
+  #front .tbl th,#front .tbl td{padding-right:6px}
+  #front .tbl .sbtn{white-space:nowrap;padding:0 8px;font-size:12px}
+}

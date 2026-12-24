@@ -25,7 +25,8 @@ export async function render({ ctx, alive, go, id, qs }) {
   const kindOf = (e) => cats.find((c) => c.id === e.category_id)?.kind;
   let dirty = false;
   const wrap = root.querySelector('.wrap');
-  const back = `#/room/${id}`;
+  const back = qs.get('from') === 'shop' ? `#/room/${id}/shop` : `#/room/${id}`;
+  if (!old && qs.get('dark')) { d.dark = '1'; name = 'ความอวยพรจากพระเจ้า'; }
 
   const input = (key, label, ph = '') => `<label><span>${label}</span><input data-k="${key}" value="${esc(d[key] ?? '')}" placeholder="${ph}"></label>`;
   const select = (key, label, opts) => `<label><span>${label}</span><select data-k="${key}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(d[key] ?? '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
@@ -81,13 +82,17 @@ export async function render({ ctx, alive, go, id, qs }) {
     const rows = [['โบนัส', d.bonusStat && `${d.bonusStat} ${d.bonus || ''}`], ['เต๋าเลือด', d.die && 'd' + d.die], ['ค่า / ลูกเต๋า', d.dice], ['เลเวล', d.minLevel || d.condLevel], ...d.fields.map((f) => [f.label, f.value])];
     return `<b>${esc(name || 'ชื่อข้อมูล')}</b>${d.image ? `<img src="${esc(d.image)}" alt="">` : ''}${richDesc(desc, esc)}${rows.filter(([l, v]) => l && v).map(([l, v]) => `<div><span>${esc(l)}</span><span>${esc(v)}</span></div>`).join('')}`;
   };
+  const money = (k, label) => line(label, ['g', 's', 'c'].map((u, i) => `${box(k + u, `${label} (${['ทอง', 'เงิน', 'ทองแดง'][i]})`, '0', 'num')}<b>${['ทอง', 'เงิน', 'ทองแดง'][i]}</b>`).join(''));
+  const gift = () => money('m', 'เงินเริ่มต้น') + checks('gear', 'ของฟรีเมื่อเริ่ม', 'item');
   const FIELDS = {
-    race: () => bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
+    race: () => bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + gift() + traits(),
     class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', 'AC ตั้งต้นของคลาส', '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
       + line('AC พิเศษ', `<b>บวกอีกค่า</b>${drop('acPlus', 'ค่าพลังที่บวก AC เพิ่ม', plus)}`) + line('ช่องเพิ่ม', slotBoxes())
-      + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + '<p class="muted">เวทและของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>',
+      + gift() + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + '<p class="muted">เวทและของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>',
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
+      + money('p', 'ราคา') + select('dark', 'ขายที่ไหน', [['', 'ร้านปกติ'], ['1', 'ตลาดมืดเท่านั้น']])
+      + (d.dark === '1' ? '' : select('ask', 'วิธีซื้อ', [['', 'ซื้อได้เลย'], ['1', 'ต้องรอ DM อนุมัติ']]))
       + select('stack', 'ซ้อนกันได้ไหม', [['', 'ไม่ได้ (ชิ้นละ 1 ช่อง)'], ['1', 'ได้ (1 ช่อง ×จำนวน)']])
       + select('who', 'ใครใช้ได้', [['', 'ทุกคน'], ['race', 'เฉพาะเผ่า'], ['class', 'เฉพาะคลาส'], ['level', 'ตั้งแต่เลเวล']])
       + (d.who === 'race' ? checks('whoList', 'เลือกเผ่า', 'race') : d.who === 'class' ? checks('whoList', 'เลือกคลาส', 'class') : d.who === 'level' ? input('whoLevel', 'เลเวลขั้นต่ำ', '3') : '')
@@ -151,6 +156,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     q('[data-desc]')?.addEventListener('input', (e) => { desc = e.target.value; });
     all('[data-k]', 'input', (n) => { d[n.dataset.k] = n.value; });
     all('select[data-k="who"]', 'change', () => { d.whoList = []; draw(); });
+    all('select[data-k="dark"]', 'change', () => draw());
     all('[data-list]', 'change', (n) => {
       const set = new Set(d[n.dataset.list] || []);
       set[n.checked ? 'add' : 'delete'](n.value);

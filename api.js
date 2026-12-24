@@ -80,6 +80,10 @@ export const proposals = (roomId) =>
 export const addProposal = (row) => q(sb.from('proposals').insert(row));
 export const updateProposal = (id, patch) => q(sb.from('proposals').update(patch).eq('id', id));
 
+// ---- ร้านค้า/ตลาดมืด (เงินกับกระเป๋าแก้ได้ผ่านฟังก์ชันในฐานข้อมูลเท่านั้น) ----
+export const rpc = (fn, args) => q(sb.rpc(fn, args));
+export const wallets = (roomId) => rpc('shop_wallets', { rid: roomId });
+
 // ---- รูปไอคอน ----
 export async function uploadIcon(blob, uid) {
   const path = `${uid}/${crypto.randomUUID()}.webp`;

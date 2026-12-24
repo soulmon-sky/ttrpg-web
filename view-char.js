@@ -6,13 +6,14 @@ import { build, twoLine, playerSees, bySlot, canAdd, missing, prune, richDesc, u
 import { openScroll } from './suggest.js';
 import { bindSearch, entryCard, matches, openEntry, overlay, rowHint, searchBox, slotTabs } from './book.js';
 import { takeCover } from './fx.js';
+import { coins, copper } from './logic.js';
+import { COVERS, coverEdge, coverKey, coverSrc, paintCovers } from './cover.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'กดที่การ์ดเพื่อเลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'],
   ['ทักษะ', 'ทักษะ', 'ทักษะมี +2 ตอนเล่น เว็บไม่บวกให้'], ['สกิล', 'สกิล', 'เลือกได้ตามจำนวนช่อง'], ['เวท', 'เวท', 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้']];
 const FILL_FROM = 2; // เติมช่องว่างทีหลังเริ่มที่ขั้นทักษะ
 const SPELL_STEP = 4;
 const TAB_COLORS = ['#c9a24a', '#921929', '#7a5a8a', '#a06a3a', '#4f7a8a', '#5a5a6a'];
-export const COVERS = { red: ['#6d121d', '#921929', 'แดง'], navy: ['#17243c', '#233858', 'น้ำเงิน'], green: ['#173a2b', '#22523c', 'เขียว'], brown: ['#623015', '#87431e', 'น้ำตาล'], purple: ['#351645', '#4d2064', 'ม่วง'], black: ['#171413', '#34302d', 'ดำ'] };
 const ROOM_PX = 380; // ความสูงที่หน้าขวาใส่แถวได้ เกินนี้ขึ้นหน้าใหม่ (ไม่เลื่อน)
 
 // แบ่งแถวเป็นหน้าๆ ตามความสูง หัวข้อไม่ค้างอยู่ท้ายหน้า
@@ -40,6 +41,8 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const noSave = () => toast('โหมดดูมุมมองผู้เล่น ไม่บันทึกอะไร');
   let char = preview ? undefined : chars.find((c) => (peek ? c.id === peek : c.owner_id === ctx.user.id && !c.is_npc));
   if (peek && !char) { location.hash = `#/room/${id}/books`; return; }
+  // อยู่ในตลาดมืด: ออกไปไหนไม่ได้จนกว่าจะซื้อ
+  if (!preview && !peek && char?.picks.market) { location.hash = `#/room/${id}/shop`; return; }
   let p = structuredClone(char?.picks || { level: 1 });
   let name = char?.name || '';
   let icon = char?.icon_url || '';
@@ -141,6 +144,8 @@ export async function render({ ctx, alive, id, preview, peek }) {
     return [...((empty || open) && !peek ? [{ px: 46, html: `<button type="button" class="bdone slim" data-fill>${open ? 'DM ปลดล็อกให้เปลี่ยนได้ กดเพื่อเลือก' : 'มีช่องว่าง กดเพื่อเลือกเพิ่ม'}</button>` }] : []),
       ...(b.casts.length ? [headRow('ช่องร่ายเวท'), ...b.casts.map((c) => ({ px: 34, html: `<div class="casts"><span>ระดับ ${c.tier}</span>${Array.from({ length: c.count }, (_, i) => `<label><input type="checkbox" data-cast="${c.tier}" ${i < (used[c.tier] || 0) ? 'checked' : ''} ${peek ? 'disabled' : ''} aria-label="ใช้เวทระดับ ${c.tier} ครั้งที่ ${i + 1}"></label>`).join('')}</div>` })),
         ...(peek ? [] : [{ px: 44, html: '<button type="button" class="bdone slim" data-rest>พักยาว (คืนช่องทั้งหมด)</button>' }])] : []),
+      ...(char.picks.money !== undefined ? [headRow(`กระเป๋า ${(char.picks.bag || []).length} / ${data.rules.itemSlots}`, coins(char.picks.money)),
+        ...((char.picks.bag || []).length ? char.picks.bag.map((x) => ({ px: 34, html: `<div class="brow on" style="min-height:34px">${byId(x.id) ? `<button type="button" class="bmain" data-info="view" data-id="${x.id}"><b>${esc(x.name)}</b></button>` : `<div class="bmain"><b>${esc(x.name)}</b></div>`}</div>` })) : [{ px: 24, html: '<p class="muted">ว่าง</p>' }])] : []),
       ...(b.spellCount || p.spells?.length ? picked('เวท', p.spells) : []), ...picked('สกิล', p.skills), ...picked('ทักษะ', [...b.autoProfs.map((e) => e.id), ...(p.profs || [])]),
       ...(b.levelNotes.length ? [headRow('ได้จากเลเวล'), ...b.levelNotes.map((t) => note(esc(t)))] : []),
       ...traitBlocks(b)];
@@ -152,19 +157,19 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const draw = () => {
     const b = build(p, data);
     const sheet = char && !filling && !editing;
-    const c = COVERS[p.cover?.c] ? p.cover.c : 'red';
+    const c = coverKey(p.cover?.c);
     const pages = bioOpen ? [[]] : sheet ? paginate(sheetBlocks(b)) : step < 2 ? cardPages(b) : paginate(blocks(b));
     sub = Math.max(0, Math.min(sub, pages.length - 1));
     const lo = filling ? FILL_FROM : 0;
     const photo = !(sheet || filling);
     const toggle = (k, label) => `<button type="button" data-unlock="${k}" aria-pressed="${!!p.unlock?.[k]}">${p.unlock?.[k] ? '●' : '○'} ${label}</button>`;
     const dmbar = peek ? `<div class="dmbar"><span>เลเวล <button type="button" data-level="-1" aria-label="ลดเลเวล" ${b.level > 1 ? '' : 'disabled'}>−</button><b>${b.level}</b><button type="button" data-level="1" aria-label="เพิ่มเลเวล" ${b.level < 20 ? '' : 'disabled'}>+</button></span>
-      ${editing ? '' : toggle('spells', 'สลับเวท') + toggle('skills', 'ปลดล็อกสกิล')}<button type="button" data-edit>${editing ? '✕ ยกเลิกการแก้' : '✎ แก้ตัวละคร (DM)'}</button></div>` : '';
+      ${editing ? '' : toggle('spells', 'สลับเวท') + toggle('skills', 'ปลดล็อกสกิล') + '<button type="button" data-purse>เงิน/กระเป๋า</button>'}<button type="button" data-edit>${editing ? '✕ ยกเลิกการแก้' : '✎ แก้ตัวละคร (DM)'}</button></div>` : '';
     // คลาสที่ไม่มีเวท: ไม่แสดงแถบและขั้นเวท
     const tabs = STEPS.map((_, i) => i).filter((i) => i >= lo && !(i === SPELL_STEP && b.cls && !b.spellCount));
     const at = tabs.indexOf(step);
-    wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,${COVERS[c][0]},${COVERS[c][1]} 50%,${COVERS[c][0]})">
-      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${dmbar}
+    wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,${coverEdge(c)[0]},${coverEdge(c)[1]} 50%,${coverEdge(c)[0]})">
+      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && !preview && char && room.rules?.shopOpen ? `<a class="bbar bshop" href="#/room/${id}/shop">ร้านค้า</a>` : ''}${dmbar}
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages">
@@ -189,12 +194,13 @@ export async function render({ ctx, alive, id, preview, peek }) {
         </div>
         ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
         ${turn && !first ? `<div class="leaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></div>` : ''}
-        ${first ? `<div class="lf" aria-hidden="true"></div><div class="cv" aria-hidden="true"><div><img src="img/plain-${c}.webp" alt=""><b>${esc(name || 'ตัวละครใหม่')}</b></div><div></div></div>` : ''}
+        ${first ? `<div class="lf" aria-hidden="true"></div><div class="cv" aria-hidden="true"><div><img src="${coverSrc(c)}" data-tint="${c}" alt=""><b>${esc(name || 'ตัวละครใหม่')}</b></div><div></div></div>` : ''}
       </div>
       ${sheet ? '' : tabs.map((i, n) => `<button type="button" class="btab ${i === step && !bioOpen ? 'on' : ''}" data-step="${i}" style="top:${116 + (lo + n) * 68}px;background:${TAB_COLORS[i]}">${lo + n + 1} ${STEPS[i][0]}</button>`).join('')}
       ${peek ? '' : '<button type="button" class="btab dm" data-suggest>เสนอ DM</button>'}
       <button type="button" class="btab dm hist" data-hist aria-pressed="${bioOpen}">ประวัติตัวละคร</button>
     </div>`;
+    paintCovers(wrap);
     if (first) takeCover(wrap);
     first = false;
     turn = 0;
@@ -226,15 +232,16 @@ export async function render({ ctx, alive, id, preview, peek }) {
   };
 
   const coverDialog = () => {
-    const c = COVERS[p.cover?.c] ? p.cover.c : 'red';
+    const c = coverKey(p.cover?.c);
     const art = p.cover?.art;
-    const o = overlay(root, `<div class="cbook"><img src="img/plain-${c}.webp" alt="">${art ? `<img class="art" src="${esc(art)}" alt="รูปปก">` : '<div class="art">+ ใส่รูป<br>900 × 1670 px</div>'}
+    const o = overlay(root, `<div class="cbook"><img src="${coverSrc(c)}" data-tint="${c}" alt="">${art ? `<img class="art" src="${esc(art)}" alt="รูปปก">` : '<div class="art">+ ใส่รูป<br>900 × 1670 px</div>'}
         <span style="left:29%;top:7.5%;width:42%">${esc(name || '[ชื่อตัวละคร]')}</span><span style="left:41%;top:71.5%;width:27%">${members.filter((m) => m.role === 'player').length} คน</span>
         <span style="left:32.4%;top:79.6%;width:43%">โลก: ${esc(room.name)}</span><span style="left:32.4%;top:87.8%;width:43%">รหัส: ${esc(formatInvite(room.invite_code))}</span></div>
-      <div class="cpanel"><h2>แต่งปกสมุด</h2><b>สีสมุด</b><div class="swatches">${Object.entries(COVERS).map(([k, v]) => `<button type="button" data-color="${k}" aria-label="สี${v[2]}" aria-pressed="${k === c}" style="background:${v[1]}"></button>`).join('')}</div>
+      <div class="cpanel"><h2>แต่งปกสมุด</h2><b>สีสมุด</b><label class="anycolor"><input type="color" data-anycolor value="${coverEdge(c)[1]}" aria-label="เลือกสีสมุด"></label>
         <b>รูปปก <small>(คนละรูปกับรูปตัวละคร)</small></b><button type="button" data-art>เลือกรูปปก</button><small>ขนาดแนะนำ 900 × 1670 px<br>PNG พื้นโปร่งใส จะเห็นหนังของปกด้านหลัง</small>
         ${art ? '<button type="button" data-noart>เอารูปปกออก</button>' : ''}<button type="button" class="go" data-close>เสร็จแล้ว</button></div>`, 'แต่งปกสมุด');
     o.firstChild.classList.add('coverbox');
+    paintCovers(o);
     const set = async (patch) => {
       const cover = { c, art, ...patch };
       if (char && !filling && !editing) await save({ picks: { ...p, cover } });
@@ -242,9 +249,35 @@ export async function render({ ctx, alive, id, preview, peek }) {
       draw();
       coverDialog();
     };
-    o.querySelectorAll('[data-color]').forEach((n) => n.addEventListener('click', () => busy(n, () => set({ c: n.dataset.color }))));
+    o.querySelector('[data-anycolor]').addEventListener('change', (e) => busy(e.target, () => set({ c: e.target.value })));
     o.querySelector('[data-art]').addEventListener('click', (e) => busy(e.target, async () => { if (preview) return noSave(); const url = await pickImage(ctx.user.id); if (url) await set({ art: url }); }));
     o.querySelector('[data-noart]')?.addEventListener('click', (e) => busy(e.target, () => set({ art: '' })));
+  };
+
+  // DM: ให้/หักเงิน และเอาของออกจากกระเป๋า
+  const purse = () => {
+    const bag = char.picks.bag || [];
+    const o = overlay(root, `<div class="purse"><h2>เงินและกระเป๋าของ ${esc(char.name)}</h2><b>มีเงิน ${coins(char.picks.money || 0)}</b>
+      <div class="coinin">${[['g', 'ทอง'], ['s', 'เงิน'], ['c', 'ทองแดง']].map(([k, t]) => `<label>${t}<input data-m="${k}" inputmode="numeric" maxlength="6" placeholder="0"></label>`).join('')}</div>
+      <div><button type="button" class="go" data-pay="1">+ ให้เงิน</button> <button type="button" data-pay="-1">− หักเงิน</button></div>
+      <b>กระเป๋า ${bag.length} / ${data.rules.itemSlots}</b>${bag.map((x, i) => `<div class="pitem"><span>${esc(x.name)}</span><button type="button" data-drop="${i}">เอาออก</button></div>`).join('') || '<p>ว่าง</p>'}
+      <button type="button" data-close>เสร็จแล้ว</button></div>`, 'เงินและกระเป๋า');
+    o.firstChild.classList.add('pursebox');
+    const run = (n, fn, args) => busy(n, async () => {
+      await api.rpc(fn, args);
+      char = await api.getCharacter(char.id);
+      p = structuredClone(char.picks);
+      draw();
+      purse();
+    });
+    o.querySelectorAll('[data-pay]').forEach((n) => n.addEventListener('click', () => {
+      const v = Object.fromEntries([...o.querySelectorAll('[data-m]')].map((x) => ['m' + x.dataset.m, x.value]));
+      const delta = copper(v, 'm') * +n.dataset.pay;
+      if (delta) run(n, 'dm_money', { cid: char.id, delta });
+    }));
+    o.querySelectorAll('[data-drop]').forEach((n) => n.addEventListener('click', () => {
+      if (confirm(`เอา "${bag[+n.dataset.drop].name}" ออกจากกระเป๋า?`)) run(n, 'dm_bag_drop', { cid: char.id, n: +n.dataset.drop });
+    }));
   };
 
   function bind(b, total) {
@@ -282,6 +315,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-bio]', 'input', (n) => { bio = n.value; });
     on('[data-savebio]', 'click', (n) => busy(n, async () => { await save({ bio }); toast('บันทึกแล้ว'); }));
     on('[data-cover]', 'click', () => coverDialog());
+    on('[data-purse]', 'click', () => purse());
     on('[data-stat]', 'click', (n) => {
       const s = b.stats.find((x) => x.name === n.dataset.stat);
       p.stats = { ...p.stats, [s.name]: s.base + Number(n.dataset.by) };

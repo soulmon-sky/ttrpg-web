@@ -1,6 +1,7 @@
 // ผู้เล่นส่งข้อความ/เสนอข้อมูลให้ DM (ม้วนคัมภีร์) และกล่องข้อความของ DM
 import * as api from './api.js';
 import { busy, esc, toast } from './ui.js';
+import { coins } from './logic.js';
 
 const STATUS = { pending: 'รอ DM', approved: 'DM รับแล้ว', rejected: 'DM ไม่รับ' };
 export const MESSAGE = 'message'; // ข้อความเฉยๆ ไม่ผูกหมวด
@@ -40,24 +41,37 @@ export async function openScroll(root, { roomId, cats, userId, onSent }) {
   });
 }
 
-export function dmInbox({ rules, cats, asks }) {
+export function dmInbox({ rules, cats, asks, chars = [] }) {
   const open = rules.suggest !== 'off';
   const off = rules.suggestOff || [];
   const waiting = asks.filter((a) => a.status === 'pending');
+  const orders = chars.flatMap((c) => (c.picks.orders || []).map((o) => `<div class="ask">
+      <small>${esc(c.name)} ขอซื้อ · มีเงิน ${coins(c.picks.money || 0)}</small><b>${esc(o.name)} ราคา ${coins(o.price)}</b>
+      <div class="line"><button type="button" data-order="${esc(o.oid)}" data-char="${c.id}" data-yes="1">อนุมัติ</button><button type="button" class="danger" data-order="${esc(o.oid)}" data-char="${c.id}">ไม่อนุมัติ</button></div></div>`)).join('');
   return `<div class="list">
     <button type="button" class="vis ${open ? 'yes' : ''}" data-toggle>${open ? '● เปิดรับจากผู้เล่นอยู่ (กดเพื่อปิด)' : '○ ปิดรับอยู่ ผู้เล่นส่งไม่ได้ (กดเพื่อเปิด)'}</button>
     ${open ? `<div class="allow"><span>ให้ส่งเรื่องไหนได้:</span>${[{ id: MESSAGE, name: 'ข้อความถึง DM' }, ...cats].map((c) => `<label><input type="checkbox" data-allow="${c.id}" ${off.includes(c.id) ? '' : 'checked'}> ${esc(c.name)}</label>`).join('')}</div>` : ''}
+    ${orders}
     ${waiting.map((a) => `<div class="ask" data-ask="${a.id}">
       <small>จาก ${esc(a.profiles?.display_name || '')} · ${esc(catName(cats, a.category_id))}</small>
       <input data-n maxlength="80" value="${esc(a.name)}" aria-label="ชื่อ">
       <textarea data-t maxlength="2000" rows="3" aria-label="รายละเอียด">${esc(a.detail)}</textarea>
       <div class="line">เพิ่มเข้าหมวด <select data-c aria-label="หมวด">${cats.map((c) => `<option value="${c.id}" ${c.id === a.category_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
       <div class="line"><button type="button" data-ok="all">อนุมัติ: ทุกคนเห็น</button><button type="button" data-ok="one">อนุมัติ: เฉพาะคนเสนอ</button>
-        <button type="button" data-ok="read">รับทราบ (ไม่เพิ่ม)</button><button type="button" class="danger" data-ok="no">ไม่รับ</button></div></div>`).join('') || '<p class="muted">ยังไม่มีข้อความใหม่</p>'}
+        <button type="button" data-ok="read">รับทราบ (ไม่เพิ่ม)</button><button type="button" class="danger" data-ok="no">ไม่รับ</button></div></div>`).join('') || (orders ? '' : '<p class="muted">ยังไม่มีข้อความใหม่</p>')}
   </div>`;
 }
 
-export function bindInbox({ wrap, roomId, rules, cats, entries, asks, save, draw }) {
+export function bindInbox({ wrap, roomId, rules, cats, entries, asks, chars = [], save, draw }) {
+  wrap.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', () => busy(b, async () => {
+    try {
+      await api.rpc('dm_order', { cid: b.dataset.char, order_id: b.dataset.order, approve: !!b.dataset.yes });
+      toast(b.dataset.yes ? 'อนุมัติแล้ว' : 'ไม่อนุมัติแล้ว');
+    } finally {
+      chars.splice(0, chars.length, ...(await api.characters(roomId)));
+      draw();
+    }
+  })));
   wrap.querySelector('[data-toggle]')?.addEventListener('click', (e) => busy(e.target, async () => {
     rules.suggest = rules.suggest === 'off' ? 'on' : 'off';
     await save(); draw();
