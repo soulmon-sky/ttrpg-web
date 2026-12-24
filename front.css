@@ -474,9 +474,10 @@ body{margin:0;background:#211008}
 #front.dmbook .edesc{-webkit-line-clamp:3}
 #front.dmbook .emark{display:none}
 #front.dmbook .ecard footer>button[data-view]{flex:1}
-#front .dtabs{position:absolute;left:1100px;top:96px;bottom:40px;width:160px;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:5}
+#front .dtabs{position:absolute;left:1100px;top:96px;bottom:112px;width:160px;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:5}
 #front .dtabs button{flex:none;width:140px;min-height:40px;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;border-left:0;border-radius:0 10px 10px 0;color:#fff6e0;text-align:left;font-weight:700;font-size:13px;cursor:pointer}
 #front .dtabs button.on{width:156px;box-shadow:inset 0 0 0 2px #f3d27a}
+#front .dtabs .plus+.plain{margin-top:auto}
 #front .dtabs .plain{background:#f1e6c8;color:#4a1a10}
 #front .dtabs .plain.on{background:#921929;color:#f6ecd2}
 #front .dtabs .plus{background:transparent;border:2px dashed #d8b36a;color:#f6ecd2}
