@@ -44,12 +44,12 @@ export function build(p, { cats, entries, rules }) {
     const base = p.stats?.[s.name] ?? s.start;
     const bonus = sources.reduce((n, e) => n + [['bonusStat', 'bonus'], ['bonusStat2', 'bonus2']]
       .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0);
-    return { ...s, base, bonus, total: base + bonus };
+    return { ...s, base, bonus, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
   });
   const points = num(rules.points) + upSum('stat');
   const left = points - stats.reduce((n, s) => n + s.base - s.start, 0);
-  const hpStat = stats.find((s) => s.name === rules.hpStat);
-  const acStat = stats.find((s) => s.name === rules.acStat);
+  const hpStat = stats.find((s) => s.name === (cls?.data?.hpStat || rules.hpStat));
+  const acStat = stats.find((s) => s.name === (cls?.data?.acStat || rules.acStat));
   const ac = acStat ? num(rules.acBase) + Math.floor((acStat.total - 10) / 2) : null;
   const die = num(cls?.data?.die) || 8;
   // เลเวล 1 ได้เต็มลูกเต๋า เลเวลถัดไปได้ค่าเฉลี่ย บวกตัวปรับค่าพลังทุกเลเวล

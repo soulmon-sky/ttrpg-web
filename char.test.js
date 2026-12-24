@@ -38,3 +38,10 @@ console.log('char ok');
 assert.equal(build({ cls: 'bard' }, data).ac, null);
 assert.equal(build({ race: 'elf', cls: 'bard', stats: { CON: 12 } }, { ...data, rules: parseRules({ acStat: 'CON', acBase: 10 }) }).ac, 12);
 assert.equal(build({ cls: 'bard' }, { ...data, rules: parseRules({ hpStat: '' }) }).hp, 8);
+// ตัวปรับ: 12 = +1, 14 = +2, 8 = -1 และคลาสตั้งค่าช่วยเลือด/AC ทับกฎของโลกได้
+assert.deepEqual(['CON', 'STR'].map((n) => build({ race: 'elf', stats: { CON: 12 } }, data).stats.find((s) => s.name === n).mod), [2, -1]);
+{
+  const own = { ...data, entries: [...entries, e('class', 'rog', { die: '8', hpStat: 'DEX', acStat: 'DEX' })] };
+  const r = build({ cls: 'rog', stats: { DEX: 14 } }, own);
+  assert.deepEqual([r.hp, r.ac], [10, 12]);
+}

@@ -500,6 +500,7 @@ body{margin:0;background:#211008}
 #front .points b{font-size:24px;color:#a31522}
 #front .bstats>div{position:relative;height:auto;min-height:62px;padding:5px 8px;flex-direction:column;align-items:flex-start;justify-content:space-between}
 #front .bstats span{font-size:13px}
+#front .bstats span small{font-size:10px;color:#2f6b2a;font-weight:700}
 #front .bstats>div>div{display:flex;align-items:center;gap:6px;width:auto}
 #front .bstats b{min-width:26px;text-align:center;font-size:21px;line-height:1.2}
 #front .bstats>div>em{position:absolute;top:-2px;right:6px;width:30px;height:42px;display:flex;justify-content:center;padding-top:9px;box-sizing:border-box;background:#ffde59;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);font-size:14px;font-weight:700;color:#1f130b}
@@ -584,6 +585,7 @@ body{margin:0;background:#211008}
 #front .bstats>div{padding:5px 4px}
 #front .bstats>div>div{gap:3px}
 #front .bstats b{font-size:18px;min-width:22px}
+#front .bstats span small{display:block;line-height:1.1}
 #front .bstats>div>em{width:24px;height:28px;right:3px;padding-top:3px;font-size:12px}
 #front .brows .ecard .ebody img,#front .brows .ecard .ebody .eimg{display:none}
 #front .brows>.ecards{grid-template-rows:none}

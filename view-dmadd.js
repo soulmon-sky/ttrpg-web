@@ -34,6 +34,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     return `<div class="checks"><span>${label}</span><div>${list.map((e) => `<label><input type="checkbox" data-list="${key}" value="${e.id}" ${(d[key] || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<em>ยังไม่มีรายการให้เลือก เพิ่มในหมวดนั้นก่อน</em>'}</div></div>`;
   };
   const stats = [['', 'ไม่มี'], ...loadStats(rules).map((s) => [s.name, s.name])];
+  const own = [['', 'ตามกฎของโลก'], ...stats.slice(1)];
   const box = (key, aria, ph, cls = '') => `<input class="${cls}" data-k="${key}" value="${esc(d[key] ?? '')}" placeholder="${ph}" aria-label="${aria}">`;
   const drop = (key, aria, opts) => `<select data-k="${key}" aria-label="${aria}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(d[key] ?? '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const line = (label, html) => `<div class="line"><span>${label}</span>${html}</div>`;
@@ -102,7 +103,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   };
   const FIELDS = {
     race: () => bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
-    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('ช่องเพิ่ม', slotBoxes())
+    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('ค่าที่ช่วย', `<b>เลือด</b>${drop('hpStat', 'ค่าพลังที่ช่วยเลือดของคลาสนี้', own)}<b>AC</b>${drop('acStat', 'ค่าพลังที่ช่วย AC ของคลาสนี้', own)}`) + line('ช่องเพิ่ม', slotBoxes())
       + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + spellBox(),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
