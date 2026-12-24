@@ -207,3 +207,43 @@ body{margin:0;background:#211008}
 #front .stats{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
 #front .slotgrid{display:grid;gap:4px;align-items:center;font-size:13px;overflow-x:auto}
 #front .stats input,#front .rules .slotgrid input{width:100%;min-width:0}
+
+/* สร้างตัวละคร: สมุดสองหน้า */
+#front .spread.char{align-self:center;aspect-ratio:auto;height:max(520px,calc(100vh - 120px))}
+#front .char .kicker{color:#5a4328}
+#front .char section{overflow:auto;min-height:0}
+#front .char section>*{flex:none}
+#front .char h2,#front .char h3,#front .char p{margin:0}
+#front .char h2{font:600 24px 'Prompt',sans-serif;color:#2b1d12;text-align:left;text-shadow:none}
+#front .char button{min-height:40px;padding:0 14px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:600 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .char button:disabled{opacity:.45;cursor:default}
+#front .char .go{background:#921929;color:#f6ecd2;min-height:48px;font-size:17px}
+#front .char .face{height:170px;padding:0;overflow:hidden;border:2px dashed #8a6f45;background:#faf2dc}
+#front .char .face:disabled{opacity:1}
+#front .face img{width:100%;height:100%;object-fit:cover}
+#front .char label:has(>input[data-name]){display:flex;flex-direction:column;font-weight:700}
+#front .spread.char input[data-name]{font-size:18px}
+#front .sumline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #b9a373;padding:3px 0}
+#front .sumline b{text-align:right;overflow-wrap:anywhere}
+#front .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+#front .statgrid div{display:flex;flex-direction:column;border:2px solid #b9a373;background:#faf2dc;padding:4px}
+#front .opt{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 10px;border:2px solid #b9a373;background:#faf2dc}
+#front .opt.on{border-color:#921929;background:#f4e0c4}
+#front .opt>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#front .opt b,#front .opt small{display:block}
+#front .opt>button{flex:none}
+#front .opt summary{cursor:pointer;font-size:13px;color:#5a4328;min-height:28px;line-height:28px}
+#front .opt details p{font-size:14px;white-space:pre-line}
+#front .traits{list-style:none;margin:0;padding:0;font-size:14px}
+#front .traits li{display:flex;gap:8px;align-items:baseline;padding:2px 0}
+#front .statline{display:flex;gap:10px;align-items:center}
+#front .statline b{width:56px}
+#front .statline span{width:30px;text-align:center;font-size:20px;font-weight:700}
+#front .casts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#front .casts>span{width:70px;font-weight:700}
+#front .spread.char .casts input{width:28px;height:28px;padding:0;accent-color:#921929}
+#front .lack{color:#7a1420;font-weight:700}
+#front .turn{display:flex;justify-content:space-between;margin-top:auto;padding-top:8px}
+#front .marks{display:flex;flex-wrap:wrap;gap:6px}
+#front .marks button.on{background:#921929}
+@media (max-width:700px){#front .spread.char{height:auto}#front .char section{overflow:visible;min-height:0}}

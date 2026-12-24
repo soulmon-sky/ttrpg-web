@@ -1,0 +1,30 @@
+import assert from 'node:assert';
+import { build, canAdd, missing, prune } from './char.js';
+import { parseRules } from './logic.js';
+const cats = ['race', 'class', 'prof', 'skill', 'spell'].map((k) => ({ id: k, kind: k }));
+const e = (category_id, id, data = {}, name = id) => ({ category_id, id, data, name });
+const lv = (n) => ({ fields: [{ label: 'เลเวลเวท', value: String(n) }], condClass: 'bard' });
+const entries = [
+  e('race', 'elf', { bonusStat: 'CON', bonus: '+2' }), e('race', 'high', { parent: 'elf', fields: [{ label: 'เวทเล็กเพิ่ม', value: '1' }, { label: 'เลือกจากคลาส', value: 'wiz' }] }),
+  e('class', 'bard', { die: '8', choose: '1', slots: [{ level: '1', pick: '2', use: ['2'] }, { level: '3', pick: '1', use: ['4', '2'] }], fields: [{ label: 'สกินที่เลือกได้', value: '1' }] }),
+  e('class', 'wiz', { die: '6' }), e('class', 'gun', { condRace: 'nobody' }),
+  e('prof', 'p1'), e('skill', 's1', { condClass: 'bard' }), e('skill', 'w1', { condClass: 'wiz' }), e('skill', 'w2', { condClass: 'wiz' }),
+  e('spell', 'a', lv(1)), e('spell', 'b', lv(1)), e('spell', 'c', lv(2)), e('spell', 'd', { ...lv(1), condLevel: '3' }),
+];
+const data = { cats, entries, rules: parseRules({}) };
+const p = { race: 'elf', sub: 'high', cls: 'bard', stats: { CON: 12 } };
+let b = build(p, data);
+assert.equal(b.left, 20);
+assert.equal(b.stats.find((s) => s.name === 'CON').total, 14);
+assert.equal(b.hp, 10);
+assert.deepEqual([b.skillCount, b.spellCount, b.profCount], [2, 2, 1]);
+assert.deepEqual(b.spellOptions.map((x) => x.id), ['a', 'b']); // ระดับ 2 และเลเวล 3 ยังไม่ปลด
+assert.ok(canAdd('skills', 'w1', { skills: [] }, b));
+assert.ok(!canAdd('skills', 'w2', { skills: ['w1'] }, b)); // เผ่าให้จากคลาสอื่นได้แค่ 1
+assert.ok(canAdd('skills', 's1', { skills: ['w1'] }, b));
+b = build({ ...p, level: 3 }, data);
+assert.deepEqual([b.spellCount, b.casts.length], [3, 2]);
+assert.deepEqual(prune({ ...p, cls: 'wiz', spells: ['a'], skills: ['s1', 'w1'] }, data).skills, ['w1']);
+assert.equal(prune({ ...p, cls: 'gun' }, data).cls, '');
+assert.deepEqual(missing({ ...p, profs: ['p1'], skills: ['s1', 'w1'], spells: ['a', 'b'] }, 'x', 'u', build(p, data)), []);
+console.log('char ok');

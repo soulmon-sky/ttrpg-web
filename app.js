@@ -8,6 +8,7 @@ import * as roomsView from './view-rooms.js';
 import * as dmRoomView from './view-dmroom.js';
 import * as dmAddView from './view-dmadd.js';
 import * as storyView from './view-story.js';
+import * as charView from './view-char.js';
 
 const ctx = { user: null, profile: null };
 let runId = 0;
@@ -49,7 +50,8 @@ async function route() {
     if (a === 'room' && b) {
       const role = await api.myRole(b, ctx.user.id);
       if (!alive()) return;
-      if (role !== 'dm') return message('หน้านี้กำลังทำ', 'หน้าสร้างตัวละครตามแบบร่างยังไม่เสร็จ คุณเข้าห้องเรียบร้อยแล้ว รอ DM แจ้งอีกที');
+      if (!role) return message('เข้าห้องนี้ไม่ได้', 'ใส่รหัสเชิญจาก DM ที่หน้าแรกก่อน');
+      if (role !== 'dm') return await charView.render(env);
       await ({ add: dmAddView, story: storyView }[c] || dmRoomView).render(env);
     } else await roomsView.render(env);
   } catch (e) {
