@@ -162,7 +162,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     sub = Math.max(0, Math.min(sub, pages.length - 1));
     const lo = filling ? FILL_FROM : 0;
     const photo = !(sheet || filling);
-    const toggle = (k, label) => `<button type="button" data-unlock="${k}" aria-pressed="${!!p.unlock?.[k]}">${p.unlock?.[k] ? '●' : '○'} ${label}</button>`;
+    const toggle = (k, label) => `<button type="button" data-unlock="${k}" aria-pressed="${!!p.unlock?.[k]}">${p.unlock?.[k] ? '✓ ' : ''}${label}</button>`;
     const dmbar = peek ? `<div class="dmbar"><span>เลเวล <button type="button" data-level="-1" aria-label="ลดเลเวล" ${b.level > 1 ? '' : 'disabled'}>−</button><b>${b.level}</b><button type="button" data-level="1" aria-label="เพิ่มเลเวล" ${b.level < 20 ? '' : 'disabled'}>+</button></span>
       ${editing ? '' : toggle('spells', 'สลับเวท') + toggle('skills', 'ปลดล็อกสกิล') + '<button type="button" data-purse>เงิน/กระเป๋า</button>'}<button type="button" data-edit>${editing ? '✕ ยกเลิกการแก้' : '✎ แก้ตัวละคร (DM)'}</button></div>` : '';
     // คลาสที่ไม่มีเวท: ไม่แสดงแถบและขั้นเวท
