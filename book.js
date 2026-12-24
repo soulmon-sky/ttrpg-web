@@ -1,0 +1,34 @@
+// การ์ดข้อมูล (เผ่า/คลาส ฯลฯ) และหน้าต่างรายละเอียดที่กางออกเหมือนเปิดหนังสือ ใช้ร่วมกันฝั่งผู้เล่นกับ DM
+import { esc } from './ui.js';
+import { richDesc } from './char.js';
+
+export function entryCard(e, { on = false, off = false, chip = '', mark = '', foot = '' } = {}) {
+  return `<article class="ecard ${on ? 'on' : ''} ${off && !on ? 'off' : ''}">
+    <header><i aria-hidden="true"></i><b>${esc(e.name)}</b></header>
+    <button type="button" class="ebody" data-view="${e.id}" aria-label="ดู ${esc(e.name)}">
+      ${e.data?.image ? `<img src="${esc(e.data.image)}" alt="">` : `<span class="noimg" aria-hidden="true">${esc(e.name[0] || '')}</span>`}
+      <span><span class="edesc">${esc(e.description || '')}</span>${chip ? `<em>${esc(chip)}</em>` : ''}</span></button>
+    <footer><span class="emark">${esc(mark)}</span><button type="button" data-view="${e.id}">ดูรายละเอียด</button>${foot}</footer></article>`;
+}
+
+export function overlay(root, html, label) {
+  root.querySelector('.over')?.remove();
+  const o = document.createElement('div');
+  o.className = 'over';
+  o.innerHTML = `<div role="dialog" aria-label="${esc(label)}">${html}</div>`;
+  root.appendChild(o);
+  o.addEventListener('click', (e) => { if (e.target === o || e.target.closest('[data-close]')) o.remove(); });
+  return o;
+}
+
+// ซ้าย = รูปใหญ่ ขวา = คำอธิบาย ปกพลิกจากขวาไปซ้าย
+export function openEntry(root, e, buttons = '') {
+  const traits = (e.data?.traits || []).map((t) => `<li><i class="dot ${esc(t.color)}" aria-hidden="true"></i>${esc(t.text)}</li>`).join('');
+  const fields = (e.data?.fields || []).filter((f) => f.label && f.value).map((f) => `<div class="kv"><b>${esc(f.label)}:</b> ${esc(f.value)}</div>`).join('');
+  const o = overlay(root, `<section class="el">${e.data?.image ? `<img src="${esc(e.data.image)}" alt="${esc(e.name)}">` : '<span class="noimg">ยังไม่มีรูป</span>'}</section>
+    <section class="er"><h3>${esc(e.name)}</h3><div class="ibody">${richDesc(e.description, esc)}${traits ? `<ul class="traits">${traits}</ul>` : ''}${fields}</div>
+      <div class="ifoot"><button type="button" data-close>ปิด</button>${buttons}</div></section>
+    <div class="elid" aria-hidden="true"></div>`, e.name);
+  o.firstChild.classList.add('ebook');
+  return o;
+}

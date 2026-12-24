@@ -3,6 +3,7 @@ import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { formatInvite, loadStats, saveStats, parseRules } from './logic.js';
+import { entryCard, openEntry } from './book.js';
 
 const HINT = {
   race: 'โบนัสค่าพลัง · เลือด · ช่องเพิ่ม · ทักษะที่ได้', class: 'เต๋าเลือด · ช่องเพิ่ม · ทักษะที่ได้และเลือกเพิ่ม',
@@ -13,63 +14,80 @@ const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้�
 let tab = 0;
 let sel = null;
 let pg = 0; // หน้าของรายการ (จำไว้ตอนกลับจากหน้าแก้ไข)
-const PER = 5;
+const PER = 4;
+const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5a6a', '#4a6b45'];
 
 export async function render({ ctx, alive, go, id }) {
-  const root = page();
+  const opening = !!document.body.dataset.book; // มาจากการกดปกสมุดในหน้าเลือกโลก
+  delete document.body.dataset.book;
+  const root = page('story bookstage dmbook');
   const [room, members, cats, entries, asks] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id), api.proposals(id)]);
   if (!alive()) return;
   const rules = parseRules(room.rules);
   let statRows = loadStats(rules);
   const save = async () => { await api.updateRoom(id, { rules }); };
   const wrap = root.querySelector('.wrap');
+  let first = opening;
+  const fit = () => root.style.setProperty('--k', Math.min(innerWidth / 1280, innerHeight / 820));
+  fit();
+  addEventListener('resize', fit);
+  root.cleanup = () => removeEventListener('resize', fit);
 
   const draw = () => {
     const cat = cats.find((c) => c.id === sel) || cats[0];
     const rows = entries.filter((e) => e.category_id === cat?.id);
     const players = members.filter((m) => m.role === 'player');
-    wrap.innerHTML = `
-      <aside>
-        <a class="ghost" href="#/">← กลับโลกของฉัน</a>
-        <div class="worldcard">
-          <button type="button" class="pic" data-pic>${rules.image ? `<img src="${esc(rules.image)}" alt="">` : 'ภาพโลก (กดเพื่อใส่รูป)'}</button>
-          <h2>${esc(room.name)}</h2>
-          <div class="invite"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" class="small" data-copy>คัดลอก</button></div>
-          <div class="worldbtns"><button type="button" class="small" data-renameworld>แก้ชื่อโลก</button><button type="button" class="small danger" data-delworld>ลบโลก</button></div>
+    const waiting = asks.filter((a) => a.status === 'pending').length;
+    wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,#6d121d,#921929 50%,#6d121d)">
+      <a class="bbar bback" href="#/">← กลับโลกของฉัน</a>
+      <div class="bwrap">
+        <div class="shell" aria-hidden="true"></div>
+        <div class="bpages board">
+          <section class="lp">
+            <div class="worldcard">
+              <button type="button" class="pic" data-pic>${rules.image ? `<img src="${esc(rules.image)}" alt="">` : 'ภาพโลก (กดเพื่อใส่รูป)'}</button>
+              <h2>${esc(room.name)}</h2>
+              <div class="invite"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" class="small" data-copy>คัดลอก</button></div>
+              <div class="worldbtns"><button type="button" class="small" data-renameworld>แก้ชื่อโลก</button><button type="button" class="small danger" data-delworld>ลบโลก</button></div>
+            </div>
+            <a class="storylink" href="#/room/${id}/story">✎ เขียนเนื้อเรื่อง</a>
+            <div class="note"><b>ผู้เล่นในห้อง</b>
+              ${players.map((m) => `<div class="row">${esc(m.profiles?.display_name || '')}</div>`).join('') || '<div class="muted">ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</div>'}
+            </div>
+          </section>
+          <section class="rp">
+            <div class="kick">DM · ROOM</div><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>
+            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
+          </section>
         </div>
-        <a class="storylink" href="#/room/${id}/story">✎ เขียนเนื้อเรื่อง</a>
-        <div class="note"><b>ผู้เล่นในห้อง</b>
-          ${players.map((m) => `<div class="row">${esc(m.profiles?.display_name || '')}</div>`).join('') || '<div class="muted">ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</div>'}
-        </div>
-      </aside>
-      <section class="board">
-        <div class="head"><div><div class="kicker">DM · ROOM</div><h1>${esc(room.name)} · ข้อมูลของห้อง</h1></div>
-          <div class="tabs">${TABS.map((t, i) => `<button type="button" data-tab="${i}" class="${i === tab ? 'on' : ''}">${t}${i === 3 && asks.some((a) => a.status === 'pending') ? ` (${asks.filter((a) => a.status === 'pending').length})` : ''}</button>`).join('')}</div></div>
-        ${tab === 3 ? dmInbox({ rules, cats, asks }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}
-        <p class="muted">ทุกอย่างในห้องนี้ DM แก้ได้หมด ชื่อหมวดและขั้นตอนตั้งเองได้ ไม่จำเป็นต้องมีเผ่าหรือคลาส</p>
-      </section>`;
+        ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
+        ${first ? `<div class="lf" aria-hidden="true"></div><div class="cv" aria-hidden="true"><div><img src="img/world-white.webp" alt=""><b>${esc(room.name)}</b></div><div></div></div>` : ''}
+      </div>
+      <nav class="dtabs">
+        ${cats.map((c, i) => `<button type="button" data-cat="${c.id}" class="${tab === 0 && c.id === cat?.id ? 'on' : ''}" style="background:${TAB_COLORS[i % TAB_COLORS.length]}">${esc(c.name)} <small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}
+        <button type="button" class="plus" data-newcat>+ หมวดใหม่</button>
+        ${[1, 2, 3].map((i) => `<button type="button" data-tab="${i}" class="plain ${i === tab ? 'on' : ''}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}
+      </nav>
+    </div>`;
+    first = false;
     bind(cat);
   };
 
   const pager = (n) => (n > 1 ? `<div class="pager"><button type="button" class="small" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="small" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>` : '');
   const pages = (rows) => { const n = Math.max(1, Math.ceil(rows.length / PER)); pg = Math.min(pg, n - 1); return n; };
-  const dataTab = (cat, rows, n = pages(rows)) => `
-    <div class="split">
-      <nav class="cats">
-        ${cats.map((c) => `<button type="button" data-cat="${c.id}" class="${c.id === cat?.id ? 'on' : ''}"><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length} รายการ</small></button>`).join('')}
-        <button type="button" class="dash" data-newcat>+ หมวดใหม่</button>
-      </nav>
-      <div class="list">
-        ${cat ? `<div class="head"><div><b class="big">${esc(cat.name)}</b> <button type="button" class="small" data-rename>แก้ชื่อหมวด</button></div>
-          <a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>` : ''}
-        ${rows.slice(pg * PER, (pg + 1) * PER).map((r, i) => `<div class="entry"><i>${pg * PER + i + 1}</i>
-            <div><b>${esc(r.name)}${r.data?.parent ? ` <em>(เผ่าย่อยของ ${esc(entries.find((e) => e.id === r.data.parent)?.name || '?')})</em>` : r.data?.special === true ? ' <em>(คลาสพิเศษ)</em>' : ''}</b><small class="brief">${esc(r.description?.trim().split('\n')[0] || HINT[cat.kind])}</small></div>
-            ${r.data?.image ? `<img src="${esc(r.data.image)}" alt="">` : ''}
-            <button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● ผู้เล่นเห็น' : '○ ซ่อนอยู่'}</button>
-            <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="small danger" data-delentry="${r.id}">ลบ</button></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
-        ${pager(n)}
-      </div>
-    </div>`;
+  const chipOf = (kind, e) => {
+    if (e.data?.parent) return `เผ่าย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
+    if (kind === 'race') return e.data?.speed ? `เดิน ${e.data.speed}` : '';
+    if (kind === 'class') return `${e.data?.special === true ? 'คลาสพิเศษ · ' : ''}เลือด d${e.data?.die || 8}`;
+    return '';
+  };
+  const dataTab = (cat, rows, n = pages(rows)) => (cat ? `
+    <div class="head"><button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
+    <div class="ecards">${rows.slice(pg * PER, (pg + 1) * PER).map((r) => entryCard(r, { on: false, chip: chipOf(cat.kind, r), foot: `
+      <div class="eacts"><button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button>
+      <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="small danger" data-delentry="${r.id}">ลบ</button></div>` })).join('')}</div>
+    ${rows.length ? '' : '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
+    ${pager(n)}` : '<p class="muted">ยังไม่มีหมวด กด + หมวดใหม่</p>');
 
   const stepsTab = () => `
     <div class="list">
@@ -115,7 +133,8 @@ export async function render({ ctx, alive, go, id }) {
   const stepsChanged = async () => { await save(); draw(); };
   function bind(cat) {
     on('[data-tab]', (b) => { tab = +b.dataset.tab; draw(); });
-    on('[data-cat]', (b) => { sel = b.dataset.cat; pg = 0; draw(); });
+    on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; draw(); });
+    on('[data-view]', (b) => { openEntry(root, entries.find((x) => x.id === b.dataset.view)); });
     on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
     on('[data-copy]', async () => { await navigator.clipboard.writeText(formatInvite(room.invite_code)); toast('คัดลอกแล้ว'); });
     on('[data-pic]', async () => {
@@ -139,7 +158,7 @@ export async function render({ ctx, alive, go, id }) {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
       if (!name) return;
       const c = await api.addCategory({ room_id: id, name: name.slice(0, 40), sort: cats.length + 1 });
-      cats.push(c); sel = c.id; pg = 0; draw();
+      cats.push(c); tab = 0; sel = c.id; pg = 0; draw();
     });
     on('[data-rename]', async () => {
       const name = prompt('ชื่อหมวด', cat.name)?.trim();

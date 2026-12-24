@@ -4,6 +4,7 @@ import { busy, esc, page, pickImage, toast } from './ui.js';
 import { formatInvite, parseRules } from './logic.js';
 import { build, canAdd, field, missing, prune, richDesc, spellLevel, usable } from './char.js';
 import { openScroll } from './suggest.js';
+import { entryCard, openEntry, overlay } from './book.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'ตัวเลขด้านซ้ายเปลี่ยนตามที่เลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'], ['ค่าพลัง', 'แจกแต้มค่าพลัง', ''],
   ['ทักษะ', 'ทักษะ', 'ทักษะมี +2 ตอนเล่น เว็บไม่บวกให้'], ['สกิล / เวท', 'สกิล / เวท', 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้']];
@@ -74,9 +75,22 @@ export async function render({ ctx, alive, id }) {
   const list = (kind, items, b, h) => (items.length ? items.map((e) => row(kind, e, b, h)) : [note('ยังไม่มีรายการ')]);
   const count = (kind, n) => `${(p[kind] || []).length} / ${n}`;
 
+  const chip = (kind, e) => (kind === 'race' || kind === 'sub' ? (e.data?.speed ? `เดิน ${e.data.speed}` : '') : `เลือด d${e.data?.die || 8}`);
+  const cardGroups = (b) => (step === 0
+    ? [['', 'race', b.races], ['เผ่าย่อย', 'sub', b.subs]]
+    : [['', 'cls', b.classes], [`คลาสพิเศษของเผ่า ${count('special', b.specialCount)}`, 'special', b.specialCount ? b.specialOptions : []]]);
+  // หน้าละ 4 ใบ กลุ่มใหม่ขึ้นหน้าใหม่
+  const cardPages = (b) => {
+    const pages = cardGroups(b).flatMap(([title, kind, items]) => Array.from({ length: Math.ceil(items.length / 4) }, (_, i) => [
+      `${title ? `<div class="bhead"><span>${esc(title)}</span></div>` : ''}<div class="ecards">${items.slice(i * 4, i * 4 + 4).map((e) => {
+        const st = stateOf(kind, e, b);
+        return `<div data-kind="${kind}">${entryCard(e, { on: st.on, off: st.off, chip: chip(kind, e), mark: st.on ? '✓ เลือกแล้ว' : st.off ? '🔒 ล็อก' : '' })}</div>`;
+      }).join('')}</div>`]));
+    return pages.length ? pages : [['<p class="muted">ยังไม่มีรายการ</p>']];
+  };
+
   const blocks = (b) => [
-    () => [...list('race', b.races, b, 62), ...(b.subs.length ? [headRow('เผ่าย่อย'), ...list('sub', b.subs, b, 52)] : [])],
-    () => [...list('cls', b.classes, b, 52), ...(b.specialCount ? [headRow('คลาสพิเศษของเผ่า', count('special', b.specialCount)), ...list('special', b.specialOptions, b, 44)] : [])],
+    null, null,
     () => [{ px: 24, html: `<div>เหลือแต้ม <b class="big">${b.left}</b> / ${b.points}</div>` }, ...b.stats.map((s) => ({ px: 44, html: `<div class="bstat"><b>${esc(s.name)}</b>
         <button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button><span>${s.base}</span>
         <button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button>
@@ -112,7 +126,7 @@ export async function render({ ctx, alive, id }) {
     const b = build(p, data);
     const sheet = char && !filling;
     const c = COVERS[p.cover?.c] ? p.cover.c : 'red';
-    const pages = sheet ? [[]] : paginate(blocks(b));
+    const pages = sheet ? [[]] : step < 2 ? cardPages(b) : paginate(blocks(b));
     sub = Math.max(0, Math.min(sub, pages.length - 1));
     const lo = filling ? 3 : 0;
     const photo = !(sheet || filling);
@@ -155,7 +169,12 @@ export async function render({ ctx, alive, id }) {
   const save = (patch) => api.updateCharacter(char.id, patch).then(() => Object.assign(char, structuredClone(patch)));
 
   const pick = (kind, x) => {
-    if (['race', 'sub', 'cls'].includes(kind)) p = prune({ ...p, [kind]: x }, data);
+    if (['race', 'sub', 'cls'].includes(kind)) {
+      p = prune({ ...p, [kind]: x }, data);
+      const b = build(p, data);
+      const more = kind === 'race' ? b.subs.length : kind === 'cls' && b.specialCount;
+      if (more) { sub = Math.ceil((kind === 'race' ? b.races : b.classes).length / 4); turn = true; }
+    }
     else {
       const l = p[kind] || [];
       p[kind] = l.includes(x) ? l.filter((y) => y !== x) : [...l, x];
@@ -164,30 +183,17 @@ export async function render({ ctx, alive, id }) {
     draw();
   };
 
-  const overlay = (html, label) => {
-    root.querySelector('.over')?.remove();
-    const o = document.createElement('div');
-    o.className = 'over';
-    o.innerHTML = `<div role="dialog" aria-label="${esc(label)}">${html}</div>`;
-    root.appendChild(o);
-    o.addEventListener('click', (e) => { if (e.target === o || e.target.closest('[data-close]')) o.remove(); });
-    return o;
-  };
-
-  // การ์ดรายละเอียด: รูปใหญ่ + คำอธิบายแบ่งจุด
+  // รายละเอียดแบบเปิดหนังสือ กดเลือกได้จากในนั้น
   const info = (kind, e, b) => {
-    const s = stateOf(kind, e, b);
-    const o = overlay(`<h3>${esc(e.name)}</h3><div class="ibody">${e.data?.image ? `<img src="${esc(e.data.image)}" alt="">` : ''}${richDesc(e.description, esc)}${e.data?.traits?.length ? `<ul class="traits">${traits(e)}</ul>` : ''}
-      ${(e.data?.fields || []).filter((f) => f.label && f.value).map((f) => `<div class="kv"><b>${esc(f.label)}:</b> ${esc(f.value)}</div>`).join('')}</div>
-      <div class="ifoot"><button type="button" data-close>ปิด</button><button type="button" class="go" data-take ${s.off ? 'disabled' : ''}>${s.on ? 'เลือกแล้ว' : 'เลือก'}</button></div>`, e.name);
-    o.firstChild.classList.add('infocard');
-    o.querySelector('[data-take]').addEventListener('click', () => { o.remove(); if (!s.on) pick(kind, e.id); });
+    const st = stateOf(kind, e, b);
+    const o = openEntry(root, e, `<button type="button" class="go" data-take ${st.off || st.on ? 'disabled' : ''}>${st.on ? 'เลือกแล้ว' : st.off ? '🔒 ล็อก' : 'เลือก'}</button>`);
+    o.querySelector('[data-take]').addEventListener('click', () => { o.remove(); pick(kind, e.id); });
   };
 
   const coverDialog = () => {
     const c = COVERS[p.cover?.c] ? p.cover.c : 'red';
     const art = p.cover?.art;
-    const o = overlay(`<div class="cbook"><img src="img/plain-${c}.webp" alt="">${art ? `<img class="art" src="${esc(art)}" alt="รูปปก">` : '<div class="art">+ ใส่รูป<br>900 × 1670 px</div>'}
+    const o = overlay(root, `<div class="cbook"><img src="img/plain-${c}.webp" alt="">${art ? `<img class="art" src="${esc(art)}" alt="รูปปก">` : '<div class="art">+ ใส่รูป<br>900 × 1670 px</div>'}
         <span style="left:29%;top:7.5%;width:42%">${esc(name || '[ชื่อตัวละคร]')}</span><span style="left:41%;top:71.5%;width:27%">${members.filter((m) => m.role === 'player').length} คน</span>
         <span style="left:32.4%;top:79.6%;width:43%">โลก: ${esc(room.name)}</span><span style="left:32.4%;top:87.8%;width:43%">รหัส: ${esc(formatInvite(room.invite_code))}</span></div>
       <div class="cpanel"><h2>แต่งปกสมุด</h2><b>สีสมุด</b><div class="swatches">${Object.entries(COVERS).map(([k, v]) => `<button type="button" data-color="${k}" aria-label="สี${v[2]}" aria-pressed="${k === c}" style="background:${v[1]}"></button>`).join('')}</div>
@@ -221,6 +227,7 @@ export async function render({ ctx, alive, id }) {
     on('[data-face2]', 'click', (n) => busy(n, async () => { p.pic2 = (await pickImage(ctx.user.id)) || p.pic2; draw(); }));
     on('[data-pick]', 'click', (n) => pick(n.dataset.pick, n.dataset.id));
     on('[data-info]', 'click', (n) => info(n.dataset.info, byId(n.dataset.id), b));
+    on('[data-view]', 'click', (n) => info(n.closest('[data-kind]').dataset.kind, byId(n.dataset.view), b));
     on('[data-cover]', 'click', () => coverDialog());
     on('[data-stat]', 'click', (n) => {
       const s = b.stats.find((x) => x.name === n.dataset.stat);

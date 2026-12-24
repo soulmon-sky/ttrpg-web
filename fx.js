@@ -1,4 +1,4 @@
-// เอฟเฟกต์ตอนกดสมุด: ผู้เล่น = เลื่อนมากลางจอแล้วเปิดปก, DM = ซูมวาปเข้าโลก
+// เอฟเฟกต์ตอนกดสมุด: เลื่อนมากลางจอแล้วเปิดปก
 const plain = (e) => e.metaKey || e.ctrlKey || e.shiftKey;
 
 export function openBook(e, root, go) {
@@ -16,16 +16,5 @@ export function openBook(e, root, go) {
   root.append(dim, sheet);
   el.style.zIndex = 32; el.style.backfaceVisibility = 'hidden';
   el.animate([{ transform: getComputedStyle(el).transform, easing: 'ease-in-out' }, { transform: turn(0), offset: 0.4 }, { transform: turn(0), offset: 0.5, easing: 'ease-in-out' }, { transform: turn(-178) }], { duration: 2000, fill: 'forwards' });
-  setTimeout(() => { if (root.isConnected) go(el.getAttribute('href')); }, 2050);
-}
-
-export function warp(e, root, go) {
-  if (plain(e)) return;
-  e.preventDefault();
-  if (root.dataset.busy) return;
-  root.dataset.busy = '1';
-  const el = e.currentTarget, r = el.getBoundingClientRect();
-  root.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-  root.animate([{ transform: 'none', filter: 'none', opacity: 1 }, { filter: 'blur(2px)', opacity: 1, offset: 0.55 }, { transform: 'scale(6)', filter: 'blur(14px)', opacity: 0 }], { duration: 850, easing: 'cubic-bezier(.55,0,.85,.4)', fill: 'forwards' });
-  setTimeout(() => { if (!root.isConnected) return; document.body.dataset.warp = '1'; go(el.getAttribute('href')); }, 860);
+  setTimeout(() => { if (!root.isConnected) return; document.body.dataset.book = '1'; go(el.getAttribute('href')); }, 2050);
 }
