@@ -399,7 +399,7 @@ body{margin:0;background:#211008}
 #front .cv b{position:absolute;left:25%;width:55%;top:38%;text-align:center;font:600 28px/1.25 'Prompt',sans-serif;color:#ffe5a3}
 #front .lf{right:0;top:0;bottom:0;z-index:8;backface-visibility:hidden;background:url(img/paper.webp) center/100% 100%,#efd6a7;animation:leafOpen 1.7s ease-in-out both}
 #front .open .shell{animation:shellOpen 1.7s ease-in-out both}
-#front .open .lp,#front .open .ring,#front .open .btab{animation:appear 1.7s linear both}
+#front .open .lp,#front .open .ring,#front .open .btab,#front .open .ribbon{animation:appear 1.7s linear both}
 #front .pgflip{animation:flip .5s ease-out}
 /* การ์ดรายละเอียด และแต่งปก */
 #front .over{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,7,3,.78)}
