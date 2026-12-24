@@ -4,6 +4,8 @@ import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { bySlot, twoLine } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules, speedText } from './logic.js';
+import { takeCover } from './fx.js';
+import { bindLevels, levelsTab } from './view-levels.js';
 import { bindSearch, entryCard, matches, openEntry, rowHint, searchBox, slotTabs } from './book.js';
 
 const HINT = {
@@ -25,9 +27,9 @@ const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5
 export async function render({ ctx, alive, go, id }) {
   const opening = !!document.body.dataset.book; // มาจากการกดปกสมุดในหน้าเลือกโลก
   delete document.body.dataset.book;
-  const root = page('story bookstage dmbook');
   const [room, members, cats, entries, asks] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id), api.proposals(id)]);
   if (!alive()) return;
+  const root = page('story bookstage dmbook');
   const rules = parseRules(room.rules);
   let statRows = loadStats(rules);
   const save = async () => { await api.updateRoom(id, { rules }); };
@@ -38,7 +40,11 @@ export async function render({ ctx, alive, go, id }) {
   addEventListener('resize', fit);
   root.cleanup = () => removeEventListener('resize', fit);
 
+  const classes = () => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === 'class');
+  let shownTab = tab;
   const draw = () => {
+    const scrolled = shownTab === tab ? wrap.querySelector('.dscroll')?.scrollTop : 0;
+    shownTab = tab;
     const cat = cats.find((c) => c.id === sel) || cats[0];
     const rows = entries.filter((e) => e.category_id === cat?.id);
     const players = members.filter((m) => m.role === 'player');
@@ -62,7 +68,7 @@ export async function render({ ctx, alive, go, id }) {
           </section>
           <section class="rp">
             <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
-            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : (tab === 4 ? levelsTab : [dataTab, stepsTab, rulesTab][tab])(cat, rows)}</div>
+            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : tab === 4 ? levelsTab({ rules, classes: classes() }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
           </section>
         </div>
         ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
@@ -74,6 +80,8 @@ export async function render({ ctx, alive, go, id }) {
         ${[1, 2, 4, 3].map((i) => `<button type="button" data-tab="${i}" class="plain ${i === tab ? 'on' : ''}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}
       </nav>
     </div>`;
+    if (scrolled) wrap.querySelector('.dscroll').scrollTop = scrolled;
+    if (first) takeCover(wrap);
     first = false;
     bind(cat);
     bindSearch(wrap, (v) => { find = v; pg = 0; draw(); });
@@ -129,21 +137,6 @@ export async function render({ ctx, alive, go, id }) {
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>
       <button type="submit" class="main">บันทึกกฎ</button>
     </form>`;
-
-  const levelsTab = () => `
-    <form class="rules list">
-      <p class="muted">ตั้งว่าถึงเลเวลไหนได้อะไรเพิ่ม (เว้นว่าง = ไม่เพิ่ม) ส่วนเวทที่ได้ตามเลเวล ตั้งในแต่ละคลาส</p>
-      <div class="levels"><span>ถึงเลเวล</span><span>ช่องสกิลเพิ่ม</span><span>ค่าพลังเพิ่ม</span>
-        ${rules.levels.map((l, i) => `<b>${l.level}</b>${num('a' + i, l.skill, 'ช่องสกิลเพิ่ม')}${num('c' + i, l.stat, 'ค่าพลังเพิ่ม')}`).join('')}</div>
-      <button type="button" class="dash" data-addlevel>+ เพิ่มเลเวล</button>
-      <button type="submit" class="main">บันทึกเลเวล</button>
-    </form>`;
-
-  const readLevels = () => {
-    const f = new FormData(wrap.querySelector('.rules'));
-    const n = (k) => String(f.get(k) || '').trim();
-    rules.levels = rules.levels.map((l, i) => ({ level: l.level, skill: n('a' + i), spell: l.spell, stat: n('c' + i) }));
-  };
 
   const readRules = (form) => {
     const f = new FormData(form);
@@ -225,17 +218,13 @@ export async function render({ ctx, alive, go, id }) {
     const form = wrap.querySelector('.rules');
     on('[data-addstat]', () => { readRules(form); statRows.push({ name: '', start: 8, max: 20 }); draw(); });
     on('[data-delstat]', (b) => { readRules(form); statRows.splice(+b.dataset.delstat, 1); Object.assign(rules, saveStats(statRows)); draw(); });
-    on('[data-addlevel]', () => {
-      readLevels();
-      rules.levels.push({ level: (rules.levels.at(-1)?.level || 1) + 1, skill: '', spell: '', stat: '' });
-      draw();
-    });
+    if (tab === 4) bindLevels({ wrap, roomId: id, rules, classes: classes(), draw });
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
       busy(form.querySelector('[type=submit]'), async () => {
-        if (tab === 4) readLevels(); else readRules(form);
+        readRules(form);
         await save(); draw();
-        toast(tab === 4 ? 'บันทึกเลเวลแล้ว' : 'บันทึกกฎแล้ว');
+        toast('บันทึกกฎแล้ว');
       });
     });
   }

@@ -5,6 +5,7 @@ import { formatInvite, parseRules, speedText } from './logic.js';
 import { build, twoLine, playerSees, bySlot, canAdd, missing, prune, richDesc, usable, fxText } from './char.js';
 import { openScroll } from './suggest.js';
 import { bindSearch, entryCard, matches, openEntry, overlay, rowHint, searchBox, slotTabs } from './book.js';
+import { takeCover } from './fx.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'กดที่การ์ดเพื่อเลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'],
   ['ทักษะ', 'ทักษะ', 'ทักษะมี +2 ตอนเล่น เว็บไม่บวกให้'], ['สกิล', 'สกิล', 'เลือกได้ตามจำนวนช่อง'], ['เวท', 'เวท', 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้']];
@@ -30,9 +31,10 @@ export function paginate(blocks, room = ROOM_PX) {
 // preview = DM ดูมุมมองผู้เล่นใหม่: ลองเลือกได้ แต่ไม่บันทึกและไม่อัปโหลดอะไร
 // peek = DM เปิดสมุดของผู้เล่น (id ตัวละคร): อ่านอย่างเดียว
 export async function render({ ctx, alive, id, preview, peek }) {
-  const root = page('story bookstage');
   const [room, cats, entries, chars, members] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id), api.members(id)]);
   if (!alive()) return;
+  delete document.body.dataset.book;
+  const root = page('story bookstage');
   if (preview) entries.splice(0, entries.length, ...playerSees(entries));
   const data = { cats, entries, rules: parseRules(room.rules) };
   const noSave = () => toast('โหมดดูมุมมองผู้เล่น ไม่บันทึกอะไร');
@@ -138,6 +140,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       ...(b.casts.length ? [headRow('ช่องร่ายเวท'), ...b.casts.map((c) => ({ px: 34, html: `<div class="casts"><span>ระดับ ${c.tier}</span>${Array.from({ length: c.count }, (_, i) => `<label><input type="checkbox" data-cast="${c.tier}" ${i < (used[c.tier] || 0) ? 'checked' : ''} ${peek ? 'disabled' : ''} aria-label="ใช้เวทระดับ ${c.tier} ครั้งที่ ${i + 1}"></label>`).join('')}</div>` })),
         ...(peek ? [] : [{ px: 44, html: '<button type="button" class="bdone slim" data-rest>พักยาว (คืนช่องทั้งหมด)</button>' }])] : []),
       ...(b.spellCount || p.spells?.length ? picked('เวท', p.spells) : []), ...picked('สกิล', p.skills), ...picked('ทักษะ', [...b.autoProfs.map((e) => e.id), ...(p.profs || [])]),
+      ...(b.levelNotes.length ? [headRow('ได้จากเลเวล'), ...b.levelNotes.map((t) => note(esc(t)))] : []),
       ...traitBlocks(b)];
   };
   const bioBody = () => `<div class="kick">STORY</div><h2>ประวัติตัวละคร</h2>
@@ -186,6 +189,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       ${peek ? '' : '<button type="button" class="btab dm" data-suggest>เสนอ DM</button>'}
       <button type="button" class="btab dm hist" data-hist aria-pressed="${bioOpen}">ประวัติตัวละคร</button>
     </div>`;
+    if (first) takeCover(wrap);
     first = false;
     turn = 0;
     wrap.querySelectorAll('[data-use]').forEach((n) => n.addEventListener('click', () => { spellUse = n.dataset.use; draw(); }));

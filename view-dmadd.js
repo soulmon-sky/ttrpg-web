@@ -42,32 +42,6 @@ export async function render({ ctx, alive, go, id, qs }) {
   const bonus = (two) => line('โบนัสค่าพลัง', drop('bonusStat', 'ค่าพลังที่ได้โบนัส', stats) + box('bonus', 'ค่าโบนัส', '+2', 'num')
       + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : ''));
   const slotBoxes = () => `<b>ช่องสกิล +</b>${box('skillSlots', 'ช่องสกิลเพิ่ม', '0', 'num')}<b>ช่องเวท +</b>${box('spellSlots', 'ช่องเวทเพิ่ม', '0', 'num')}`;
-  // ช่องเวทของคลาส (แบบร่างหน้า 19): หนึ่งเลเวลหนึ่งกล่อง
-  let stash = [];
-  const step = (act, i, k, v, label) => `<button type="button" class="sb" data-sp="${act}" data-i="${i}" data-n="${k}" data-by="-1" aria-label="ลด${label}">−</button><b>${v}</b><button type="button" class="sb" data-sp="${act}" data-i="${i}" data-n="${k}" data-by="1" aria-label="เพิ่ม${label}">+</button>`;
-  const spellBox = () => {
-    d.slots ||= [];
-    const on = d.slots.length > 0;
-    return `<div class="line spellask"><span>คลาสนี้ใช้เวทมั้ย</span><button type="button" class="${on ? '' : 'on'}" data-sp="off">ไม่ใช้</button><button type="button" class="${on ? 'on' : ''}" data-sp="on">ใช้เวท</button></div>
-      ${d.slots.map((r, i) => `<div class="lvbox">
-        <div class="line"><strong>เลเวล ${esc(r.level)}</strong>ได้เลือกเวทใหม่ <span class="chip">${step('pick', i, 0, Number(r.pick) || 0, 'จำนวนบท')} บท</span></div>
-        <div class="line">ร่ายได้ ${r.use.map((v, k) => `<span class="chip">ระดับ ${k + 1} ${step('use', i, k, Number(v) || 0, 'จำนวนครั้ง')}</span>`).join('')}
-          ${r.use.length < 9 ? `<button type="button" class="dash" data-sp="tier" data-i="${i}">+ เวทระดับ ${r.use.length + 1}</button>` : ''}${r.use.length > 1 ? `<button type="button" class="dash" data-sp="untier" data-i="${i}">ลบระดับ ${r.use.length}</button>` : ''}</div>
-        <small>สรุป: เลือกเวทใหม่ ${Number(r.pick) || 0} บท${r.use.map((v, k) => (Number(v) ? ` · ร่ายระดับ ${k + 1} ได้ ${Number(v)} ครั้ง` : '')).join('')}</small></div>`).join('')}
-      ${on ? `<div class="line"><button type="button" class="dash" data-sp="add">+ เลเวล ${(Number(d.slots.at(-1).level) || 0) + 1} (ก๊อปจากเลเวลก่อน)</button>${d.slots.length > 1 ? '<button type="button" class="dash" data-sp="drop">ลบเลเวลล่าสุด</button>' : ''}</div>` : ''}`;
-  };
-  const spellAct = ({ sp, i, n, by }) => {
-    const r = d.slots[i], last = d.slots.at(-1);
-    const bump = (v) => String(Math.max(0, (Number(v) || 0) + Number(by)));
-    if (sp === 'on' && !d.slots.length) d.slots = stash.length ? stash : [{ level: '1', pick: '1', use: ['1'] }];
-    if (sp === 'off' && d.slots.length) { stash = d.slots; d.slots = []; }
-    if (sp === 'pick') r.pick = bump(r.pick);
-    if (sp === 'use') r.use[n] = bump(r.use[n]);
-    if (sp === 'tier') r.use.push('1');
-    if (sp === 'untier') r.use.pop();
-    if (sp === 'add') d.slots.push({ level: String((Number(last.level) || 0) + 1), pick: '1', use: [...last.use] });
-    if (sp === 'drop') d.slots.pop();
-  };
   const COLORS = [['', 'ไม่มีสี'], ['good', 'เขียว (ข้อดี)'], ['bad', 'แดง (ข้อเสีย)']];
   const opt = (list, cur) => list.map(([v, n]) => `<option value="${esc(v)}" ${(cur || '') === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const traits = () => {
@@ -111,7 +85,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     race: () => bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
     class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', 'AC ตั้งต้นของคลาส', '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
       + line('AC พิเศษ', `<b>บวกอีกค่า</b>${drop('acPlus', 'ค่าพลังที่บวก AC เพิ่ม', plus)}`) + line('ช่องเพิ่ม', slotBoxes())
-      + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + spellBox(),
+      + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + '<p class="muted">เวทและของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>',
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
       + select('stack', 'ซ้อนกันได้ไหม', [['', 'ไม่ได้ (ชิ้นละ 1 ช่อง)'], ['1', 'ได้ (1 ช่อง ×จำนวน)']])
@@ -182,7 +156,6 @@ export async function render({ ctx, alive, go, id, qs }) {
       set[n.checked ? 'add' : 'delete'](n.value);
       d[n.dataset.list] = [...set];
     });
-    all('[data-sp]', 'click', (n) => { spellAct(n.dataset); dirty = true; draw(); });
     all('[data-fl]', 'input', (n) => { d.fields[n.dataset.fl].label = n.value; });
     all('[data-fv]', 'input', (n) => { d.fields[n.dataset.fv].value = n.value; });
     all('[data-rm]', 'click', (n) => { d.fields.splice(+n.dataset.rm, 1); draw(); });

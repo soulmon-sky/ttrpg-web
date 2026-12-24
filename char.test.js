@@ -51,3 +51,16 @@ assert.deepEqual(['CON', 'STR'].map((n) => build({ race: 'elf', stats: { CON: 12
   assert.ok(canAdd('spells', 'z1', { spells: [] }, r));
   assert.ok(!canAdd('spells', 'z2', { spells: ['z1'] }, r));
 }
+// ของที่ได้ตามเลเวล: จากทุกคลาส + จากคลาส ปลดเมื่อถึงเลเวลเท่านั้น
+{
+  const own = { ...data, entries: [...entries, e('skill', 'k1'), e('skill', 'k2'), e('skill', 'k3'), e('class', 'knight', { choose: '1',  die: '8', ups: [{ level: 3, adds: [{ fx: 'hp', n: '+4' }, { fx: 'ac', n: '1' }, { fx: 'text', text: 'ท่าฟันคู่' }] }] })],
+    rules: parseRules({ levels: [{ level: 2, adds: [{ fx: 'skill', n: '1' }, { fx: 'points', n: '2' }, { fx: 'STR', n: '1' }] }] }) };
+  const one = build({ cls: 'knight' }, own), three = build({ cls: 'knight', level: 3 }, own);
+  assert.deepEqual([one.levelNotes, three.levelNotes], [[], ['ท่าฟันคู่']]);
+  assert.deepEqual([one.skillCount, three.skillCount], [2, 3]);
+  assert.equal(three.left - one.left, 2);
+  assert.equal(three.ac - one.ac, 1);
+  assert.equal(three.stats.find((s) => s.name === 'STR').total - one.stats.find((s) => s.name === 'STR').total, 1);
+  assert.equal(three.hp - one.hp, 4 + 2 * (4 + 1 - 1)); // +4 ของคลาส + d8 อีกสองเลเวล CON 8
+}
+console.log('levels ok');

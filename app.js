@@ -44,7 +44,8 @@ async function route() {
     if (!ctx.user) { if (a && a !== 'login') return go('#/'); }
     else if (a === 'login') return go('#/welcome');
 
-    closeFullScreen();
+    // มาจากการกดสมุด: ค้างหน้าเดิมไว้จนหน้าใหม่พร้อม ปกจะได้ไม่หายวับ
+    if (!document.body.dataset.book) closeFullScreen();
     const env = { ctx, alive, go, id: b, qs };
     if (!ctx.user) return a === 'login' ? authView.render(env) : landingView.render(env);
     if (a === 'welcome') return welcomeView.render(env);

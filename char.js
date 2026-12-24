@@ -44,14 +44,17 @@ export function build(p, { cats, entries, rules }) {
   const upSum = (key) => ups.reduce((n, l) => n + num(l[key]), 0);
 
   const traitList = [race, sub].flatMap((e) => e?.data?.traits || []);
-  const fx = (key) => traitList.reduce((n, t) => n + (t.fx === key ? num(t.n) : 0), 0);
+  const lvAdds = [...(rules.levels || []), ...[cls, ...special].flatMap((e) => e?.data?.ups || [])]
+    .filter((r) => num(r.level) <= level).flatMap((r) => r.adds || []);
+  const extras = [...traitList, ...lvAdds];
+  const fx = (key) => extras.reduce((n, t) => n + (t.fx === key ? num(t.n) : 0), 0);
   const stats = loadStats(rules).map((s) => {
     const base = p.stats?.[s.name] ?? s.start;
     const bonus = sources.reduce((n, e) => n + [['bonusStat', 'bonus'], ['bonusStat2', 'bonus2']]
       .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0) + fx(s.name);
     return { ...s, base, bonus, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
   });
-  const points = num(rules.points) + upSum('stat');
+  const points = num(rules.points) + upSum('stat') + fx('points');
   const left = points - stats.reduce((n, s) => n + s.base - s.start, 0);
   // เลือดบวก CON และ AC บวก DEX เสมอ คลาส/เผ่าเพิ่มพิเศษได้ตามที่ DM ตั้ง
   const modOf = (n) => stats.find((s) => s.name === n)?.mod || 0;
@@ -84,7 +87,7 @@ export function build(p, { cats, entries, rules }) {
   const maxTier = casts.at(-1)?.tier || 0;
   const bonusSpells = sum('spellSlots') + upSum('spell') + fx('spell');
   // เวทเล็กจากข้อความเผ่า: เลือกข้ามคลาสได้ตามคลาสที่ DM กำหนด
-  const cantrips = traitList.filter((t) => t.fx === 'cantrip' && num(t.n) > 0);
+  const cantrips = extras.filter((t) => t.fx === 'cantrip' && num(t.n) > 0);
   const spellExtra = cantrips.reduce((n, t) => n + num(t.n), 0);
   const fromIds = cantrips.map((t) => t.from).filter(Boolean);
   const spellOwn = of('spell').filter((e) => usable(e, who) && spellLevel(e) <= Math.max(maxTier, bonusSpells ? 1 : 0));
@@ -93,7 +96,8 @@ export function build(p, { cats, entries, rules }) {
     .sort((a, b) => spellLevel(a) - spellLevel(b));
   const spellCount = Math.min(spellOptions.length, rows.reduce((n, r) => n + num(r.pick), 0) + bonusSpells + spellExtra);
 
-  return { level, race, sub, cls, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
+  const levelNotes = lvAdds.filter((t) => t.fx === 'text' && t.text).map((t) => t.text);
+  return { level, levelNotes, race, sub, cls, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
     autoProfs, profOptions, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellOwn, spellExtra, spellCount, casts };
 }
 

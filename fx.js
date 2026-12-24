@@ -1,5 +1,6 @@
-// เอฟเฟกต์ตอนกดสมุด: เลื่อนมากลางจอแล้วเปิดปก
+// เอฟเฟกต์ตอนกดสมุด: สมุดเล่มนั้นลอยเข้ามาเป็นปกของหน้าถัดไป แล้วหน้านั้นเปิดปกเอง
 const plain = (e) => e.metaKey || e.ctrlKey || e.shiftKey;
+let held = null; // สำเนาปกที่กด เอาไปแปะเป็นปกของหน้าใหม่
 
 export function openBook(e, root, go) {
   if (plain(e)) return;
@@ -7,14 +8,31 @@ export function openBook(e, root, go) {
   if (root.dataset.busy) return;
   root.dataset.busy = '1';
   const el = e.currentTarget, r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  const from = getComputedStyle(el).transform;
+  const m = new DOMMatrix(from);
+  // ตำแหน่งปกที่ปิดอยู่บนจอใหญ่: กว้าง 516 สูง 652 ในเวที 1280×820 (จอเล็กไม่มีปก แค่ลอยมากลางจอ)
+  const wide = innerWidth > 800;
+  const k = Math.min(innerWidth / 1280, innerHeight / 820);
   const s = Math.min(1.8, innerHeight * 0.85 / h, innerWidth * 0.9 / w);
-  const at = `translate(${innerWidth / 2 - r.left - r.width / 2}px, ${innerHeight / 2 - r.top - r.height / 2}px) scale(${s})`;
-  const turn = (deg) => `${at} translateX(${-w / 2}px) perspective(1400px) rotateY(${deg}deg) translateX(${w / 2}px)`;
-  const dim = Object.assign(document.createElement('div'), { className: 'dim' });
-  const sheet = Object.assign(document.createElement('div'), { className: 'sheet', textContent: el.querySelector('b').textContent });
-  Object.assign(sheet.style, { left: `${(innerWidth - w * s) / 2}px`, top: `${(innerHeight - h * s) / 2}px`, width: `${w * s}px`, height: `${h * s}px` });
-  root.append(dim, sheet);
-  el.style.zIndex = 32; el.style.backfaceVisibility = 'hidden';
-  el.animate([{ transform: getComputedStyle(el).transform, easing: 'ease-in-out' }, { transform: turn(0), offset: 0.4 }, { transform: turn(0), offset: 0.5, easing: 'ease-in-out' }, { transform: turn(-178) }], { duration: 2000, fill: 'forwards' });
-  setTimeout(() => { if (!root.isConnected) return; document.body.dataset.book = '1'; go(el.getAttribute('href')); }, 2050);
+  const [tw, th, ox, oy] = wide ? [516 * k, 652 * k, -22 * k, -4 * k] : [w * s, h * s, 0, 0];
+  const x = innerWidth / 2 + ox - (r.left + r.width / 2 - m.m41);
+  const y = innerHeight / 2 + oy - (r.top + r.height / 2 - m.m42);
+  held = el.cloneNode(true);
+  held.removeAttribute('href');
+  held.style.cssText = `background-image:${el.style.backgroundImage}`;
+  held.classList.add('held');
+  held.size = [w, h];
+  el.style.zIndex = 32;
+  el.animate([{ transform: from }, { transform: `translate(${x}px, ${y}px) scale(${tw / w}, ${th / h})`, filter: 'none' }], { duration: 800, easing: 'ease-in-out', fill: 'forwards' });
+  setTimeout(() => { if (!root.isConnected) return; document.body.dataset.book = '1'; go(el.getAttribute('href')); }, 850);
+}
+
+export function takeCover(wrap) {
+  const lid = wrap.querySelector('.cv>div');
+  if (held && lid?.offsetWidth) {
+    lid.replaceChildren(held);
+    const [w, h] = held.size;
+    Object.assign(held.style, { width: `${w}px`, height: `${h}px`, transform: `scale(${lid.offsetWidth / w}, ${lid.offsetHeight / h})` });
+  }
+  held = null;
 }

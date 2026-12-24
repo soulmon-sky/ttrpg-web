@@ -132,8 +132,6 @@ body{margin:0;background:#211008}
 #front .floaty{animation:float 9s ease-in-out infinite}
 @keyframes stand{0%,31.5%,55%,65%,90%,98%,100%{background-position:0 0}30%,63.5%,96.5%{background-position:-520px 0}45%{background-position:-260px 0}80%{background-position:-780px 0}}
 @keyframes float{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -6px;rotate:1deg}}
-#front .dim{position:fixed;inset:0;z-index:30;background:rgba(10,5,2,.65);animation:fade .7s ease-out both}
-#front .sheet{position:fixed;z-index:31;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:32px;border:14px solid #6b4a2b;border-radius:8px 20px 20px 8px;background:#f1e6c8;color:#4a3320;text-align:center;font:600 28px 'Prompt',sans-serif;overflow-wrap:anywhere;animation:fade .2s linear .8s both}
 @keyframes fade{from{opacity:0}}
 
 /* หน้าเพิ่มข้อมูล (หน้า 13 / 17 ในแบบร่าง) */
@@ -397,8 +395,8 @@ body{margin:0;background:#211008}
 #front .cv{right:-16px;z-index:9;transform-style:preserve-3d;animation:lidOpen 1.7s ease-in-out both}
 #front .cv>div{position:absolute;inset:0;border-radius:8px 14px 14px 8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #front .cv>div:last-child{background:url(img/paper.webp) center/100% 100%,#efd6a7;transform:rotateY(180deg)}
-#front .cv img{position:absolute;inset:0;width:100%;height:100%}
-#front .cv b{position:absolute;left:25%;width:55%;top:38%;text-align:center;font:600 28px/1.25 'Prompt',sans-serif;color:#ffe5a3}
+#front .cv>div>img{position:absolute;inset:0;width:100%;height:100%}
+#front .cv>div>b{position:absolute;left:25%;width:55%;top:38%;text-align:center;font:600 28px/1.25 'Prompt',sans-serif;color:#ffe5a3}
 #front .lf{right:0;top:0;bottom:0;z-index:8;backface-visibility:hidden;background:url(img/paper.webp) center/100% 100%,#efd6a7;animation:leafOpen 1.7s ease-in-out both}
 #front .open .shell{animation:shellOpen 1.7s ease-in-out both}
 #front .open .lp,#front .open .ring,#front .open .btab,#front .open .ribbon{animation:appear 1.7s linear both}
@@ -602,7 +600,7 @@ body{margin:0;background:#211008}
 #front.dmbook .dscroll .entry{gap:6px;padding:6px 8px}
 #front.dmbook .dscroll .entry div{flex:1 1 90px}
 #front.dmbook .dscroll .entry button{padding:0 10px}
-#front.dmbook .cv b{box-sizing:border-box;padding:6px 8px;background:rgba(255,250,240,.9);border:1px solid #b9995a;border-radius:6px;color:#6d121d}
+#front.dmbook .cv>div>b{box-sizing:border-box;padding:6px 8px;background:rgba(255,250,240,.9);border:1px solid #b9995a;border-radius:6px;color:#6d121d}
 
 #front .fx{font-style:normal;font-weight:700;font-size:12px;white-space:nowrap;color:#2f6b2a}
 #front .trait{display:flex;flex-direction:column;gap:4px}
@@ -617,3 +615,11 @@ body{margin:0;background:#211008}
 #front.ringpage .bring.drag .bk{transition:none}
 #front.ringpage .turns{display:flex;justify-content:center;align-items:center;gap:16px;color:#f6ecd2}
 @media (max-width:700px){#front .trait>.custom:first-child{flex-wrap:wrap}#front .trait>.custom:first-child input{order:3;flex:1 0 100%}}
+/* สมุดที่กดลอยมาเป็นปกของหน้าถัดไป */
+#front .cv .held{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;transition:none;filter:none;box-shadow:none}
+/* แท็บระบบขึ้นเลเวล */
+#front .rules select.lvpick{flex:none;min-height:44px;font-weight:700}
+#front .rules .adds{flex-wrap:wrap}
+#front .rules .adds select{flex:1 1 110px!important}
+#front .rules .adds input{flex:1 1 90px}
+#front .rules .adds input.num{flex:0 0 72px}
