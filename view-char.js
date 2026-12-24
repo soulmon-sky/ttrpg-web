@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { parseRules } from './logic.js';
-import { build, canAdd, field, missing, prune, spellLevel, usable } from './char.js';
+import { build, canAdd, field, missing, prune, richDesc, spellLevel, usable } from './char.js';
 import { openScroll } from './suggest.js';
 
 const STEPS = ['เผ่า', 'คลาส', 'ค่าพลัง', 'ทักษะ', 'สกิล / เวท', 'สรุป'];
@@ -24,7 +24,7 @@ export async function render({ ctx, alive, id }) {
 
   const traits = (e) => (e?.data?.traits || []).map((t) => `<li><i class="dot ${esc(t.color)}" aria-hidden="true"></i>${esc(t.text)}</li>`).join('');
   const more = (e) => (e.description || e.data?.traits?.length
-    ? `<details data-d="${e.id}"><summary>รายละเอียด</summary>${e.data?.traits?.length ? `<ul class="traits">${traits(e)}</ul>` : ''}<p>${esc(e.description)}</p></details>` : '');
+    ? `<details data-d="${e.id}"><summary>รายละเอียด</summary>${e.data?.traits?.length ? `<ul class="traits">${traits(e)}</ul>` : ''}${richDesc(e.description, esc)}</details>` : '');
   const opened = new Map(); // การ์ดที่ผู้เล่นกดเปิด/ปิดเอง
   const rowsOf = (kind, e) => {
     if (kind !== 'cls') return e.data?.speed ? [['ความเร็วเดิน', e.data.speed]] : [];
@@ -37,7 +37,7 @@ export async function render({ ctx, alive, id }) {
   const card = (kind, e, on, button, note) => `<div class="card ${on ? 'on' : ''}">
     <header>${e.data?.image ? `<img src="${esc(e.data.image)}" alt="">` : `<span aria-hidden="true">${esc(e.name[0])}</span>`}<div><b>${esc(e.name)}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>${button}</header>
     <details data-d="${e.id}" ${opened.get(e.id) ?? on ? 'open' : ''}><summary>รายละเอียด</summary>
-      ${e.description ? `<p>${esc(e.description)}</p>` : ''}${e.data?.traits?.length ? `<ul class="traits">${traits(e)}</ul>` : ''}
+      ${richDesc(e.description, esc)}${e.data?.traits?.length ? `<ul class="traits">${traits(e)}</ul>` : ''}
       ${rowsOf(kind, e).map(([k, v]) => `<div class="sumline"><span>${k}</span><span>${typeof v === 'string' && v.startsWith('<i') ? v : esc(v)}</span></div>`).join('')}</details></div>`;
   // แถวตัวเลือก: kind = race/sub/cls เลือกได้อันเดียว ที่เหลือเลือกหลายอันตามจำนวน
   const option = (kind, e, b, note = '') => {
@@ -108,7 +108,7 @@ export async function render({ ctx, alive, id }) {
             <div class="turn">${step > (filling ? 3 : 0) ? `<button type="button" data-step="${step - 1}">◀ ก่อนหน้า</button>` : '<span></span>'}${step < STEPS.length - 1 ? `<button type="button" data-step="${step + 1}">ถัดไป ▶</button>` : ''}</div>`}
         </section>
       </div>`;
-    wrap.querySelectorAll('details').forEach((d) => {
+    wrap.querySelectorAll('details[data-d]').forEach((d) => {
       if (opened.has(d.dataset.d)) d.open = opened.get(d.dataset.d);
       d.querySelector('summary').addEventListener('click', () => opened.set(d.dataset.d, !d.open));
     });

@@ -105,3 +105,23 @@ export function missing(p, name, icon, b) {
     short('skills', b.skillCount) && 'สกิล', short('spells', b.spellCount) && 'เวท',
   ].filter(Boolean);
 }
+
+// แบ่งคำอธิบายยาวๆ เป็นย่อหน้า หัวข้อ แถว "ชื่อ: ค่า" และจุดความสามารถ (ไม่แก้ข้อความที่เก็บไว้)
+export function richDesc(text, esc) {
+  let html = '', list = false, fold = false;
+  const put = (s) => { if (list) { html += '</ul>'; list = false; } html += s; };
+  for (const line of String(text || '').replace(/\s*•\s*/g, '\n• ').split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const item = line.match(/^(?:•\s*|(?=เลเวล\s*\d+\s*·))(.*)$/);
+    const row = line.match(/^([^:•—]{2,60}):\s+(.+)$/);
+    if (item) {
+      if (!list) { html += '<ul class="abil">'; list = true; }
+      const [head, ...rest] = item[1].split(' — ');
+      html += rest.length ? `<li><b>${esc(head)}</b> — ${esc(rest.join(' — '))}</li>` : `<li>${esc(head)}</li>`;
+    } else if (line === 'ความสามารถตามเลเวล' && !fold) { put(`<details><summary>${line}</summary>`); fold = true; }
+    else if (/^ความสามารถ[^:]{0,30}$/.test(line)) put(`<h4>${esc(line)}</h4>`);
+    else if (row) put(`<div class="kv"><b>${esc(row[1])}:</b> ${esc(row[2])}</div>`);
+    else put(`<p>${esc(line)}</p>`);
+  }
+  put(fold ? '</details>' : '');
+  return html;
+}

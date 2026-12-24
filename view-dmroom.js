@@ -59,10 +59,10 @@ export async function render({ ctx, alive, go, id }) {
         ${cat ? `<div class="head"><div><b class="big">${esc(cat.name)}</b> <button type="button" class="small" data-rename>แก้ชื่อหมวด</button></div>
           <a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>` : ''}
         ${rows.map((r, i) => `<div class="entry"><i>${i + 1}</i>
-            <div><b>${esc(r.name)}${r.data?.parent ? ` <em>(เผ่าย่อยของ ${esc(entries.find((e) => e.id === r.data.parent)?.name || '?')})</em>` : r.data?.special === true ? ' <em>(คลาสพิเศษ)</em>' : ''}</b><small>${esc(r.description || HINT[cat.kind])}</small></div>
+            <div><b>${esc(r.name)}${r.data?.parent ? ` <em>(เผ่าย่อยของ ${esc(entries.find((e) => e.id === r.data.parent)?.name || '?')})</em>` : r.data?.special === true ? ' <em>(คลาสพิเศษ)</em>' : ''}</b><small class="brief">${esc(r.description?.trim().split('\n')[0] || HINT[cat.kind])}</small></div>
             ${r.data?.image ? `<img src="${esc(r.data.image)}" alt="">` : ''}
             <button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● ผู้เล่นเห็น' : '○ ซ่อนอยู่'}</button>
-            <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
+            <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="small danger" data-delentry="${r.id}">ลบ</button></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
       </div>
     </div>`;
 
@@ -145,6 +145,13 @@ export async function render({ ctx, alive, go, id }) {
       const e = entries.find((x) => x.id === b.dataset.vis);
       await api.updateEntry(e.id, { visible: !e.visible });
       e.visible = !e.visible; draw();
+    });
+    on('[data-delentry]', async (b) => {
+      const e = entries.find((x) => x.id === b.dataset.delentry);
+      const subs = entries.filter((x) => x.data?.parent === e.id);
+      if (!confirm(`ลบ "${e.name}"${subs.length ? ` และเผ่าย่อย ${subs.length} อัน` : ''} ถาวร? กู้คืนไม่ได้`)) return;
+      for (const x of [...subs, e]) { await api.deleteEntry(x.id); entries.splice(entries.indexOf(x), 1); }
+      draw(); toast('ลบแล้ว');
     });
     const s = rules.steps;
     const move = (i, j) => { if (s[j]) [s[i], s[j]] = [s[j], s[i]]; return stepsChanged(); };

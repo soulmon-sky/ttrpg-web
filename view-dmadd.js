@@ -1,4 +1,5 @@
 // หน้าเพิ่ม/แก้ข้อมูล (ตามแบบร่าง): ช่องกรอกเปลี่ยนตามหมวด
+import { richDesc } from './char.js';
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { parseRules } from './logic.js';
@@ -99,7 +100,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   };
   const preview = () => {
     const rows = [['โบนัส', d.bonusStat && `${d.bonusStat} ${d.bonus || ''}`], ['เต๋าเลือด', d.die && 'd' + d.die], ['ค่า / ลูกเต๋า', d.dice], ['เลเวล', d.minLevel || d.condLevel], ...d.fields.map((f) => [f.label, f.value])];
-    return `<b>${esc(name || 'ชื่อข้อมูล')}</b>${d.image ? `<img src="${esc(d.image)}" alt="">` : ''}${desc ? `<p>${esc(desc)}</p>` : ''}${rows.filter(([l, v]) => l && v).map(([l, v]) => `<div><span>${esc(l)}</span><span>${esc(v)}</span></div>`).join('')}`;
+    return `<b>${esc(name || 'ชื่อข้อมูล')}</b>${d.image ? `<img src="${esc(d.image)}" alt="">` : ''}${richDesc(desc, esc)}${rows.filter(([l, v]) => l && v).map(([l, v]) => `<div><span>${esc(l)}</span><span>${esc(v)}</span></div>`).join('')}`;
   };
   const FIELDS = {
     race: () => bonus(true) + line('ความเร็วเดิน', box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),

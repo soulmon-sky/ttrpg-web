@@ -27,4 +27,9 @@ assert.deepEqual([b.spellCount, b.casts.length], [3, 2]);
 assert.deepEqual(prune({ ...p, cls: 'wiz', spells: ['a'], skills: ['s1', 'w1'] }, data).skills, ['w1']);
 assert.equal(prune({ ...p, cls: 'gun' }, data).cls, '');
 assert.deepEqual(missing({ ...p, profs: ['p1'], skills: ['s1', 'w1'], spells: ['a', 'b'] }, 'x', 'u', build(p, data)), []);
+{
+  const { richDesc } = await import('./char.js');
+  const h = richDesc('เกริ่น\n\nลูกเต๋า: D12\nความสามารถติดตัว\n• Rage — คลั่ง • <x>\nความสามารถตามเลเวล\nเลเวล 2 · A — b', (s) => s.replace(/</g, '&lt;'));
+  if (h !== '<p>เกริ่น</p><div class="kv"><b>ลูกเต๋า:</b> D12</div><h4>ความสามารถติดตัว</h4><ul class="abil"><li><b>Rage</b> — คลั่ง</li><li>&lt;x></li></ul><details><summary>ความสามารถตามเลเวล</summary><ul class="abil"><li><b>เลเวล 2 · A</b> — b</li></ul></details>') throw new Error(h);
+}
 console.log('char ok');
