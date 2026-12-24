@@ -23,6 +23,9 @@ let spellUse = '';
 let find = ''; // คำค้นเวท
 let subRaces = false; // หมวดเผ่า: หน้าแรก = เผ่าหลัก, เพิ่มเติม = เผ่าย่อย
 const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5a6a', '#4a6b45'];
+const catColor = (c, i) => c.color || TAB_COLORS[i % TAB_COLORS.length];
+// พื้นสีอ่อนใช้ตัวหนังสือเข้ม จะได้อ่านออกทุกสีที่เลือก
+const inkOn = (hex) => ([1, 3, 5].reduce((n, at, k) => n + parseInt(hex.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][k], 0) > 150 ? '#2b1d12' : '#fff6e0');
 
 export async function render({ ctx, alive, go, id }) {
   const opening = !!document.body.dataset.book; // มาจากการกดปกสมุดในหน้าเลือกโลก
@@ -68,7 +71,7 @@ export async function render({ ctx, alive, go, id }) {
             </div>
           </section>
           <section class="rp">
-            <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
+            <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><label class="catcolor">สี<input type="color" data-catcolor value="${catColor(cat, cats.indexOf(cat))}"></label>${cat.kind === 'other' ? '<button type="button" class="small danger" data-delcat>ลบหมวด</button>' : ''}<a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
             <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : tab === 4 ? levelsTab({ rules, items: lvItems() }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
           </section>
         </div>
@@ -76,8 +79,10 @@ export async function render({ ctx, alive, go, id }) {
         ${first ? `<div class="lf" aria-hidden="true"></div><div class="cv" aria-hidden="true"><div><img src="img/world-white.webp" alt=""><b>${esc(room.name)}</b></div><div></div></div>` : ''}
       </div>
       <nav class="dtabs">
-        ${cats.map((c, i) => `<button type="button" data-cat="${c.id}" class="${tab === 0 && c.id === cat?.id ? 'on' : ''}" style="background:${TAB_COLORS[i % TAB_COLORS.length]}">${esc(c.name)} <small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}
+        ${cats.map((c, i) => `<button type="button" data-cat="${c.id}" class="${tab === 0 && c.id === cat?.id ? 'on' : ''}" style="background:${catColor(c, i)};color:${inkOn(catColor(c, i))}">${esc(c.name)} <small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}
         <button type="button" class="plus" data-newcat>+ หมวดใหม่</button>
+      </nav>
+      <nav class="dtabs dleft">
         ${[1, 2, 4, 3].map((i) => `<button type="button" data-tab="${i}" class="plain ${i === tab ? 'on' : ''}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}
       </nav>
     </div>`;
@@ -181,7 +186,7 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
       if (!name) return;
-      const c = await api.addCategory({ room_id: id, name: name.slice(0, 40), sort: cats.length + 1 });
+      const c = await api.addCategory({ room_id: id, name: name.slice(0, 40), sort: cats.length + 1, kind: 'other' });
       cats.push(c); tab = 0; sel = c.id; pg = 0; draw();
     });
     on('[data-rename]', async () => {
@@ -189,6 +194,19 @@ export async function render({ ctx, alive, go, id }) {
       if (!name) return;
       await api.updateCategory(cat.id, { name: name.slice(0, 40) });
       cat.name = name.slice(0, 40); draw();
+    });
+    on('[data-delcat]', async () => {
+      const n = entries.filter((e) => e.category_id === cat.id).length;
+      if (!confirm(`ลบหมวด "${cat.name}" ถาวร${n ? `\nข้อมูลในหมวดนี้ ${n} รายการจะหายด้วย กู้คืนไม่ได้` : ''}`)) return;
+      await api.deleteCategory(cat.id);
+      cats.splice(cats.indexOf(cat), 1);
+      for (let i = entries.length - 1; i >= 0; i--) if (entries[i].category_id === cat.id) entries.splice(i, 1);
+      sel = cats[0]?.id; pg = 0; toast('ลบหมวดแล้ว'); draw();
+    });
+    wrap.querySelector('[data-catcolor]')?.addEventListener('change', async (ev) => {
+      const color = ev.target.value;
+      try { await api.updateCategory(cat.id, { color }); cat.color = color; } catch (e) { toast(thaiError(e), true); }
+      draw();
     });
     on('[data-vis]', async (b) => {
       const e = entries.find((x) => x.id === b.dataset.vis);
