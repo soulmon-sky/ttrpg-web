@@ -40,7 +40,8 @@ export async function render({ ctx, alive, go, id }) {
   addEventListener('resize', fit);
   root.cleanup = () => removeEventListener('resize', fit);
 
-  const classes = () => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === 'class');
+  const ofKind = (kind) => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === kind);
+  const lvItems = () => ({ race: ofKind('race'), class: ofKind('class') });
   let shownTab = tab;
   const draw = () => {
     const scrolled = shownTab === tab ? wrap.querySelector('.dscroll')?.scrollTop : 0;
@@ -68,7 +69,7 @@ export async function render({ ctx, alive, go, id }) {
           </section>
           <section class="rp">
             <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
-            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : tab === 4 ? levelsTab({ rules, classes: classes() }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
+            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : tab === 4 ? levelsTab({ rules, items: lvItems() }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
           </section>
         </div>
         ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
@@ -131,7 +132,7 @@ export async function render({ ctx, alive, go, id }) {
         ${statRows.map((s, i) => `<input name="sn${i}" value="${esc(s.name)}" maxlength="20" aria-label="ชื่อค่าพลัง">${num('ss' + i, s.start, 'ค่าเริ่มต้น')}${num('sm' + i, s.max, 'ค่าสูงสุด')}<button type="button" class="small danger" data-delstat="${i}" aria-label="ลบค่าพลัง">✕</button>`).join('')}</div>
       <button type="button" class="dash" data-addstat>+ เพิ่มค่าพลัง</button>
       <label><span>แต้มให้แจก</span>${num('points', rules.points, 'แต้มให้แจก')}</label>
-      <label><span>เลือด <small>(เว้นว่าง = ตามเต๋าคลาส)</small></span>${num('hpBase', rules.hpBase, 'เลือดตั้งต้น')}<b>+ CON อัตโนมัติ</b></label>
+      <label class="hpline"><span>เลือด</span>${num('hpBase', rules.hpBase, 'เลือดตั้งต้น')}<b>+ CON อัตโนมัติ</b><small>เว้นว่าง = ตามเต๋าคลาส</small></label>
       <label><span>หน่วยความเร็ว</span><select name="speedUnit">${['ฟุต', 'ช่อง'].map((u) => `<option ${u === rules.speedUnit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label><span>ช่องสกิลพื้นฐาน</span>${num('skillSlots', rules.skillSlots, 'ช่องสกิล')}</label>
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>
@@ -218,7 +219,7 @@ export async function render({ ctx, alive, go, id }) {
     const form = wrap.querySelector('.rules');
     on('[data-addstat]', () => { readRules(form); statRows.push({ name: '', start: 8, max: 20 }); draw(); });
     on('[data-delstat]', (b) => { readRules(form); statRows.splice(+b.dataset.delstat, 1); Object.assign(rules, saveStats(statRows)); draw(); });
-    if (tab === 4) bindLevels({ wrap, roomId: id, rules, classes: classes(), draw });
+    if (tab === 4) bindLevels({ wrap, roomId: id, rules, items: lvItems(), draw });
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
       busy(form.querySelector('[type=submit]'), async () => {

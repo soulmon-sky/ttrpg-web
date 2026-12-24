@@ -623,3 +623,32 @@ body{margin:0;background:#211008}
 #front .rules .adds select{flex:1 1 110px!important}
 #front .rules .adds input{flex:1 1 90px}
 #front .rules .adds input.num{flex:0 0 72px}
+/* โบนัสติดลบเป็นสีแดง */
+#front .bstats span small{color:#2f6b2a;font-weight:700;white-space:nowrap}
+#front .bstats span small.neg{color:#a3192a}
+/* ปุ่มเล็กเพิ่มรูปที่สอง */
+#front .addpic{position:absolute;left:250px;top:204px;width:34px;height:34px;padding:0;border:2px dashed #8a6f45;border-radius:50%;background:#faf3df;color:#5a4328;font-size:20px;line-height:1;cursor:pointer}
+@media (max-width:800px){#front .addpic{left:auto;right:20px;top:200px}}
+/* แถบของ DM บนสมุดผู้เล่น */
+#front .dmbar{position:absolute;top:20px;left:250px;right:40px;z-index:12;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;color:#f6ecd2;font-weight:600}
+#front .dmbar>span{display:flex;align-items:center;gap:8px;margin-right:8px}
+#front .dmbar b{min-width:24px;text-align:center}
+#front .dmbar button{min-width:44px;min-height:44px;padding:0 14px;border:2px solid #1f130b;border-radius:8px;background:#e6d5a8;color:#2b1d12;font-weight:700;cursor:pointer}
+#front .dmbar button[aria-pressed=true]{background:#f2c230}
+#front .dmbar button:disabled{opacity:.4;cursor:default}
+@media (max-width:800px){#front .dmbar{position:static;justify-content:flex-start;flex-basis:100%}}
+/* แท็บเผ่า/คลาส/พิเศษ */
+#front .rules .lvtabs{display:flex;gap:10px}
+#front .rules .lvtabs button{flex:1;min-height:44px;border:0;background:#6f6c92;color:#fff;font-weight:700}
+#front .rules .lvtabs button.on{background:#ffbd59;color:#2b1d12}
+/* ภาษาไทย: ป้ายไม่ตกบรรทัด ตัวอักษรในการ์ดไม่ชิดกัน */
+#front .rules .line>span:not(.chip){width:170px}
+#front .cols>.rules>label>span{width:170px}
+#front .rules>label input:not([type=checkbox]){flex-basis:100px}
+#front .over button.ebody,#front .ecard .ebody{font-size:12px;line-height:1.65}
+#front .bmain small,#front.dmbook .dscroll .brow .bmain small{line-height:1.6}
+#front.dmbook .dscroll .brow .bmain b{line-height:1.5}
+#front .rules>label.hpline{column-gap:8px}
+#front .rules>label.hpline>span{width:48px}
+#front .rules>label.hpline input{flex:0 0 72px}
+#front .rules>label.hpline small{flex-basis:100%;font-weight:400;color:#5a4328}

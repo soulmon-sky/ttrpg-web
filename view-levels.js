@@ -5,7 +5,9 @@ import { FX } from './char.js';
 import { loadStats } from './logic.js';
 
 const num = (v) => Number(v) || 0;
-let picked = ''; // id คลาส, ว่าง = ทุกคลาส
+let tab = 'race'; // race | class
+let special = false; // เผ่าย่อย / คลาสพิเศษ ของหมวดนั้น
+let picked = ''; // id รายการ, ว่าง = ทุกคน
 let queue = Promise.resolve(); // บันทึกเรียงตามลำดับที่กด
 const stash = new Map(); // ช่องเวทที่ปิดไว้ เผื่อกดเปิดกลับ
 
@@ -32,9 +34,16 @@ const addsOf = (rules, d, level) => {
   return (row.adds ||= []);
 };
 
-export function levelsTab({ rules, classes }) {
+// เผ่า/คลาส และของพิเศษ (เผ่าย่อย/คลาสพิเศษ)
+function choices(items) {
+  const list = items[tab].filter((e) => !!(tab === 'race' ? e.data?.parent : e.data?.special) === special);
+  const cls = list.find((c) => c.id === picked) || (special ? list[0] : undefined);
+  return { list, cls };
+}
+
+export function levelsTab({ rules, items }) {
   upgrade(rules.levels);
-  const cls = classes.find((c) => c.id === picked);
+  const { list, cls } = choices(items);
   const d = cls?.data;
   const caster = d?.slots?.length > 0;
   const fxList = [...Object.entries(FX).filter(([k]) => k !== 'cantrip' || d), ['points', 'แต้มค่าพลัง'], ...loadStats(rules).map((s) => [s.name, s.name]), ['text', 'ข้อความ (เขียนเอง)']];
@@ -53,18 +62,26 @@ export function levelsTab({ rules, classes }) {
         <button type="button" class="small danger" data-lv="rm" data-l="${level}" data-n="${i}" aria-label="ลบ">✕</button></div>`).join('')}
       <button type="button" class="dash" data-lv="more" data-l="${level}">+ เพิ่มอย่างอื่น</button>`;
   };
+  const kind = tab === 'race' ? 'เผ่า' : 'คลาส';
+  const nameOf = (c) => {
+    const parent = c.data?.parent && items.race.find((x) => x.id === c.data.parent);
+    return parent ? `${parent.name} › ${c.name}` : c.name;
+  };
+  const tabBtn = (on, attr, label) => `<button type="button" class="${on ? 'on' : ''}" ${attr} aria-pressed="${on}">${label}</button>`;
+  const head = `<div class="lvtabs">${tabBtn(tab === 'race', 'data-lvtab="race"', 'เผ่า')}${tabBtn(tab === 'class', 'data-lvtab="class"', 'คลาส')}${tabBtn(special, 'data-lvspecial', 'พิเศษ')}</div>`;
+  if (special && !list.length) return `<div class="rules list">${head}<p class="muted">ยังไม่มี${tab === 'race' ? 'เผ่าย่อย' : 'คลาสพิเศษ'} เพิ่มได้ที่หมวด${kind}</p></div>`;
   const levels = levelsOf(rules, d);
   const next = (levels.at(-1) || 1) + 1;
-  return `<div class="rules list">
-    <select class="lvpick" data-lvcls aria-label="ตั้งของคลาสไหน"><option value="">ทุกคลาส (ได้เหมือนกันหมด)</option>${classes.map((c) => `<option value="${c.id}" ${c.id === picked ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-    ${d ? `<div class="line spellask"><span>คลาสนี้ใช้เวทมั้ย</span><button type="button" class="${caster ? '' : 'on'}" data-lv="off">ไม่ใช้</button><button type="button" class="${caster ? 'on' : ''}" data-lv="on">ใช้เวท</button></div>` : ''}
+  return `<div class="rules list">${head}
+    <select class="lvpick" data-lvcls aria-label="ตั้งของ${kind}ไหน">${special ? '' : '<option value="">ทุกคน (ได้เหมือนกันหมด)</option>'}${list.map((c) => `<option value="${c.id}" ${c === cls ? 'selected' : ''}>${esc(nameOf(c))}</option>`).join('')}</select>
+    ${d && tab === 'class' ? `<div class="line spellask"><span>คลาสนี้ใช้เวทมั้ย</span><button type="button" class="${caster ? '' : 'on'}" data-lv="off">ไม่ใช้</button><button type="button" class="${caster ? 'on' : ''}" data-lv="on">ใช้เวท</button></div>` : ''}
     ${levels.map((level) => `<div class="lvbox"><strong>เลเวล ${level}</strong>${caster ? spells(level) : ''}${adds(level)}</div>`).join('')}
     <div class="line"><button type="button" class="dash" data-lv="add">+ เลเวล ${next}${levels.length ? ' (ก๊อปจากเลเวลก่อน)' : ''}</button>${levels.length > (d ? 1 : 0) ? '<button type="button" class="dash" data-lv="drop">ลบเลเวลล่าสุด</button>' : ''}</div>
     <small class="muted">บันทึกอัตโนมัติ</small></div>`;
 }
 
-export function bindLevels({ wrap, roomId, rules, classes, draw }) {
-  const cls = classes.find((c) => c.id === picked);
+export function bindLevels({ wrap, roomId, rules, items, draw }) {
+  const { cls } = choices(items);
   const d = cls && (cls.data ||= {});
   const save = () => {
     queue = queue.then(() => (d ? api.updateEntry(cls.id, { data: d }) : api.updateRoom(roomId, { rules })))
@@ -104,6 +121,8 @@ export function bindLevels({ wrap, roomId, rules, classes, draw }) {
   };
   const on = (sel, ev, fn) => wrap.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, () => fn(el)));
   const row = (el, i) => addsOf(rules, d, Number(el.dataset.l))[i];
+  on('[data-lvtab]', 'click', (el) => { tab = el.dataset.lvtab; picked = ''; draw(); });
+  on('[data-lvspecial]', 'click', () => { special = !special; picked = ''; draw(); });
   on('[data-lvcls]', 'change', (el) => { picked = el.value; draw(); });
   on('[data-lv]', 'click', (el) => { act(el.dataset); save(); draw(); });
   on('[data-af]', 'change', (el) => { row(el, el.dataset.af).fx = el.value; save(); draw(); });

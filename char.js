@@ -44,15 +44,19 @@ export function build(p, { cats, entries, rules }) {
   const upSum = (key) => ups.reduce((n, l) => n + num(l[key]), 0);
 
   const traitList = [race, sub].flatMap((e) => e?.data?.traits || []);
-  const lvAdds = [...(rules.levels || []), ...[cls, ...special].flatMap((e) => e?.data?.ups || [])]
+  const lvAdds = [...(rules.levels || []), ...[race, sub, cls, ...special].flatMap((e) => e?.data?.ups || [])]
     .filter((r) => num(r.level) <= level).flatMap((r) => r.adds || []);
   const extras = [...traitList, ...lvAdds];
   const fx = (key) => extras.reduce((n, t) => n + (t.fx === key ? num(t.n) : 0), 0);
   const stats = loadStats(rules).map((s) => {
     const base = p.stats?.[s.name] ?? s.start;
-    const bonus = sources.reduce((n, e) => n + [['bonusStat', 'bonus'], ['bonusStat2', 'bonus2']]
-      .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0) + fx(s.name);
-    return { ...s, base, bonus, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
+    const own = (list) => list.filter(Boolean).reduce((n, e) => n + [['bonusStat', 'bonus'], ['bonusStat2', 'bonus2']]
+      .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0);
+    const fxOf = (list) => list.reduce((n, t) => n + (t.fx === s.name ? num(t.n) : 0), 0);
+    // บอกที่มาของโบนัส จะได้รู้ว่าบวก/ลบมาจากไหน
+    const from = [['เผ่า', own([race, sub]) + fxOf(traitList)], ['คลาส', own([cls, ...special])], ['เลเวล', fxOf(lvAdds)]].filter(([, n]) => n);
+    const bonus = from.reduce((n, [, v]) => n + v, 0);
+    return { ...s, base, bonus, from, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
   });
   const points = num(rules.points) + upSum('stat') + fx('points');
   const left = points - stats.reduce((n, s) => n + s.base - s.start, 0);
