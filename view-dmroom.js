@@ -43,6 +43,7 @@ export async function render({ ctx, alive, go, id }) {
     const waiting = asks.filter((a) => a.status === 'pending').length;
     wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,#6d121d,#921929 50%,#6d121d)">
       <a class="bbar bback" href="#/">← กลับโลกของฉัน</a>
+      <a class="ribbon peek" href="#/room/${id}/player">👁 ดูมุมมองผู้เล่น</a><a class="ribbon" href="#/room/${id}/story">✎ เขียนเนื้อเรื่อง</a>
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages board">
@@ -53,14 +54,12 @@ export async function render({ ctx, alive, go, id }) {
               <div class="invite"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" class="small" data-copy>คัดลอก</button></div>
               <div class="worldbtns"><button type="button" class="small" data-renameworld>แก้ชื่อโลก</button><button type="button" class="small danger" data-delworld>ลบโลก</button></div>
             </div>
-            <a class="storylink" href="#/room/${id}/story">✎ เขียนเนื้อเรื่อง</a>
-            <a class="storylink peek" href="#/room/${id}/player">👁 ดูมุมมองผู้เล่น</a>
             <div class="note"><b>ผู้เล่นในห้อง</b>
               ${players.map((m) => `<div class="row">${esc(m.profiles?.display_name || '')}</div>`).join('') || '<div class="muted">ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</div>'}
             </div>
           </section>
           <section class="rp">
-            <div class="kick">DM · ROOM</div><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>
+            <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
             <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
           </section>
         </div>
@@ -95,7 +94,6 @@ export async function render({ ctx, alive, go, id }) {
     const n = pages(shown, per);
     const part = shown.slice(pg * per, (pg + 1) * per);
     return `
-    <div class="head"><button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
     ${cat.kind === 'spell' ? slotTabs(spellUse) : ''}
     ${asRows ? part.map((r) => `<div class="brow"><button type="button" class="bmain" data-view="${r.id}"><b>${twoLine(esc(r.name))}</b><small>${esc(rowHint(r, cat.kind === 'spell'))}</small></button>${acts(cat, r)}</div>`).join('')
     : `<div class="ecards">${part.map((r) => entryCard(r, { on: false, chip: chipOf(cat.kind, r), foot: acts(cat, r) })).join('')}</div>`}
