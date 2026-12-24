@@ -1,6 +1,7 @@
 // หน้าห้องของ DM (ตามแบบร่าง): หมวดข้อมูล / ขั้นตอนสร้างตัวละคร / กฎของโลก
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
+import { dmInbox, bindInbox } from './suggest.js';
 import { formatInvite, loadStats, saveStats, parseRules } from './logic.js';
 
 const HINT = {
@@ -8,13 +9,13 @@ const HINT = {
   prof: 'ชื่อกับคำอธิบาย', skill: 'ค่า/ลูกเต๋า · เลเวลขั้นต่ำ', spell: 'ค่า/ลูกเต๋า · เลเวลขั้นต่ำ',
   item: 'ค่า/ลูกเต๋า · ใครใช้ได้ · ซ้อนได้ไหม', other: 'หมวดที่ตั้งเอง',
 };
-const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้างตัวละคร', 'กฎของโลก'];
+const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้างตัวละคร', 'กฎของโลก', 'กล่องข้อความ'];
 let tab = 0;
 let sel = null;
 
 export async function render({ ctx, alive, go, id }) {
   const root = page();
-  const [room, members, cats, entries] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id)]);
+  const [room, members, cats, entries, asks] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id), api.proposals(id)]);
   if (!alive()) return;
   const rules = parseRules(room.rules);
   let statRows = loadStats(rules);
@@ -41,8 +42,8 @@ export async function render({ ctx, alive, go, id }) {
       </aside>
       <section class="board">
         <div class="head"><div><div class="kicker">DM · ROOM</div><h1>${esc(room.name)} · ข้อมูลของห้อง</h1></div>
-          <div class="tabs">${TABS.map((t, i) => `<button type="button" data-tab="${i}" class="${i === tab ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-        ${[dataTab, stepsTab, rulesTab][tab](cat, rows)}
+          <div class="tabs">${TABS.map((t, i) => `<button type="button" data-tab="${i}" class="${i === tab ? 'on' : ''}">${t}${i === 3 && asks.some((a) => a.status === 'pending') ? ` (${asks.filter((a) => a.status === 'pending').length})` : ''}</button>`).join('')}</div></div>
+        ${tab === 3 ? dmInbox({ rules, cats, asks }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}
         <p class="muted">ทุกอย่างในห้องนี้ DM แก้ได้หมด ชื่อหมวดและขั้นตอนตั้งเองได้ ไม่จำเป็นต้องมีเผ่าหรือคลาส</p>
       </section>`;
     bind(cat);
@@ -87,8 +88,8 @@ export async function render({ ctx, alive, go, id }) {
       <label><span>ช่องเวทพื้นฐาน</span>${num('spellSlots', rules.spellSlots, 'ช่องเวท')}</label>
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>
       <b>ตารางเลเวล <small>(เว้นว่าง = ไม่เพิ่ม)</small></b>
-      <div class="levels"><span>ถึงเลเวล</span><span>ช่องสกิลเพิ่ม</span><span>ช่องเวทเพิ่ม</span><span>ค่าพลังเพิ่ม</span>
-        ${rules.levels.map((l, i) => `<b>${l.level}</b>${num('a' + i, l.skill, 'ช่องสกิลเพิ่ม')}${num('b' + i, l.spell, 'ช่องเวทเพิ่ม')}${num('c' + i, l.stat, 'ค่าพลังเพิ่ม')}`).join('')}</div>
+      <div class="levels"><span>ถึงเลเวล</span><span>ช่องสกิลเพิ่ม</span><span>ค่าพลังเพิ่ม</span>
+        ${rules.levels.map((l, i) => `<b>${l.level}</b>${num('a' + i, l.skill, 'ช่องสกิลเพิ่ม')}${num('c' + i, l.stat, 'ค่าพลังเพิ่ม')}`).join('')}</div>
       <button type="button" class="dash" data-addlevel>+ เพิ่มเลเวล</button>
       <button type="submit" class="main">บันทึกกฎ</button>
     </form>`;
@@ -102,7 +103,7 @@ export async function render({ ctx, alive, go, id }) {
     rules.points = int('points');
     rules.hpStat = n('hpStat');
     for (const k of ['skillSlots', 'spellSlots', 'itemSlots']) rules[k] = Math.max(0, parseInt(n(k), 10) || 0);
-    rules.levels = rules.levels.map((l, i) => ({ level: l.level, skill: n('a' + i), spell: n('b' + i), stat: n('c' + i) }));
+    rules.levels = rules.levels.map((l, i) => ({ level: l.level, skill: n('a' + i), spell: l.spell, stat: n('c' + i) }));
   };
 
   const on = (selector, fn) => wrap.querySelectorAll(selector).forEach((b) => b.addEventListener('click', () => busy(b, () => fn(b))));
@@ -158,6 +159,7 @@ export async function render({ ctx, alive, go, id }) {
       const t = prompt('ชื่อขั้นตอนใหม่')?.trim();
       if (t) { s.push({ title: t, kind: 'ขั้นตอนที่ตั้งเอง' }); return stepsChanged(); }
     });
+    if (tab === 3) bindInbox({ wrap, roomId: id, rules, cats, entries, asks, save, draw });
     const form = wrap.querySelector('.rules');
     on('[data-addstat]', () => { readRules(form); statRows.push({ name: '', start: 8, max: 20 }); draw(); });
     on('[data-delstat]', (b) => { readRules(form); statRows.splice(+b.dataset.delstat, 1); Object.assign(rules, saveStats(statRows)); draw(); });

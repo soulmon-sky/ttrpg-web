@@ -2,7 +2,8 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { parseRules } from './logic.js';
-import { build, canAdd, missing, prune, spellLevel, usable } from './char.js';
+import { build, canAdd, field, missing, prune, spellLevel, usable } from './char.js';
+import { openScroll } from './suggest.js';
 
 const STEPS = ['เผ่า', 'คลาส', 'ค่าพลัง', 'ทักษะ', 'สกิล / เวท', 'สรุป'];
 
@@ -24,13 +25,28 @@ export async function render({ ctx, alive, id }) {
   const traits = (e) => (e?.data?.traits || []).map((t) => `<li><i class="dot ${esc(t.color)}" aria-hidden="true"></i>${esc(t.text)}</li>`).join('');
   const more = (e) => (e.description || e.data?.traits?.length
     ? `<details data-d="${e.id}"><summary>รายละเอียด</summary>${e.data?.traits?.length ? `<ul class="traits">${traits(e)}</ul>` : ''}<p>${esc(e.description)}</p></details>` : '');
+  const opened = new Map(); // การ์ดที่ผู้เล่นกดเปิด/ปิดเอง
+  const rowsOf = (kind, e) => {
+    if (kind !== 'cls') return e.data?.speed ? [['ความเร็วเดิน', e.data.speed]] : [];
+    const first = (e.data?.slots || []).find((r) => Number(r.level) === 1);
+    const uses = Number(first?.use?.[0]) || 0;
+    return [['เลือกสกิลได้', field(e, 'ที่เลือกได้') || data.rules.skillSlots + (Number(e.data?.skillSlots) || 0)],
+      ['เลือกเวทได้', Number(first?.pick) || 0], ['HP พื้นฐาน', e.data?.die || 8],
+      ['สล็อตเวท', uses ? `${'<i class="orb"></i>'.repeat(Math.min(uses, 9))} ${uses} ช่อง` : 'ไม่มี']];
+  };
+  const card = (kind, e, on, button, note) => `<div class="card ${on ? 'on' : ''}">
+    <header>${e.data?.image ? `<img src="${esc(e.data.image)}" alt="">` : `<span aria-hidden="true">${esc(e.name[0])}</span>`}<div><b>${esc(e.name)}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>${button}</header>
+    <details data-d="${e.id}" ${opened.get(e.id) ?? on ? 'open' : ''}><summary>รายละเอียด</summary>
+      ${e.description ? `<p>${esc(e.description)}</p>` : ''}${e.data?.traits?.length ? `<ul class="traits">${traits(e)}</ul>` : ''}
+      ${rowsOf(kind, e).map(([k, v]) => `<div class="sumline"><span>${k}</span><span>${typeof v === 'string' && v.startsWith('<i') ? v : esc(v)}</span></div>`).join('')}</details></div>`;
   // แถวตัวเลือก: kind = race/sub/cls เลือกได้อันเดียว ที่เหลือเลือกหลายอันตามจำนวน
   const option = (kind, e, b, note = '') => {
     const one = ['race', 'sub', 'cls'].includes(kind);
     const on = one ? p[kind] === e.id : (p[kind] || []).includes(e.id);
     const can = one ? usable(e, { raceIds: [p.race, p.sub].filter(Boolean), classIds: [e.id], level: b.level }) : on ? !locked(kind, e.id) : canAdd(kind, e.id, p, b);
-    return `<div class="opt ${on ? 'on' : ''}"><div><b>${esc(e.name)}</b>${note ? `<small>${esc(note)}</small>` : ''}${more(e)}</div>
-      <button type="button" data-pick="${kind}" data-id="${e.id}" aria-pressed="${on}" ${can || (on && !one) ? '' : 'disabled'} ${on && locked(kind, e.id) ? 'disabled' : ''}>${on ? '✓ เลือกแล้ว' : can ? 'เลือก' : '🔒'}</button></div>`;
+    const button = `<button type="button" data-pick="${kind}" data-id="${e.id}" aria-pressed="${on}" ${can || (on && !one) ? '' : 'disabled'} ${on && locked(kind, e.id) ? 'disabled' : ''}>${on ? '✓ เลือกแล้ว' : can ? 'เลือก' : '🔒'}</button>`;
+    if (one || kind === 'special') return card(kind === 'special' ? 'cls' : kind, e, on, button, note);
+    return `<div class="opt ${on ? 'on' : ''}"><div><b>${esc(e.name)}</b>${note ? `<small>${esc(note)}</small>` : ''}${more(e)}</div>${button}</div>`;
   };
   const group = (title, kind, list, b, note) => `<h3>${title}</h3>${list.map((e) => option(kind, e, b, note?.(e))).join('') || '<p class="muted">ยังไม่มีรายการ</p>'}`;
   const count = (kind, n) => `(${(p[kind] || []).length}/${n})`;
@@ -74,10 +90,9 @@ export async function render({ ctx, alive, id }) {
   const draw = () => {
     const b = build(p, data);
     const sheet = char && !filling;
-    const open = new Set([...wrap.querySelectorAll('details[open]')].map((d) => d.dataset.d));
     const top = wrap.querySelector('.page2')?.scrollTop;
     wrap.innerHTML = `
-      <div class="storybar"><a class="ghost" href="#/">← กลับ</a>${sheet ? '' : `<div class="marks">${STEPS.map((s, i) => (filling && i < 3 ? '' : `<button type="button" class="ghost ${i === step ? 'on' : ''}" data-step="${i}">${i + 1} ${s}</button>`)).join('')}</div>`}</div>
+      <div class="storybar"><a class="ghost" href="#/">← กลับ</a><button type="button" class="ghost" data-suggest>📜 ส่งให้ DM</button>${sheet ? '' : `<div class="marks">${STEPS.map((s, i) => (filling && i < 3 ? '' : `<button type="button" class="ghost ${i === step ? 'on' : ''}" data-step="${i}">${i + 1} ${s}</button>`)).join('')}</div>`}</div>
       <div class="spread char">
         <section class="page1">
           <button type="button" class="face" data-face ${sheet || filling ? 'disabled' : ''}>${icon ? `<img src="${esc(icon)}" alt="รูปตัวละคร">` : '+ ใส่รูปตัวละคร (ต้องมี)'}</button>
@@ -93,7 +108,10 @@ export async function render({ ctx, alive, id }) {
             <div class="turn">${step > (filling ? 3 : 0) ? `<button type="button" data-step="${step - 1}">◀ ก่อนหน้า</button>` : '<span></span>'}${step < STEPS.length - 1 ? `<button type="button" data-step="${step + 1}">ถัดไป ▶</button>` : ''}</div>`}
         </section>
       </div>`;
-    wrap.querySelectorAll('details').forEach((d) => { d.open = open.has(d.dataset.d); });
+    wrap.querySelectorAll('details').forEach((d) => {
+      if (opened.has(d.dataset.d)) d.open = opened.get(d.dataset.d);
+      d.querySelector('summary').addEventListener('click', () => opened.set(d.dataset.d, !d.open));
+    });
     if (top) wrap.querySelector('.page2').scrollTop = top;
     bind(b);
   };
@@ -108,6 +126,7 @@ export async function render({ ctx, alive, id }) {
     on('[data-face]', 'click', (n) => busy(n, async () => { icon = (await pickImage(ctx.user.id)) || icon; draw(); }));
     on('[data-pick]', 'click', (n) => {
       const { pick: kind, id: x } = n.dataset;
+      opened.delete(x);
       if (['race', 'sub', 'cls'].includes(kind)) p = prune({ ...p, [kind]: x }, data);
       else {
         const list = p[kind] || [];
@@ -133,6 +152,7 @@ export async function render({ ctx, alive, id }) {
       toast('บันทึกแล้ว');
       draw();
     }));
+    on('[data-suggest]', 'click', (n) => busy(n, () => openScroll(root, { roomId: id, cats, userId: ctx.user.id })));
     on('[data-fill]', 'click', () => { filling = true; step = 3; draw(); });
     const cast = (used, n) => busy(n, async () => { await save({ picks: { ...p, used } }); p.used = used; draw(); });
     on('[data-cast]', 'change', (n) => {

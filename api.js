@@ -72,6 +72,12 @@ export const addCharacter = (row) => q(sb.from('characters').insert(row).select(
 export const updateCharacter = (id, patch) => q(sb.from('characters').update(patch).eq('id', id));
 export const deleteCharacter = (id) => q(sb.from('characters').delete().eq('id', id));
 
+// ---- ข้อความ/ข้อเสนอจากผู้เล่น ----
+export const proposals = (roomId) =>
+  q(sb.from('proposals').select('*, profiles(display_name)').eq('room_id', roomId).order('created_at', { ascending: false }));
+export const addProposal = (row) => q(sb.from('proposals').insert(row));
+export const updateProposal = (id, patch) => q(sb.from('proposals').update(patch).eq('id', id));
+
 // ---- รูปไอคอน ----
 export async function uploadIcon(blob, uid) {
   const path = `${uid}/${crypto.randomUUID()}.webp`;

@@ -41,17 +41,31 @@ export async function render({ ctx, alive, go, id, qs }) {
       + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : '')
     : '<em class="muted">ตั้งชื่อค่าพลังในแถบ "กฎของโลก" ก่อน</em>');
   const slotBoxes = () => `<b>ช่องสกิล +</b>${box('skillSlots', 'ช่องสกิลเพิ่ม', '0', 'num')}<b>ช่องเวท +</b>${box('spellSlots', 'ช่องเวทเพิ่ม', '0', 'num')}`;
-  // ตารางช่องเวทของคลาส: แถว = เลเวลตัวละคร, คอลัมน์ = ระดับเวท
-  const width = () => Math.max(3, ...d.slots.map((r) => r.use.length));
-  let cols = 0;
-  const slotTable = () => {
+  // ช่องเวทของคลาส (แบบร่างหน้า 19): หนึ่งเลเวลหนึ่งกล่อง
+  let stash = [];
+  const step = (act, i, k, v, label) => `<button type="button" class="sb" data-sp="${act}" data-i="${i}" data-n="${k}" data-by="-1" aria-label="ลด${label}">−</button><b>${v}</b><button type="button" class="sb" data-sp="${act}" data-i="${i}" data-n="${k}" data-by="1" aria-label="เพิ่ม${label}">+</button>`;
+  const spellBox = () => {
     d.slots ||= [];
-    cols = Math.max(cols, width());
-    const cell = (i, key, v, aria) => `<input inputmode="numeric" data-sl="${i}" data-key="${key}" value="${esc(v ?? '')}" aria-label="${aria}">`;
-    return `<b>ช่องเวทต่อเลเวล <small>(เลือกเพิ่ม = ได้เวทใหม่กี่บท · ระดับ = ร่ายได้กี่ครั้ง · เว้นว่าง = ไม่มี)</small></b>
-      ${d.slots.length ? `<div class="slotgrid" style="grid-template-columns:repeat(${cols + 2},minmax(52px,1fr)) 40px"><span>เลเวล</span><span>เลือกเพิ่ม</span>${Array.from({ length: cols }, (_, n) => `<span>ระดับ ${n + 1}</span>`).join('')}<span></span>
-        ${d.slots.map((r, i) => cell(i, 'level', r.level, 'เลเวล') + cell(i, 'pick', r.pick, 'เลือกเวทเพิ่ม') + Array.from({ length: cols }, (_, n) => cell(i, n, r.use[n], `ร่ายระดับ ${n + 1}`)).join('') + `<button type="button" class="small danger" data-slrm="${i}" aria-label="ลบแถว">✕</button>`).join('')}</div>` : ''}
-      <div class="line"><button type="button" class="dash" data-sladd>+ เพิ่มเลเวล</button>${d.slots.length && cols < 9 ? '<button type="button" class="dash" data-slcol>+ ระดับเวทสูงขึ้น</button>' : ''}</div>`;
+    const on = d.slots.length > 0;
+    return `<div class="line spellask"><span>คลาสนี้ใช้เวทมั้ย</span><button type="button" class="${on ? '' : 'on'}" data-sp="off">ไม่ใช้</button><button type="button" class="${on ? 'on' : ''}" data-sp="on">ใช้เวท</button></div>
+      ${d.slots.map((r, i) => `<div class="lvbox">
+        <div class="line"><strong>เลเวล ${esc(r.level)}</strong>ได้เลือกเวทใหม่ ${step('pick', i, 0, Number(r.pick) || 0, 'จำนวนบท')} บท</div>
+        <div class="line">ร่ายได้ ${r.use.map((v, k) => `<span class="chip">ระดับ ${k + 1} ${step('use', i, k, Number(v) || 0, 'จำนวนครั้ง')}</span>`).join('')}
+          ${r.use.length < 9 ? `<button type="button" class="dash" data-sp="tier" data-i="${i}">+ เวทระดับ ${r.use.length + 1}</button>` : ''}${r.use.length > 1 ? `<button type="button" class="dash" data-sp="untier" data-i="${i}">ลบระดับ ${r.use.length}</button>` : ''}</div>
+        <small>สรุป: เลือกเวทใหม่ ${Number(r.pick) || 0} บท${r.use.map((v, k) => (Number(v) ? ` · ร่ายระดับ ${k + 1} ได้ ${Number(v)} ครั้ง` : '')).join('')}</small></div>`).join('')}
+      ${on ? `<div class="line"><button type="button" class="dash" data-sp="add">+ เลเวล ${(Number(d.slots.at(-1).level) || 0) + 1} (ก๊อปจากเลเวลก่อน)</button>${d.slots.length > 1 ? '<button type="button" class="dash" data-sp="drop">ลบเลเวลล่าสุด</button>' : ''}</div>` : ''}`;
+  };
+  const spellAct = ({ sp, i, n, by }) => {
+    const r = d.slots[i], last = d.slots.at(-1);
+    const bump = (v) => String(Math.max(0, (Number(v) || 0) + Number(by)));
+    if (sp === 'on' && !d.slots.length) d.slots = stash.length ? stash : [{ level: '1', pick: '1', use: ['1'] }];
+    if (sp === 'off' && d.slots.length) { stash = d.slots; d.slots = []; }
+    if (sp === 'pick') r.pick = bump(r.pick);
+    if (sp === 'use') r.use[n] = bump(r.use[n]);
+    if (sp === 'tier') r.use.push('1');
+    if (sp === 'untier') r.use.pop();
+    if (sp === 'add') d.slots.push({ level: String((Number(last.level) || 0) + 1), pick: '1', use: [...last.use] });
+    if (sp === 'drop') d.slots.pop();
   };
   const COLORS = [['', 'ไม่มีสี'], ['good', 'เขียว (ข้อดี)'], ['bad', 'แดง (ข้อเสีย)']];
   const traits = () => `<b>ข้อความผลของเผ่า</b>
@@ -62,6 +76,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   const conditions = (kind) => `<fieldset><legend>${kind === 'item' ? 'การมองเห็น' : 'เงื่อนไขและการมองเห็น'}</legend>
     ${kind === 'item' ? '' : line('ใช้ได้เมื่อ', box('condLevel', 'เลเวลขั้นต่ำ', 'เลเวลขั้นต่ำ') + pickOne('condClass', 'คลาส', 'class') + pickOne('condRace', 'เผ่า', 'race'))}
     ${line('ปาร์ตี้', (rules.parties || []).map((p) => `<label class="tick"><input type="checkbox" data-list="parties" value="${esc(p.id)}" ${(d.parties || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') + '<button type="button" class="small" data-party>+ ปาร์ตี้</button><em class="muted">ไม่ติ๊ก = ทุกปาร์ตี้</em>')}
+    ${d.onlyUser ? '<button type="button" class="small" data-everyone>เห็นเฉพาะคนที่เสนอ (กดเพื่อให้ทุกคนเห็น)</button>' : ''}
     <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็น' : '○ ซ่อนจากผู้เล่น'}</button></fieldset>`;
   const fileHelp = '<fieldset><legend>อัปโหลดไฟล์แม่แบบ</legend><p class="muted">1. กดโหลดไฟล์แม่แบบ (ชีต)<br>2. กรอกเอง หรือให้ AI ช่วยแปลงข้อมูลลงแบบ (หลายข้อในช่องเดียวคั่นด้วย |) แล้วบันทึกเป็น CSV<br>3. อัปโหลด แล้วดูรายการก่อนกดยืนยัน<br>ชื่อซ้ำกับของเดิมจะถูกทับ ช่องที่เว้นว่างจะคงของเดิมไว้</p></fieldset>';
   const fileButtons = '<button type="button" class="small" data-up>อัปโหลดไฟล์แม่แบบ</button><button type="button" class="small" data-down>โหลดไฟล์แม่แบบ</button><input type="file" accept=".csv,text/csv" data-file hidden>';
@@ -89,7 +104,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   const FIELDS = {
     race: () => bonus(true) + line('ความเร็วเดิน', box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + traits(),
     class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus() + line('ช่องเพิ่ม', slotBoxes())
-      + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + slotTable(),
+      + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + spellBox(),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
       + select('stack', 'ซ้อนกันได้ไหม', [['', 'ไม่ได้ (ชิ้นละ 1 ช่อง)'], ['1', 'ได้ (1 ช่อง ×จำนวน)']])
@@ -107,6 +122,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     <button type="button" class="dash" data-add>+ เพิ่มช่อง</button>`;
 
   const draw = () => {
+    const top = root.scrollTop;
     const cat = cats.find((c) => c.id === catId);
     if (cat?.kind === 'class') d.die ||= '8';
     const isRace = cat?.kind === 'race';
@@ -127,6 +143,7 @@ export async function render({ ctx, alive, go, id, qs }) {
         ${isRace ? (d.parent ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
         </div>
       </form>`;
+    root.scrollTop = top;
     bind();
   };
 
@@ -151,18 +168,12 @@ export async function render({ ctx, alive, go, id, qs }) {
       set[n.checked ? 'add' : 'delete'](n.value);
       d[n.dataset.list] = [...set];
     });
-    all('[data-sl]', 'input', (n) => {
-      const r = d.slots[n.dataset.sl], k = n.dataset.key;
-      if (k === 'level' || k === 'pick') r[k] = n.value;
-      else r.use = Array.from({ length: Math.max(r.use.length, +k + 1) }, (_, i) => (i === +k ? n.value : r.use[i] || ''));
-    });
-    all('[data-slrm]', 'click', (n) => { d.slots.splice(+n.dataset.slrm, 1); dirty = true; draw(); });
-    q('[data-sladd]')?.addEventListener('click', () => { d.slots.push({ level: String((+d.slots.at(-1)?.level || 0) + 1), pick: '', use: [] }); dirty = true; draw(); });
-    q('[data-slcol]')?.addEventListener('click', () => { cols++; draw(); });
+    all('[data-sp]', 'click', (n) => { spellAct(n.dataset); dirty = true; draw(); });
     all('[data-fl]', 'input', (n) => { d.fields[n.dataset.fl].label = n.value; });
     all('[data-fv]', 'input', (n) => { d.fields[n.dataset.fv].value = n.value; });
     all('[data-rm]', 'click', (n) => { d.fields.splice(+n.dataset.rm, 1); draw(); });
     q('[data-add]')?.addEventListener('click', () => { d.fields.push({ label: '', value: '' }); draw(); });
+    q('[data-everyone]')?.addEventListener('click', () => { delete d.onlyUser; dirty = true; draw(); });
     q('[data-vis]').addEventListener('click', () => { visible = !visible; draw(); });
     q('[data-pic]')?.addEventListener('click', (e) => busy(e.target, async () => {
       const url = await pickImage(ctx.user.id);

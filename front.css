@@ -109,13 +109,13 @@ body{margin:0;background:#211008}
 #front .entry i{font:600 26px 'Cinzel',serif;color:#921929;min-width:30px;text-align:center}
 #front .entry div{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
 #front .entry b,#front .entry small{display:block}
-#front .entry img,#front .thumb{width:52px;height:52px;object-fit:cover;border:2px solid #8a6f45}
+#front .entry img,#front .thumb{width:52px;height:52px;object-fit:contain;border:2px solid #8a6f45}
 #front .rules{display:flex;flex-direction:column;gap:10px}
 #front .rules>label,#front .checks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:700;font-size:15px}
 #front .rules>label>span,#front .checks>span{width:190px}
 #front .rules input:not([type=checkbox]),#front .rules select,#front .rules textarea{flex:1 1 180px;min-width:0;box-sizing:border-box;min-height:40px;padding:6px 10px;border:2px solid #1f130b;border-radius:0;background:#faf3df;color:#2b1d12;font:15px 'IBM Plex Sans Thai',sans-serif}
 #front .checks>div{flex:1 1 180px;display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:400}
-#front .levels{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:13px}
+#front .levels{display:grid;grid-template-columns:70px repeat(2,minmax(0,1fr));gap:8px;align-items:center;font-size:13px}
 #front .levels input{width:100%}
 #front .custom{display:flex;gap:8px}
 @media (max-width:700px){#front.landing .enter,#front.login .enter{top:64px;right:auto;left:20px}#front.login .wrap{padding-top:130px}#front.desk aside{width:100%}#front .cats{width:100%}}
@@ -156,7 +156,7 @@ body{margin:0;background:#211008}
 #front .dot.bad{background:#a32020;border-color:#a32020}
 #front .preview{padding:12px;background:#faf2dc;border:2px solid #b9a373;box-shadow:3px 4px 0 rgba(0,0,0,.25);transform:rotate(1deg);overflow-wrap:anywhere}
 #front .preview>b{display:block;font-size:18px}
-#front .preview img{width:100%;max-height:160px;object-fit:cover}
+#front .preview img{width:100%;max-height:220px;object-fit:contain}
 #front .preview>div{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #b9a373;padding:4px 0}
 #front .worldbtns{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
 #front .worldcard button.danger{background:#e6b9b0;color:#5a1a12}
@@ -205,8 +205,12 @@ body{margin:0;background:#211008}
 #front .side .line{display:flex;align-items:center;gap:8px;font-weight:700}#front .side .line input.num{width:72px}
 
 #front .stats{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
-#front .slotgrid{display:grid;gap:4px;align-items:center;font-size:13px;overflow-x:auto}
-#front .stats input,#front .rules .slotgrid input{width:100%;min-width:0}
+#front .lvbox{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:2px solid #b9a373;background:#faf2dc}
+#front .stats input{width:100%;min-width:0}
+#front .lvbox strong{width:80px;font-size:18px}
+#front .lvbox b{min-width:22px;text-align:center}
+#front .board .sb{width:40px;height:40px;padding:0;border-radius:50%;font-size:20px}
+#front .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:30px;background:#efe0bc}
 
 /* สร้างตัวละคร: สมุดสองหน้า */
 #front .spread.char{align-self:center;aspect-ratio:auto;height:max(520px,calc(100vh - 120px))}
@@ -220,7 +224,7 @@ body{margin:0;background:#211008}
 #front .char .go{background:#921929;color:#f6ecd2;min-height:48px;font-size:17px}
 #front .char .face{height:170px;padding:0;overflow:hidden;border:2px dashed #8a6f45;background:#faf2dc}
 #front .char .face:disabled{opacity:1}
-#front .face img{width:100%;height:100%;object-fit:cover}
+#front .face img{width:100%;height:100%;object-fit:contain}
 #front .char label:has(>input[data-name]){display:flex;flex-direction:column;font-weight:700}
 #front .spread.char input[data-name]{font-size:18px}
 #front .sumline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #b9a373;padding:3px 0}
@@ -247,3 +251,31 @@ body{margin:0;background:#211008}
 #front .marks{display:flex;flex-wrap:wrap;gap:6px}
 #front .marks button.on{background:#921929}
 @media (max-width:700px){#front .spread.char{height:auto}#front .char section{overflow:visible;min-height:0}}
+
+/* การ์ดเผ่า/คลาส */
+#front .card{border:2px solid #5a2440;border-radius:8px;overflow:hidden;background:#f3e4c4}
+#front .card.on{border-color:#921929;box-shadow:0 0 0 3px #d8a13a}
+#front .card header{position:static;display:flex;align-items:center;gap:10px;padding:8px 10px;background:#8e3a68;color:#fff6e0;font:inherit}
+#front .card header img,#front .card header>span{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #e8c77f;background:#f6ecd2;color:#5a2440;object-fit:cover;object-position:50% 0;display:flex;align-items:center;justify-content:center;font-weight:700}
+#front .card header div{flex:1;min-width:0;overflow-wrap:anywhere}
+#front .card header b,#front .card header small{display:block}
+#front .card details{padding:0 12px 6px}
+#front .card summary{cursor:pointer;font-size:13px;min-height:32px;line-height:32px}
+#front .card details p{white-space:pre-line;font-size:14px}
+#front .orb{display:inline-block;width:12px;height:12px;border-radius:50%;background:#3f9a5a;margin-right:4px}
+
+/* ม้วนคัมภีร์ และกล่องข้อความ */
+#front .scrollbox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,5,2,.65)}
+#front .scroll{width:min(560px,100%);max-height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:26px 28px;background:url(img/paper.webp) center/100% 100%,#efd6a7;color:#2b1d12;border-top:16px solid #7a4a22;border-bottom:16px solid #7a4a22;border-radius:14px;animation:unroll .5s ease-out}
+@keyframes unroll{from{transform:scaleY(.05)}}
+#front .scroll>*{flex:none}
+#front .scroll h2{margin:0;font:600 24px 'Prompt',sans-serif}
+#front .scroll form,#front .scroll label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+#front .scroll form{gap:10px}
+#front .scroll input,#front .scroll select,#front .scroll textarea,#front .ask input,#front .ask textarea,#front .ask select{box-sizing:border-box;width:100%;min-height:40px;padding:6px 10px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'IBM Plex Sans Thai',sans-serif}
+#front .scroll button{min-height:40px;padding:0 14px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:700 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .scroll .go{background:#921929;color:#f6ecd2}
+#front .ask{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:2px solid #b9a373;background:#faf2dc}
+#front .ask .line,#front .allow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#front .ask .line select{flex:1;width:auto}
+@media (prefers-reduced-motion: reduce){#front .scroll{animation:none}}
