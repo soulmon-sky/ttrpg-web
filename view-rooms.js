@@ -12,7 +12,8 @@ let asPlayer = false; // DM กดสลับดูแบบผู้เล่�
 
 export async function render({ ctx, alive, go }) {
   const root = page('worlds');
-  const rows = (await api.myRooms(ctx.user.id)).filter((r) => r.rooms);
+  const [all, mine] = await Promise.all([api.myRooms(ctx.user.id), api.myCovers(ctx.user.id)]);
+  const rows = all.filter((r) => r.rooms);
   if (!alive()) return;
   const wrap = root.querySelector('.wrap');
   const canDm = !!ctx.profile?.can_dm;
@@ -28,12 +29,18 @@ export async function render({ ctx, alive, go }) {
       <div class="who"><span>${dm ? 'DM: ' : ''}${esc(ctx.profile?.display_name || '')}</span><button type="button" class="ghost" data-out>ออกจากระบบ</button></div>
       <h1>${dm ? 'โลกของฉัน <small>(ฉันเป็น DM)</small>' : 'ห้องของฉัน <small>(ผู้เล่น)</small>'}</h1>
       <div class="books">
-        ${list.map((r, i) => `
-          <a class="bk ${dm ? 'world' : ''}" href="#/room/${esc(r.rooms.id)}" style="--tilt:${i % 2 ? 1 : -1.4}deg;background-image:url(img/${dm ? 'world-white' : 'plain-' + COVERS[i % COVERS.length]}.webp)">
+        ${list.map((r, i) => {
+          // ปกของผู้เล่น = สีกับรูปที่แต่งไว้ในสมุดตัวละครของห้องนั้น
+          const cover = dm ? null : mine.find((c) => c.room_id === r.rooms.id)?.cover;
+          const color = COVERS.includes(cover?.c) ? cover.c : 'red';
+          return `
+          <a class="bk ${dm ? 'world' : ''}" href="#/room/${esc(r.rooms.id)}" style="--tilt:${i % 2 ? 1 : -1.4}deg;background-image:url(img/${dm ? 'world-white' : 'plain-' + color}.webp)">
+            ${cover?.art ? `<img class="art" src="${esc(cover.art)}" alt="">` : ''}
             <b>${esc(r.rooms.name)}</b>
             ${dm ? `<span>ผู้เล่น ${(r.rooms.room_members || []).filter((m) => m.role === 'player').length} คน</span>` : ''}
             <span class="code">รหัส: ${esc(formatInvite(r.rooms.invite_code))}</span>
-          </a>`).join('')}
+          </a>`;
+        }).join('')}
         <form class="bk add">
           <button type="button" class="open"><i>+</i><b>${dm ? 'สร้างโลกใหม่' : 'เข้าห้อง DM'}</b>
             <span>${dm ? 'ตั้งชื่อโลก แล้วจะได้รหัสเชิญ เอาไปให้ผู้เล่นใส่' : 'ใส่รหัสเชิญจาก DM'}</span></button>

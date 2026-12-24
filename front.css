@@ -49,6 +49,8 @@ body{margin:0;background:#211008}
 #front .bk:hover,#front .bk:focus-visible{transform:translateY(-10px);filter:drop-shadow(0 0 8px rgba(255,236,190,.75)) drop-shadow(0 0 24px rgba(255,190,90,.85))}
 #front .bk b{align-self:stretch;padding:8px 6px;background:rgba(31,14,8,.82);border:1px solid #d8b36a;font:600 16px/1.3 'Prompt',sans-serif;overflow-wrap:anywhere}
 #front .bk span{font-size:13px;font-weight:600;padding:1px 10px;border-radius:11px;background:rgba(31,14,8,.82);border:1px solid #d8b36a}
+#front .bk .art{position:absolute;left:22.7%;top:4.3%;width:63%;height:87.7%;object-fit:contain;pointer-events:none}
+#front .bk b,#front .bk span{position:relative}
 #front .bk.world b{background:#f1e6c8;border:2px solid #8a6f45;color:#2b1d12}
 #front .bk.world span{background:rgba(255,250,240,.94);border-color:#b9915a;color:#4a3320}
 #front .bk.world .code{color:#7a1420}
