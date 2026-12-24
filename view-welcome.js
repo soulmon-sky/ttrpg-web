@@ -59,7 +59,6 @@ export function render({ ctx, go }) {
     frame = requestAnimationFrame(draw);
     
         const ctx = cv.getContext('2d');
-    const quiet = matchMedia('(prefers-reduced-motion: reduce)');
     const minmax = x => Math.max(0, Math.min(1, x));
     const smooth = x => { x = minmax(x); return x * x * (3 - 2 * x); };
     const w = 1280, h = 820, x = -46 + 1457 * 837 / 1672, y = 820 * 462 / 941, rad = 1457 * 102 / 1672;
@@ -71,14 +70,14 @@ export function render({ ctx, go }) {
     g.addColorStop(1,'rgba(110,68,255,0)');
     ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,2*r,2*r);
   }
-    const moving=started!==null, p=moving?minmax((now-started)/(quiet.matches?180:1510)):0;
-    const time=quiet.matches?0:now/1000;
+    const moving=started!==null, p=moving?minmax((now-started)/(1510)):0;
+    const time=now/1000;
     const charge=smooth(p/.24), flight=smooth((p-.2)/.52);
-    const z=quiet.matches?1:1-.04*charge+flight**3*10;
+    const z=1-.04*charge+flight**3*10;
     const cx=x+(w/2-x)*flight,cy=y+(h/2-y)*flight,r=rad*z;
     scene.style.transform='translate('+(cx-x)+'px,'+(cy-y)+'px) scale('+z+')';
     ctx.clearRect(0,0,w,h);
-    if(!quiet.matches){
+    {
       for(const [a,b,c,k] of stars){
         const px=a*w,py=((b+1-(time*(.007+.009*k))%1)%1)*h;
         const dx=px-x,dy=py-y,factor=1+flight*(.9+3*c);
@@ -109,9 +108,9 @@ export function render({ ctx, go }) {
         }ctx.restore();
       }
     }
-    const fade=quiet.matches?p:smooth((p-.56)/.22);
+    const fade=smooth((p-.56)/.22);
     scene.style.opacity=cv.style.opacity=mist.style.opacity=1-fade;
-    bloom.style.opacity=quiet.matches?'0':String(smooth((p-.49)/.23));
+    bloom.style.opacity=String(smooth((p-.49)/.23));
     if (p >= 1) { started = null; go('#/'); }
   };
   frame = requestAnimationFrame(draw);

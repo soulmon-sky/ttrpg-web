@@ -1,5 +1,5 @@
 // เอฟเฟกต์ตอนกดสมุด: ผู้เล่น = เลื่อนมากลางจอแล้วเปิดปก, DM = ซูมวาปเข้าโลก
-const plain = (e) => e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const plain = (e) => e.metaKey || e.ctrlKey || e.shiftKey;
 
 export function openBook(e, root, go) {
   if (plain(e)) return;

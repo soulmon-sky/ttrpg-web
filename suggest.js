@@ -8,34 +8,34 @@ const catName = (cats, x) => cats.find((c) => c.id === x)?.name || 'ข้อค
 export const allowed = (rules, cats) => [{ id: MESSAGE, name: 'ข้อความถึง DM' }, ...cats].filter((c) => !(rules.suggestOff || []).includes(c.id));
 export const isOpen = (rules, cats) => rules.suggest !== 'off' && allowed(rules, cats).length > 0;
 
-export async function openScroll(root, { roomId, cats, userId }) {
+export async function openScroll(root, { roomId, cats, userId, onSent }) {
   // อ่านใหม่ทุกครั้ง เผื่อ DM เพิ่งเปิด/ปิด
   const [room, mine] = await Promise.all([api.getRoom(roomId), api.proposals(roomId)]);
   const rules = room.rules || {};
   root.querySelector('.scrollbox')?.remove();
   const box = document.createElement('div');
   box.className = 'scrollbox';
-  box.innerHTML = `<div class="scroll" role="dialog" aria-label="ส่งให้ DM">
-    <div class="head"><h2>ส่งให้ DM</h2><button type="button" data-close>ปิด</button></div>
-    ${isOpen(rules, cats) ? `<form>
-      <label>เรื่อง<select name="cat">${allowed(rules, cats).map((c) => `<option value="${c.id}">${c.id === MESSAGE ? '' : 'เสนอ: '}${esc(c.name)}</option>`).join('')}</select></label>
-      <label>หัวข้อ / ชื่อที่เสนอ<input name="name" maxlength="80" required></label>
-      <label>รายละเอียด<textarea name="detail" maxlength="2000" rows="4"></textarea></label>
-      <button type="submit" class="go">ส่งให้ DM</button></form>` : '<p><b>ตอนนี้ DM ปิดรับอยู่</b></p>'}
-    ${mine.filter((m) => m.user_id === userId).map((m) => `<div class="opt"><div><b>${esc(m.name)}</b><small>${esc(catName(cats, m.category_id))}</small></div><small>${STATUS[m.status]}</small></div>`).join('')}
-  </div>`;
+  const open = isOpen(rules, cats);
+  box.innerHTML = `<div class="scroll" role="dialog" aria-label="คัมภีร์เสนอ DM"><div class="rod" aria-hidden="true"></div>
+    <form class="sheetin">
+      <div class="shead"><div><small>NEW ENTRY</small><h2>เสนอข้อมูลใหม่</h2></div><button type="button" data-close>ยกเลิก</button>${open ? '<button type="submit" class="go">ส่งให้ DM</button>' : ''}</div>
+      ${open ? `<label><b>หมวด</b><select name="cat">${allowed(rules, cats).map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+      <label><b>ชื่อข้อมูล</b><input name="name" maxlength="80" required placeholder="ชื่อที่อยากเสนอ"></label>
+      <label><b>คำอธิบาย</b><textarea name="detail" maxlength="2000" rows="4" placeholder="อธิบายเพิ่ม"></textarea></label>` : '<p><b>ตอนนี้ DM ปิดรับอยู่</b></p>'}
+      ${mine.filter((m) => m.user_id === userId).slice(0, 3).map((m) => `<div class="sent"><span>${esc(m.name)} <small>${esc(catName(cats, m.category_id))}</small></span><small>${STATUS[m.status] || STATUS.pending}</small></div>`).join('')}
+    </form><div class="rod" aria-hidden="true"></div></div>`;
   root.appendChild(box);
   box.querySelector('[data-close]').addEventListener('click', () => box.remove());
-  box.querySelector('form')?.addEventListener('submit', (e) => {
+  box.querySelector('form').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const name = String(f.get('name')).trim();
+    const name = String(f.get('name') || '').trim();
     if (!name) return;
     busy(e.target.querySelector('[type=submit]'), async () => {
       const cat = f.get('cat');
       await api.addProposal({ room_id: roomId, user_id: userId, category_id: cat === MESSAGE ? null : cat, name, detail: String(f.get('detail')).trim() });
-      toast('ส่งให้ DM แล้ว');
-      await openScroll(root, { roomId, cats, userId });
+      box.querySelector('.scroll').classList.add('roll'); // ม้วนเก็บแล้วบินไปที่แท็บ
+      setTimeout(() => { box.remove(); onSent?.(); }, 1300);
     });
   });
 }

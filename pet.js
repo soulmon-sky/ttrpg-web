@@ -8,7 +8,6 @@ export function startPet(root, empty) {
   box.innerHTML = '<div class="say petsay" aria-hidden="true"><span></span><i></i></div><button type="button" class="pet" aria-label="ตัวละคร กดเพื่อจิ้ม กดค้างเพื่อยกแล้วเหวี่ยง"><span></span></button>';
   root.appendChild(box);
   const [say, btn] = box.children, art = btn.firstChild, tips = empty ? NO_ROOM : TIPS;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const p = { x: 120, y: innerHeight - 16, vx: 0, vy: 0, dir: 1, mode: 'walk', t: 4, say: 'ยินดีต้อนรับกลับมา!', sayT: 5, clock: 0, f: 6, tip: 0 };
   const go = (mode, t = 0) => { p.mode = mode; p.t = t; };
   const talk = (text, t) => { p.say = text; p.sayT = t; };
@@ -31,7 +30,7 @@ export function startPet(root, empty) {
       if (p.y < 170) { p.y = 170; p.vy = Math.abs(p.vy) * 0.3; }
       if (p.x < left || p.x > right) {
         const onRight = p.x > left; p.x = onRight ? right : left;
-        if (p.mode === 'fly' && Math.abs(p.vx) > 450 && !still) {
+        if (p.mode === 'fly' && Math.abs(p.vx) > 450) {
           p.dir = onRight ? 1 : -1; p.hard = true; talk('โอ๊ย!', 0.9); go('hit', 0.45);
           root.querySelector('.wrap').animate([{ translate: '0' }, { translate: '-14px 4px' }, { translate: '12px -4px' }, { translate: '-8px 2px' }, { translate: '0' }], 400);
         } else p.vx = -p.vx * 0.3;
@@ -53,8 +52,7 @@ export function startPet(root, empty) {
       p.f = p.m; if (p.t <= 0) go('walk', 4);
     } else {
       p.y = floor;
-      if (still) p.f = 0;
-      else if (p.mode === 'idle') { p.f = n(3, 8) === 7 ? 2 : n(3, 2); if (p.t <= 0) go(Math.random() < 0.25 ? 'run' : 'walk', 2 + Math.random() * 4); }
+      if (p.mode === 'idle') { p.f = n(3, 8) === 7 ? 2 : n(3, 2); if (p.t <= 0) go(Math.random() < 0.25 ? 'run' : 'walk', 2 + Math.random() * 4); }
       else {
         const run = p.mode === 'run';
         p.x += p.dir * (run ? 220 : 70) * dt;
