@@ -21,7 +21,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   if (!old && qs.get('parent')) d.parent = qs.get('parent');
   const specialFor = !old && entries.find((e) => e.id === qs.get('special'));
   if (specialFor) d.special = true;
-  const parent = entries.find((e) => e.id === d.parent);
+  const asSub = !old && qs.get('sub'); // มาจากปุ่ม + ข้อมูลพิเศษ: ต้องเลือกเผ่าหลักก่อน
   const kindOf = (e) => cats.find((c) => c.id === e.category_id)?.kind;
   let dirty = false;
   const wrap = root.querySelector('.wrap');
@@ -127,7 +127,10 @@ export async function render({ ctx, alive, go, id, qs }) {
     const cat = cats.find((c) => c.id === catId);
     if (cat?.kind === 'class') d.die ||= '8';
     const isRace = cat?.kind === 'race';
-    const what = isRace ? (d.parent ? `เผ่าย่อย${parent ? 'ของ ' + esc(parent.name) : ''}` : 'เผ่า') : d.special === true ? 'คลาสพิเศษ' : '';
+    const isSub = isRace && (asSub || d.parent);
+    const parent = entries.find((e) => e.id === d.parent);
+    const mains = entries.filter((e) => e.category_id === catId && !e.data?.parent);
+    const what = isRace ? (isSub ? `เผ่าย่อย${parent ? 'ของ ' + esc(parent.name) : ''}` : 'เผ่า') : d.special === true ? 'คลาสพิเศษ' : '';
     wrap.innerHTML = `
       <a class="ghost" href="${back}">← กลับห้อง</a>
       <form class="board wide">
@@ -135,13 +138,13 @@ export async function render({ ctx, alive, go, id, qs }) {
           <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}${old ? '' : fileButtons}${isRace ? '' : `<a class="small" href="${back}">ยกเลิก</a>`}<button type="submit" class="main">บันทึก</button></div></div>
         <div class="cols"><div class="rules">
           ${isRace
-            ? `<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
+            ? `${asSub ? `<label><span>เผ่าหลัก</span><select data-parent required><option value="">เลือกเผ่าหลัก</option>${mains.map((e) => `<option value="${e.id}" ${e.id === d.parent ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>` : ''}<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
             : `${line('หมวด / ชื่อ', `<select data-cat aria-label="หมวด" ${old ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อข้อมูล" aria-label="ชื่อข้อมูล">`)}`}
           ${FIELDS[cat?.kind]?.() || ''}
           ${isRace ? conditions(cat.kind)
             : common() + conditions(cat?.kind)}
         </div>
-        ${isRace ? (d.parent ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
+        ${isRace ? (isSub ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
         </div>
       </form>`;
     root.scrollTop = top;
@@ -160,6 +163,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     all('[data-trm]', 'click', (n) => { d.traits.splice(+n.dataset.trm, 1); dirty = true; draw(); });
     q('[data-tadd]')?.addEventListener('click', () => { d.traits.push({ color: '', text: '' }); dirty = true; draw(); });
     q('[data-cat]')?.addEventListener('change', (e) => { catId = e.target.value; draw(); });
+    q('[data-parent]')?.addEventListener('change', (e) => { d.parent = e.target.value; draw(); });
     q('[data-name]').addEventListener('input', (e) => { name = e.target.value; });
     q('[data-desc]')?.addEventListener('input', (e) => { desc = e.target.value; });
     all('[data-k]', 'input', (n) => { d[n.dataset.k] = n.value; });

@@ -447,6 +447,9 @@ body{margin:0;background:#211008}
 #front.dmbook .rtitle h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #front.dmbook .rtitle button,#front.dmbook .rtitle a{flex:none}
 #front.dmbook .rtitle a{margin-left:auto}
+#front.dmbook .rgroups{display:flex;gap:10px;align-items:center}
+#front.dmbook .rgroups button[aria-pressed=true]{background:#921929;color:#f6ecd2}
+#front.dmbook .rgroups a.special{margin-left:auto;display:flex;align-items:center;min-height:40px;padding:0 14px;background:#1f9d57;border:2px solid #1f130b;color:#fff;font-weight:700;text-decoration:none}
 #front.dmbook .bpages.board{position:absolute;max-width:none;flex-direction:row;gap:0;padding:0;border:0;background:none;box-shadow:none;margin:0}
 #front.dmbook .lp{display:flex;flex-direction:column;gap:10px;padding:24px 56px 24px 34px}
 #front.dmbook .lp>*{flex:none}

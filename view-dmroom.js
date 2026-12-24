@@ -18,6 +18,7 @@ let pg = 0; // หน้าของรายการ (จำไว้ตอน
 const PER = 4;
 const ROWS = ['prof', 'skill', 'spell']; // หมวดที่แสดงเป็นแถว
 let spellUse = '';
+let subRaces = false; // หมวดเผ่า: หน้าแรก = เผ่าหลัก, เพิ่มเติม = เผ่าย่อย
 const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5a6a', '#4a6b45'];
 
 export async function render({ ctx, alive, go, id }) {
@@ -89,12 +90,14 @@ export async function render({ ctx, alive, go, id }) {
   const dataTab = (cat, rows) => {
     if (!cat) return '<p class="muted">ยังไม่มีหมวด กด + หมวดใหม่</p>';
     const asRows = ROWS.includes(cat.kind);
-    const shown = cat.kind === 'spell' ? bySlot(rows, spellUse) : rows;
+    const shown = cat.kind === 'spell' ? bySlot(rows, spellUse) : cat.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : rows;
     const per = asRows ? 5 : PER;
     const n = pages(shown, per);
     const part = shown.slice(pg * per, (pg + 1) * per);
     return `
     ${cat.kind === 'spell' ? slotTabs(spellUse) : ''}
+    ${cat.kind === 'race' ? `<div class="rgroups">${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="small" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}
+      <a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a></div>` : ''}
     ${asRows ? part.map((r) => `<div class="brow"><button type="button" class="bmain" data-view="${r.id}"><b>${twoLine(esc(r.name))}</b><small>${esc(rowHint(r, cat.kind === 'spell'))}</small></button>${acts(cat, r)}</div>`).join('')
     : `<div class="ecards">${part.map((r) => entryCard(r, { on: false, chip: chipOf(cat.kind, r), foot: acts(cat, r) })).join('')}</div>`}
     ${shown.length ? '' : '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
@@ -148,6 +151,7 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; draw(); });
     on('[data-view]', (b) => { openEntry(root, entries.find((x) => x.id === b.dataset.view)); });
     on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
+    on('[data-grp]', (b) => { subRaces = !!b.dataset.grp; pg = 0; draw(); });
     on('[data-use]', (b) => { spellUse = b.dataset.use; pg = 0; draw(); });
     on('[data-copy]', async () => { await navigator.clipboard.writeText(formatInvite(room.invite_code)); toast('คัดลอกแล้ว'); });
     on('[data-pic]', async () => {
