@@ -444,7 +444,7 @@ body{margin:0;background:#211008}
 #front a.ribbon{position:absolute;top:14px;width:76px;height:90px;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding-bottom:24px;text-decoration:none;clip-path:polygon(0 0,50% 18%,100% 0,100% 100%,0 100%);z-index:4}
 #front a.ribbon.peek{left:640px;background:#233759;color:#f6ecd2}
 #front a.ribbon.pen{left:724px;background:#00bf63;color:#1f130b}
-#front a.ribbon.coin{left:1090px;background:#ffbd59;color:#1f130b}
+#front a.ribbon.coin{left:808px;background:#ffbd59;color:#1f130b}
 #front a.ribbon:hover,#front a.ribbon:focus-visible{filter:brightness(1.25)}
 #front.dmbook .rtitle{display:flex;align-items:center;gap:10px}
 #front.dmbook .rtitle h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -760,9 +760,20 @@ body{margin:0;background:#211008}
   #front .tbl th,#front .tbl td{padding-right:6px}
   #front .tbl .sbtn{white-space:nowrap;padding:0 8px;font-size:12px}
 }
-#front .lvall{position:absolute;top:24px;left:852px;z-index:11;min-height:48px;padding:0 18px;border:2px solid #1f130b;border-radius:8px;background:#f2c230;color:#1f130b;font:700 17px 'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;cursor:pointer}
 @media (max-width:800px){
-  #front .lvall{position:static;flex-basis:100%}
   #front .dmbar{justify-content:center}
   #front .dmbar button{font-size:13px;padding:0 10px}
+}
+#front .party{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:20px;color:#f6ecd2;font-weight:600}
+#front .party>span{display:flex;align-items:center;gap:8px;margin-right:8px}
+#front .party span b{min-width:24px;text-align:center}
+#front .party button{min-width:44px;min-height:44px;padding:0 14px;border:2px solid #1f130b;border-radius:8px;background:#e6d5a8;color:#2b1d12;font:700 16px 'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;cursor:pointer}
+#front .party button[aria-pressed=true]{background:#f2c230}
+#front .party button:disabled{opacity:.4;cursor:default}
+/* จอเตี้ย: ย่อวงสมุดลง แถบปุ่มทุกคนจะได้ไม่ตกขอบ */
+@media (max-height:800px) and (min-width:801px){
+  #front.ringpage h1{margin-block:4px}
+  #front.ringpage .bring{height:390px}
+  #front.ringpage .bring .bk{margin-top:-30px}
+  #front .party{margin-top:8px}
 }

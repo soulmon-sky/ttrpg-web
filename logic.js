@@ -120,6 +120,6 @@ export const mayBuy = (d, p) => (d?.who === 'race' ? (d.whoList || []).some((x) 
   : d?.who === 'class' ? (d.whoList || []).includes(p.cls)
     : d?.who === 'level' ? (+p.level || 1) >= digits(d.whoLevel) : true);
 
-// เลเวลอัปทั้งปาร์ตี้: ไม่รวม NPC และคนที่เลเวล 20 แล้ว
-export const levelUps = (chars) => chars.filter((c) => !c.is_npc && (+c.picks?.level || 1) < 20)
-  .map((c) => ({ c, level: (+c.picks?.level || 1) + 1 }));
+// เลเวลทั้งปาร์ตี้ (by = 1 หรือ -1): ไม่รวม NPC และคนที่สุดช่วง 1-20 แล้ว
+export const levelSteps = (chars, by) => chars.filter((c) => !c.is_npc)
+  .map((c) => ({ c, from: +c.picks?.level || 1 })).map((x) => ({ ...x, level: x.from + by })).filter((x) => x.level >= 1 && x.level <= 20);
