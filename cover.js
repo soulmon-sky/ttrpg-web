@@ -1,48 +1,43 @@
-// สีปกสมุด: สีสำเร็จรูปใช้รูปที่มีอยู่ สีที่เลือกเองย้อมหนังด้วย canvas (มุมทองเหลืองคงเดิม)
-export const COVERS = { red: ['#6d121d', '#921929', 'แดง'], navy: ['#17243c', '#233858', 'น้ำเงิน'], green: ['#173a2b', '#22523c', 'เขียว'], brown: ['#623015', '#87431e', 'น้ำตาล'], purple: ['#351645', '#4d2064', 'ม่วง'], black: ['#171413', '#34302d', 'ดำ'] };
-const isHex = (c) => /^#[0-9a-f]{6}$/.test(c);
-export const coverKey = (c) => (Object.hasOwn(COVERS, c) || isHex(c) ? c : 'red');
-export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-export function coverEdge(c) {
-  if (COVERS[c]) return COVERS[c];
-  return [`#${rgb(c).map((v) => Math.round(v * 0.7).toString(16).padStart(2, '0')).join('')}`, c];
-}
+// ปกหนังสือ: แปลงค่าที่เก็บไว้ (rules.book ของโลก / picks.cover ของตัวละคร) เป็นเล่มให้ตัววาด 3 มิติและกรอบหน้าสมุด
+export const COVERS = { red: ['#6d121d', 'แดง'], navy: ['#14385a', 'น้ำเงิน'], green: ['#1d4a33', 'เขียว'], brown: ['#623015', 'น้ำตาล'], purple: ['#4d2064', 'ม่วง'], black: ['#2b2630', 'ดำ'] };
+export const THEMES = { fantasy: 'แฟนตาซี', horror: 'สยองขวัญ', scifi: 'ไซไฟ' };
+const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
+export const coverColor = (c) => (Object.hasOwn(COVERS, c) ? COVERS[c][0] : isHex(c) ? c : COVERS.red[0]);
+export const themeOf = (t) => (Object.hasOwn(THEMES, t) ? t : 'fantasy');
+const isUrl = (u) => typeof u === 'string' && /^https:\/\/[^"'()\s\\]+$/.test(u);
 
-// ย้อมหนึ่งจุด: ความสว่างของลายหนังคูณกับสีที่เลือก, จุดสีทอง (เขียว/แดงสูง) คงไว้
-export function tintPixel(r, g, b, [tr, tg, tb]) {
-  const gold = Math.min(1, Math.max(0, (g / (r || 1) - 0.35) / 0.2)) * Math.min(1, Math.max(0, (r - 60) / 40));
-  const lum = (0.3 * r + 0.59 * g + 0.11 * b) / 36 * 0.5 + 0.5; // 36 = ความสว่างเฉลี่ยของหนังแดง, ลดลายลงครึ่งหนึ่ง
-  return [tr, tg, tb].map((t, i) => Math.round(Math.min(255, t * lum + 10 * (lum - 1)) * (1 - gold) + [r, g, b][i] * gold));
+// cover เดิม (ก่อนมีหนังสือ 3 มิติ) ไม่มี mode: รูปเป็นแบบวางพอดีหน้าปก จึงไม่ครอป
+export function toBook(id, name, desc, cover, theme, plain) {
+  const c = cover || {}, n = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' && v !== undefined ? +v : d);
+  return { id, name: name || '', desc: desc || '', theme: themeOf(theme), plain, color: coverColor(c.c), art: isUrl(c.art) ? c.art : '',
+    artMode: c.mode === 'wrap' ? 'wrap' : 'front', fit: c.art && !c.mode ? 'contain' : 'cover', zoom: n(c.zoom, 100), px: n(c.px, 50), py: n(c.py, 50), showName: c.showName !== false, showDesc: c.showDesc !== false };
 }
+export const worldBook = (r) => toBook(r.id, r.name, r.book?.desc, r.book, r.theme, false);
 
-const done = new Map();
-function tinted(hex) {
-  if (!done.has(hex)) {
-    done.set(hex, new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        const c = Object.assign(document.createElement('canvas'), { width: img.width / 2, height: img.height / 2 });
-        const x = c.getContext('2d');
-        x.drawImage(img, 0, 0, c.width, c.height);
-        const d = x.getImageData(0, 0, c.width, c.height);
-        const to = rgb(hex);
-        for (let i = 0; i < d.data.length; i += 4) d.data.set(tintPixel(d.data[i], d.data[i + 1], d.data[i + 2], to), i);
-        x.putImageData(d, 0, 0);
-        resolve(c.toDataURL('image/webp', 0.85));
-      };
-      img.src = 'img/plain-red.webp';
-    }));
+// ใส่ธีมกับปกให้หน้าที่เปิดอยู่: กระดาษตามธีม กรอบสมุดและพื้นหลังตามปก
+export function dress(root, theme, book) {
+  document.body.dataset.th = themeOf(theme);
+  root.querySelector('.tint')?.remove();
+  if (!book) return;
+  const s = document.body.style, half = book.artMode === 'front';
+  document.body.dataset.skin = '';
+  s.setProperty('--ck', book.color);
+  for (const k of ['--ca', '--cs', '--cp']) s.removeProperty(k);
+  if (book.art) {
+    s.setProperty('--ca', `url("${book.art}")`);
+    s.setProperty('--cs', half ? '50% 100%' : book.zoom > 100 ? `${book.zoom}% auto` : 'cover');
+    s.setProperty('--cp', half ? '100% 50%' : `${book.px}% ${book.py}%`);
   }
-  return done.get(hex);
+  const d = document.createElement('div');
+  d.className = 'tint';
+  d.setAttribute('aria-hidden', 'true');
+  d.style.background = book.art ? `url("${book.art}") center/cover` : `radial-gradient(ellipse 60% 70% at 30% 40%,${book.color},transparent 75%),radial-gradient(ellipse 50% 60% at 85% 70%,${book.color},transparent 70%)`;
+  if (book.art) d.classList.add('art');
+  root.prepend(d);
 }
-
-export const coverSrc = (c) => `img/plain-${COVERS[c] ? c : 'red'}.webp`;
-// เรียกหลังวาดหน้า: ย้อมทุกจุดที่มี data-tint
-export function paintCovers(root) {
-  root.querySelectorAll('[data-tint]').forEach(async (n) => {
-    if (!isHex(n.dataset.tint)) return;
-    const url = await tinted(n.dataset.tint);
-    if (n.tagName === 'IMG') n.src = url;
-    else n.style.backgroundImage = `url(${url})`;
-  });
+export function undress() {
+  const b = document.body;
+  b.dataset.th = 'fantasy';
+  delete b.dataset.skin; delete b.dataset.intro;
+  for (const k of ['--ck', '--ca', '--cs', '--cp']) b.style.removeProperty(k);
 }

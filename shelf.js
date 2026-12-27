@@ -1,0 +1,34 @@
+// ตัวเรียกหนังสือ 3 มิติ (lorebook.js ไฟล์ใหญ่ จึงโหลดเฉพาะหน้าที่ใช้) เครื่องที่เปิดไม่ได้จะได้ null แล้วหน้าเว็บใช้ปุ่มธรรมดาแทน
+import { still } from './scroll.js';
+
+let tool;
+const load = () => { tool ||= import('./lorebook.js').catch((e) => { tool = null; throw e; }); return tool; };
+export const warm = () => { load().catch(() => {}); };
+export async function mountBooks(canvas, options) {
+  try { return await (await load()).mount(canvas, options); } catch (e) { console.warn(e); return null; }
+}
+
+// เข้าหน้าสมุดจากลิงก์ตรง: หนังสือปิดวางอยู่ → before (คัมภีร์โลก) → เปิดเล่ม → หน้าสมุดจริง; กดเพื่อข้ามได้
+export function bookIntro(root, book, before) {
+  let stopBefore, view, over = false, ready = false;
+  const first = (next) => { stopBefore = before(() => { ready = true; if (!over) next(); }); };
+  if (still()) { first(() => {}); return () => stopBefore?.(); }
+  const small = innerWidth <= 800, w = small ? innerWidth : 1280, h = small ? innerHeight : 820, k = small ? 1 : Math.min(innerWidth / 1280, innerHeight / 820);
+  const cv = Object.assign(document.createElement('canvas'), { width: w, height: h, className: 'intro' });
+  cv.style.cssText = `width:${w * k}px;height:${h * k}px`;
+  cv.setAttribute('aria-hidden', 'true');
+  const kill = () => { over = true; stopBefore?.(); view?.dispose(); view = null; cv.remove(); delete document.body.dataset.intro; };
+  const end = () => { if (over) return; over = true; delete document.body.dataset.intro; cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }).onfinish = kill; };
+  document.body.dataset.intro = '';
+  root.append(cv);
+  cv.addEventListener('click', () => { if (ready) end(); });
+  (async () => {
+    const m = await Promise.race([mountBooks(cv, { mode: 'one', w, h, far: small ? 22 : 13, size: 0.8, shift: small ? 0 : 0.19 }), new Promise((ok) => setTimeout(ok, 8000))]);
+    if (over) return m?.dispose();
+    if (!m) return first(end);
+    view = m;
+    await view.update([book], 0);
+    setTimeout(() => { if (view && !over) first(() => { view.open(end); setTimeout(end, 9000); }); }, 700);
+  })().catch(() => (over ? 0 : ready ? end() : first(end)));
+  return kill;
+}

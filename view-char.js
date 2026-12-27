@@ -2,17 +2,21 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { formatInvite, parseRules, speedText } from './logic.js';
-import { build, twoLine, playerSees, bySlot, canAdd, missing, prune, richDesc, usable, fxText } from './char.js';
+import { FX, build, twoLine, playerSees, bySlot, canAdd, missing, prune, richDesc, usable, fxText } from './char.js';
 import { openScroll } from './suggest.js';
 import { bindSearch, entryCard, matches, openEntry, overlay, rowHint, searchBox, slotTabs } from './book.js';
-import { takeCover } from './fx.js';
+import { pastBonus, pastChosen, pastShown } from './past.js';
+import { MINI, lorePages, openRoll, storyPages } from './scroll.js';
+import { bookIntro } from './shelf.js';
+import { editCover } from './cover-edit.js';
 import { coins, copper } from './logic.js';
-import { COVERS, coverEdge, coverKey, coverSrc, paintCovers } from './cover.js';
+import { dress, themeOf, toBook } from './cover.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'กดที่การ์ดเพื่อเลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'],
   ['ทักษะ', 'ทักษะ', 'ทักษะมี +2 ตอนเล่น เว็บไม่บวกให้'], ['สกิล', 'สกิล', 'เลือกได้ตามจำนวนช่อง'], ['เวท', 'เวท', 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้']];
 const FILL_FROM = 2; // เติมช่องว่างทีหลังเริ่มที่ขั้นทักษะ
 const SPELL_STEP = 4;
+const greeted = new Set(); // ห้องที่คัมภีร์คลี่ให้อ่านไปแล้วตั้งแต่เปิดเว็บรอบนี้
 const TAB_COLORS = ['#c9a24a', '#921929', '#7a5a8a', '#a06a3a', '#4f7a8a', '#5a5a6a'];
 const ROOM_PX = 380; // ความสูงที่หน้าขวาใส่แถวได้ เกินนี้ขึ้นหน้าใหม่ (ไม่เลื่อน)
 
@@ -32,31 +36,34 @@ export function paginate(blocks, room = ROOM_PX) {
 // preview = DM ดูมุมมองผู้เล่นใหม่: ลองเลือกได้ แต่ไม่บันทึกและไม่อัปโหลดอะไร
 // peek = DM เปิดสมุดของผู้เล่น (id ตัวละคร): อ่านอย่างเดียว
 export async function render({ ctx, alive, id, preview, peek }) {
-  const [room, cats, entries, chars, members] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id), api.members(id)]);
+  const [room, cats, entries, chars] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id)]);
   if (!alive()) return;
+  const opened = !!document.body.dataset.book; // หนังสือเปิดมาจากหน้าเลือกเล่มแล้ว
   delete document.body.dataset.book;
   const root = page('story bookstage');
   if (preview) entries.splice(0, entries.length, ...playerSees(entries));
   const data = { cats, entries, rules: parseRules(room.rules) };
   const noSave = () => toast('โหมดดูมุมมองผู้เล่น ไม่บันทึกอะไร');
   let char = preview ? undefined : chars.find((c) => (peek ? c.id === peek : c.owner_id === ctx.user.id && !c.is_npc));
+  const lore = lorePages(room.rules, room.name), story = storyPages(room.rules);
   if (peek && !char) { location.hash = `#/room/${id}/books`; return; }
   // อยู่ในตลาดมืด: ออกไปไหนไม่ได้จนกว่าจะซื้อ
   if (!preview && !peek && char?.picks.market) { location.hash = `#/room/${id}/shop`; return; }
   let p = structuredClone(char?.picks || { level: 1 });
   let name = char?.name || '';
   let icon = char?.icon_url || '';
-  let step = 0, sub = 0, first = true, turn = 0;
+  let step = 0, sub = 0, turn = 0;
   let bio = char?.bio || '', bioOpen = false;
   let noteFor = ''; // การ์ดที่กำลังมีโน้ตเผ่าย่อย/คลาสพิเศษแปะข้างๆ
   let filling = false; // เติมช่องว่างหลังสร้างแล้ว: ของที่เลือกไปแล้วเปลี่ยนไม่ได้ (เว้นแต่ DM ปลดล็อก)
   let editing = false; // DM แก้ตัวละครของผู้เล่น (เฉพาะตอน peek)
   let spellUse = '', find = '';
   const wrap = root.querySelector('.wrap');
-  const fit = () => root.style.setProperty('--k', Math.min(innerWidth / 1280, innerHeight / 820));
-  fit();
-  addEventListener('resize', fit);
-  root.cleanup = () => removeEventListener('resize', fit);
+  let stop = null; // ม้วนคัมภีร์หรือหนังสือเปิดเล่มที่ค้างอยู่
+  root.cleanup = () => { stop?.(); };
+  const book = () => toBook('me', name || 'ตัวละครใหม่', `โลก: ${room.name}`, p.cover, room.rules?.theme, true);
+  const skin = () => dress(root, room.rules?.theme, book());
+  skin();
 
   const locked = (kind, x) => filling && !char.picks.unlock?.[kind] && (char.picks[kind] || []).includes(x);
   const names = (ids) => (ids || []).map((x) => entries.find((e) => e.id === x)?.name).filter(Boolean);
@@ -122,7 +129,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     () => (b.skillCount ? [headRow('สกิล', `${count('skills', b.skillCount)} ช่อง`), ...list('skills', b.skillOptions, b, 42)] : [note(b.cls ? 'ไม่มีสกิลให้เลือก' : 'เลือกคลาสก่อน')]),
     () => (b.spellCount ? [headRow('เวท', `${count('spells', b.spellCount)} ช่อง`), { px: 44, html: searchBox(find) }, { px: 36, html: slotTabs(spellUse) }, ...list('spells', bySlot(b.spellOptions, spellUse).filter(matches(find)), b, 42)] : [note('เลือกคลาสก่อน')]),
     () => {
-      const lack = missing(p, name, icon, b);
+      const lack = missing(p, name, icon, b, data.rules);
       return [...[['เผ่า', [b.race?.name, b.sub?.name].filter(Boolean).join(' · ')], ['คลาส', [b.cls?.name, ...b.special.map((e) => e.name)].filter(Boolean).join(' · ')],
         ['ทักษะ', [...b.autoProfs.map((e) => e.name), ...names(p.profs)].join(', ')], ['สกิล', names(p.skills).join(', ')], ...(b.spellCount ? [['เวท', names(p.spells).join(', ')]] : [])]
         .map(([k, v]) => ({ px: 46, html: `<div class="bsum"><span>${k}</span><b>${esc(v || 'ยังว่าง')}</b></div>` })),
@@ -148,28 +155,42 @@ export async function render({ ctx, alive, id, preview, peek }) {
         ...((char.picks.bag || []).length ? char.picks.bag.map((x) => ({ px: 34, html: `<div class="brow on" style="min-height:34px">${byId(x.id) ? `<button type="button" class="bmain" data-info="view" data-id="${x.id}"><b>${esc(x.name)}</b></button>` : `<div class="bmain"><b>${esc(x.name)}</b></div>`}</div>` })) : [{ px: 24, html: '<p class="muted">ว่าง</p>' }])] : []),
       ...(b.spellCount || p.spells?.length ? picked('เวท', p.spells) : []), ...picked('สกิล', p.skills), ...picked('ทักษะ', [...b.autoProfs.map((e) => e.id), ...(p.profs || [])]),
       ...(b.levelNotes.length ? [headRow('ได้จากเลเวล'), ...b.levelNotes.map((t) => note(esc(t)))] : []),
+      ...(pastChosen(data.rules, p).length ? [headRow('ประวัติ'), ...pastChosen(data.rules, p).map(({ topic, opt }) => ({ px: 40, html: `<div class="brow on" style="min-height:40px"><div class="bmain"><b>${esc(opt.name)}</b><small>${esc(topic.name)}</small></div>${effect(opt)}</div>` }))] : []),
       ...traitBlocks(b)];
   };
-  const bioBody = () => `<div class="kick">STORY</div><h2>ประวัติตัวละคร</h2>
-    <textarea class="bio" data-bio maxlength="4000" placeholder="เขียนที่มา นิสัย เป้าหมายของตัวละคร" aria-label="ประวัติตัวละคร" ${peek ? 'readonly' : ''}>${esc(bio)}</textarea>
-    ${peek ? '' : char ? `<button type="button" class="bdone slim" data-savebio>บันทึกประวัติ</button>` : `<div class="help">${preview ? 'โหมดดูตัวอย่าง ไม่บันทึก' : 'จะบันทึกตอนกด "สร้างเสร็จ" ในหน้าสรุป'}</div>`}`;
+  // ประวัติ: ตัวเลือกที่ DM ตั้งให้บวกค่า + คำถามแนะนำ + เขียนเอง; เลือกแล้วเปลี่ยนไม่ได้จน DM ปลดล็อก
+  const need = (on) => `<small>${on ? 'จำเป็น' : 'ไม่ใส่ก็ได้'}</small>`;
+  const effect = (o) => (o.to && Number(o.val) ? `<em class="${o.val < 0 ? 'neg' : ''}">${esc(FX[o.to] || o.to)} ${sign(Number(o.val))}</em>` : '');
+  const bioBody = () => {
+    const { topics, ask } = pastShown(data.rules), mine = p.past || {}, ro = peek && !editing;
+    const sum = [...data.rules.stats || [], 'hp', 'ac'].map((k) => [FX[k] || k, pastBonus(data.rules, p, k)]).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${sign(n)}`).join(' · ');
+    return `<div class="kick">STORY</div><h2>ประวัติตัวละคร</h2><div class="past">
+      ${topics.map((t) => {
+      const had = mine.picks?.[t.id], fixed = ro || (char && !editing && !p.unlock?.past && t.opts.some((o) => o.id === char.picks.past?.picks?.[t.id]));
+      return `<b class="h">${esc(t.name)}${need(t.need)}</b>${t.opts.filter((o) => o.name?.trim() && (!fixed || o.id === had)).map((o) => `<button type="button" data-topic="${esc(t.id)}" data-opt="${esc(o.id)}" aria-pressed="${o.id === had}" ${fixed ? 'disabled' : ''}><span>${esc(o.name)}</span><span>${esc(o.desc || '')}</span>${effect(o)}</button>`).join('') || '<p class="muted">ยังไม่ได้เลือก</p>'}`;
+    }).join('')}
+      ${sum ? `<div class="sum">ได้จากประวัติ: ${sum}</div>` : ''}
+      ${ask.length ? `<b class="h">ช่วยคิดประวัติ</b>${ask.map((q) => `<label>${esc(q.text)}${need(q.need)}<textarea data-said="${esc(q.id)}" rows="1" maxlength="600" ${ro ? 'readonly' : ''} placeholder="${ro ? '' : q.need ? 'ต้องเขียน' : 'ไม่เขียนก็ได้'}">${esc(mine.said?.[q.id] || '')}</textarea></label>`).join('')}` : ''}
+      <label>${topics.length || ask.length ? 'เขียนเพิ่มเอง' : 'ที่มา นิสัย เป้าหมายของตัวละคร'}${need(false)}<textarea class="bio" data-bio maxlength="4000" aria-label="ประวัติตัวละคร" ${ro ? 'readonly' : ''}>${esc(bio)}</textarea></label></div>
+    ${ro ? '' : char ? '<button type="button" class="bdone slim" data-savebio>บันทึกประวัติ</button>' : `<div class="help">${preview ? 'โหมดดูตัวอย่าง ไม่บันทึก' : 'จะบันทึกตอนกด "สร้างเสร็จ" ในหน้าสรุป'}</div>`}`;
+  };
 
+  const who = (b) => `<div class="chips"><div><span>เผ่า</span> <b>${esc([b.race?.name, b.sub?.name].filter(Boolean).join(' · ') || '—')}</b></div><div><span>คลาส</span> <b>${esc([b.cls?.name, ...b.special.map((e) => e.name)].filter(Boolean).join(' · ') || '—')}</b></div></div>`;
   const draw = () => {
     const b = build(p, data);
     const sheet = char && !filling && !editing;
-    const c = coverKey(p.cover?.c);
-    const pages = bioOpen ? [[]] : sheet ? paginate(sheetBlocks(b)) : step < 2 ? cardPages(b) : paginate(blocks(b));
+    const pages = bioOpen ? [[]] : sheet ? paginate(sheetBlocks(b), ROOM_PX - 44) : step < 2 ? cardPages(b) : paginate(blocks(b));
     sub = Math.max(0, Math.min(sub, pages.length - 1));
     const lo = filling ? FILL_FROM : 0;
     const photo = !(sheet || filling);
     const toggle = (k, label) => `<button type="button" data-unlock="${k}" aria-pressed="${!!p.unlock?.[k]}">${p.unlock?.[k] ? '✓ ' : ''}${label}</button>`;
     const dmbar = peek ? `<div class="dmbar"><span>เลเวล <button type="button" data-level="-1" aria-label="ลดเลเวล" ${b.level > 1 ? '' : 'disabled'}>−</button><b>${b.level}</b><button type="button" data-level="1" aria-label="เพิ่มเลเวล" ${b.level < 20 ? '' : 'disabled'}>+</button></span>
-      ${editing ? '' : toggle('spells', 'สลับเวท') + toggle('skills', 'ปลดล็อกสกิล') + '<button type="button" data-purse>เงิน/กระเป๋า</button>'}<button type="button" data-edit>${editing ? '✕ ยกเลิกการแก้' : '✎ แก้ตัวละคร (DM)'}</button></div>` : '';
+      ${editing ? '' : toggle('spells', 'สลับเวท') + toggle('skills', 'ปลดล็อกสกิล') + (pastShown(data.rules).topics.length ? toggle('past', 'เลือกประวัติใหม่') : '') + '<button type="button" data-purse>เงิน/กระเป๋า</button>'}<button type="button" data-edit>${editing ? '✕ ยกเลิกการแก้' : '✎ แก้ตัวละคร (DM)'}</button></div>` : '';
     // คลาสที่ไม่มีเวท: ไม่แสดงแถบและขั้นเวท
     const tabs = STEPS.map((_, i) => i).filter((i) => i >= lo && !(i === SPELL_STEP && b.cls && !b.spellCount));
     const at = tabs.indexOf(step);
-    wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,${coverEdge(c)[0]},${coverEdge(c)[1]} 50%,${coverEdge(c)[0]})">
-      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && !preview && char && room.rules?.shopOpen ? `<a class="bbar bshop" href="#/room/${id}/shop">ร้านค้า</a>` : ''}${dmbar}
+    wrap.innerHTML = `<div class="stage ${sheet ? 'sheet' : ''}">
+      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek || preview ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && !preview && char && room.rules?.shopOpen ? `<a class="bbar bshop" href="#/room/${id}/shop">ร้านค้า</a>` : ''}${dmbar}
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages">
@@ -179,30 +200,26 @@ export async function render({ ctx, alive, id, preview, peek }) {
     : photo ? '<button type="button" class="addpic" data-face2 aria-label="เพิ่มรูปที่สอง" title="เพิ่มรูปที่สอง">+</button>' : ''}
             <div class="linfo">
               <label>ชื่อตัวละคร<input type="text" data-name maxlength="60" value="${esc(name)}" placeholder="ตั้งชื่อ" ${photo ? '' : 'disabled'}></label>
-              <div class="chips"><div><span>เผ่า</span> <b>${esc([b.race?.name, b.sub?.name].filter(Boolean).join(' · ') || '—')}</b></div><div><span>คลาส</span> <b>${esc([b.cls?.name, ...b.special.map((e) => e.name)].filter(Boolean).join(' · ') || '—')}</b></div></div>
+              ${who(b)}
               <div class="hpbar"><b>เลือด (HP) ${b.hp || '—'}</b><b>AC ${b.ac}</b><span>${b.hp ? `${b.hpBase === b.die ? 'd' : ''}${b.hpBase} · CON ${sign(b.mod)}` : ''}</span></div>
               ${photo ? `<div class="points">แต้มเหลือ <b>${b.left}</b> / ${b.points}</div>` : ''}
               <div class="bstats">${b.stats.map((s) => `<div><span>${esc(s.name)}${s.from.map(([k, n]) => ` <small class="${n < 0 ? 'neg' : ''}">${k} ${sign(n)}</small>`).join('')}</span><div>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button>` : ''}<b>${s.total}</b>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button>` : ''}</div><em>${s.mod < 0 ? s.mod : '+' + s.mod}</em></div>`).join('')}</div>
             </div>
           </section>
           <section class="rp">
-            ${bioOpen ? bioBody() : `${sheet ? `<div class="kick">CHARACTER</div><h2>${esc(name)}</h2><div class="help">อยู่ในโลก ${esc(room.name)} · เลเวล ${b.level}</div>`
+            ${bioOpen ? bioBody() : `${sheet ? `<div class="kick">CHARACTER</div><h2>${esc(name)}</h2><div class="help">อยู่ในโลก ${esc(room.name)} · เลเวล ${b.level}</div>${who(b)}`
     : `<div class="kick">STEP ${lo + at + 1} / ${lo + tabs.length}</div><h2>${STEPS[step][1]}</h2><div class="help">${STEPS[step][2]}</div>`}
               <div class="brows">${pages[sub].join('')}</div>
               <div class="bnav"><button type="button" data-turn="-1" ${(!sheet && at > 0) || sub ? '' : 'disabled'}>◀ ก่อนหน้า</button><span>หน้า ${sub + 1} / ${pages.length}</span><button type="button" data-turn="1" ${(!sheet && at < tabs.length - 1) || sub < pages.length - 1 ? '' : 'style="visibility:hidden"'}>ถัดไป ▶</button></div>`}
           </section>
         </div>
-        ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
-        ${turn && !first ? `<div class="leaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></div>` : ''}
-        ${first ? `<div class="lf" aria-hidden="true"></div><div class="cv" aria-hidden="true"><div><img src="${coverSrc(c)}" data-tint="${c}" alt=""><b>${esc(name || 'ตัวละครใหม่')}</b></div><div></div></div>` : ''}
+        ${turn ? `<div class="leaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></div>` : ''}
       </div>
       ${sheet ? '' : tabs.map((i, n) => `<button type="button" class="btab ${i === step && !bioOpen ? 'on' : ''}" data-step="${i}" style="top:${116 + (lo + n) * 68}px;background:${TAB_COLORS[i]}">${lo + n + 1} ${STEPS[i][0]}</button>`).join('')}
       ${peek ? '' : '<button type="button" class="btab dm" data-suggest>เสนอ DM</button>'}
-      <button type="button" class="btab dm hist" data-hist aria-pressed="${bioOpen}">ประวัติตัวละคร</button>
+      <button type="button" class="btab dm hist" data-hist aria-pressed="${bioOpen}">ประวัติ</button>
+      ${lore.length ? `<button type="button" class="mini mlore" data-lore>${MINI}คัมภีร์โลก</button>` : ''}${story.length ? `<button type="button" class="mini mstory" data-story>${MINI}เนื้อเรื่อง</button>` : ''}
     </div>`;
-    paintCovers(wrap);
-    if (first) takeCover(wrap);
-    first = false;
     turn = 0;
     wrap.querySelectorAll('[data-use]').forEach((n) => n.addEventListener('click', () => { spellUse = n.dataset.use; draw(); }));
     bind(b, pages.length);
@@ -231,28 +248,12 @@ export async function render({ ctx, alive, id, preview, peek }) {
     o.querySelector('[data-take]')?.addEventListener('click', () => { o.remove(); pick(kind, e.id); });
   };
 
-  const coverDialog = () => {
-    const c = coverKey(p.cover?.c);
-    const art = p.cover?.art;
-    const o = overlay(root, `<div class="cbook"><img src="${coverSrc(c)}" data-tint="${c}" alt="">${art ? `<img class="art" src="${esc(art)}" alt="รูปปก">` : '<div class="art">+ ใส่รูป<br>900 × 1670 px</div>'}
-        <span style="left:29%;top:7.5%;width:42%">${esc(name || '[ชื่อตัวละคร]')}</span><span style="left:41%;top:71.5%;width:27%">${members.filter((m) => m.role === 'player').length} คน</span>
-        <span style="left:32.4%;top:79.6%;width:43%">โลก: ${esc(room.name)}</span><span style="left:32.4%;top:87.8%;width:43%">รหัส: ${esc(formatInvite(room.invite_code))}</span></div>
-      <div class="cpanel"><h2>แต่งปกสมุด</h2><b>สีสมุด</b><label class="anycolor"><input type="color" data-anycolor value="${coverEdge(c)[1]}" aria-label="เลือกสีสมุด"></label>
-        <b>รูปปก <small>(คนละรูปกับรูปตัวละคร)</small></b><button type="button" data-art>เลือกรูปปก</button><small>ขนาดแนะนำ 900 × 1670 px<br>PNG พื้นโปร่งใส จะเห็นหนังของปกด้านหลัง</small>
-        ${art ? '<button type="button" data-noart>เอารูปปกออก</button>' : ''}<button type="button" class="go" data-close>เสร็จแล้ว</button></div>`, 'แต่งปกสมุด');
-    o.firstChild.classList.add('coverbox');
-    paintCovers(o);
-    const set = async (patch) => {
-      const cover = { c, art, ...patch };
-      if (char && !filling && !editing) await save({ picks: { ...p, cover } });
+  const coverDialog = () => editCover(root, { uid: ctx.user.id, name: name || 'ตัวละครใหม่', desc: `โลก: ${room.name}`, cover: p.cover, theme: themeOf(room.rules?.theme),
+    save: async (cover) => {
+      if (char) char.picks = await api.patchPicks(char.id, { cover });
       p.cover = cover;
-      draw();
-      coverDialog();
-    };
-    o.querySelector('[data-anycolor]').addEventListener('change', (e) => busy(e.target, () => set({ c: e.target.value })));
-    o.querySelector('[data-art]').addEventListener('click', (e) => busy(e.target, async () => { if (preview) return noSave(); const url = await pickImage(ctx.user.id); if (url) await set({ art: url }); }));
-    o.querySelector('[data-noart]')?.addEventListener('click', (e) => busy(e.target, () => set({ art: '' })));
-  };
+      skin(); draw();
+    } });
 
   // DM: ให้/หักเงิน และเอาของออกจากกระเป๋า
   const purse = () => {
@@ -313,7 +314,20 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-nonote]', 'click', () => { noteFor = ''; draw(); });
     on('[data-hist]', 'click', () => { bioOpen = !bioOpen; turn = bioOpen ? 1 : -1; draw(); });
     on('[data-bio]', 'input', (n) => { bio = n.value; });
-    on('[data-savebio]', 'click', (n) => busy(n, async () => { await save({ bio }); toast('บันทึกแล้ว'); }));
+    on('[data-savebio]', 'click', (n) => busy(n, async () => { if (preview) return noSave();
+      // อ่านล่าสุดก่อนเขียน จะได้ไม่ทับช่องเวทหรือของที่เพิ่งเปลี่ยน
+      const picks = { ...(await api.getCharacter(char.id)).picks, past: p.past || {} };
+      await save({ bio, picks });
+      toast('บันทึกแล้ว'); draw(); }));
+    const past = (patch) => { p.past = { ...p.past, ...patch }; };
+    on('[data-topic]', 'click', (n) => {
+      const picks = { ...p.past?.picks }, { topic, opt } = n.dataset, top = wrap.querySelector('.past').scrollTop;
+      if (picks[topic] === opt) delete picks[topic]; else picks[topic] = opt;
+      past({ picks }); draw(); wrap.querySelector('.past').scrollTop = top;
+    });
+    on('[data-said]', 'input', (n) => past({ said: { ...p.past?.said, [n.dataset.said]: n.value } }));
+    on('[data-lore]', 'click', (n) => { stop = openRoll(root, lore, { from: n }); });
+    on('[data-story]', 'click', (n) => { stop = openRoll(root, story, { from: n, label: 'เนื้อเรื่อง' }); });
     on('[data-cover]', 'click', () => coverDialog());
     on('[data-purse]', 'click', () => purse());
     on('[data-stat]', 'click', (n) => {
@@ -335,6 +349,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       }
       filling = false;
       editing = false;
+      sub = 0;
       toast('บันทึกแล้ว');
       draw();
     }));
@@ -371,4 +386,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-rest]', 'click', (n) => cast({}, n));
   }
   draw();
+  const greet = !greeted.has(id);
+  greeted.add(id);
+  if (!opened && greet && !preview && !peek) stop = bookIntro(root, book(), (next) => openRoll(root, lore, { done: next }));
 }

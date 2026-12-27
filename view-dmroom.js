@@ -2,22 +2,24 @@
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
-import { bySlot, twoLine } from './char.js';
+import { bySlot } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules, speedText } from './logic.js';
-import { takeCover } from './fx.js';
+import { THEMES, dress, themeOf, worldBook } from './cover.js';
+import { editDetail } from './blocks.js';
+import { editWorld, removeWorld } from './view-rooms.js';
 import { bindLevels, levelsTab } from './view-levels.js';
-import { bindSearch, ribbons, entryCard, matches, openEntry, rowHint, searchBox, slotTabs } from './book.js';
+import { bindSearch, matches, rowHint, searchBox, slotTabs } from './book.js';
 
 const HINT = {
   race: 'โบนัสค่าพลัง · เลือด · ช่องเพิ่ม · ทักษะที่ได้', class: 'เต๋าเลือด · ช่องเพิ่ม · ทักษะที่ได้และเลือกเพิ่ม',
   prof: 'ชื่อกับคำอธิบาย', skill: 'ค่า/ลูกเต๋า · เลเวลขั้นต่ำ', spell: 'ค่า/ลูกเต๋า · เลเวลขั้นต่ำ',
   item: 'ค่า/ลูกเต๋า · ใครใช้ได้ · ซ้อนได้ไหม', other: 'หมวดที่ตั้งเอง',
 };
-const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้างตัวละคร', 'กฎของโลก', 'กล่องข้อความ', 'ระบบขึ้นเลเวล'];
+const TABS = ['หมวดข้อมูล', 'ขั้นตอนสร้างตัวละคร', 'กฎของโลก', 'ข้อเสนอผู้เล่น', 'ระบบขึ้นเลเวล'];
 let tab = 0;
 let sel = null;
 let pg = 0; // หน้าของรายการ (จำไว้ตอนกลับจากหน้าแก้ไข)
-const PER = 4;
+const PER = 6;
 const ROWS = ['prof', 'skill', 'spell']; // หมวดที่แสดงเป็นแถว
 let spellUse = '';
 let find = ''; // คำค้นเวท
@@ -28,20 +30,17 @@ const catColor = (c, i) => c.color || TAB_COLORS[i % TAB_COLORS.length];
 const inkOn = (hex) => ([1, 3, 5].reduce((n, at, k) => n + parseInt(hex.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][k], 0) > 150 ? '#2b1d12' : '#fff6e0');
 
 export async function render({ ctx, alive, go, id }) {
-  const opening = !!document.body.dataset.book; // มาจากการกดปกสมุดในหน้าเลือกโลก
   delete document.body.dataset.book;
   const [room, members, cats, entries, asks, chars] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id), api.proposals(id), api.characters(id)]);
   if (!alive()) return;
-  const root = page('story bookstage dmbook');
+  const root = page('dmbook dmroom');
   const rules = parseRules(room.rules);
   let statRows = loadStats(rules);
-  const save = async () => { await api.updateRoom(id, { rules }); };
+  // คัมภีร์ ประวัติ เนื้อเรื่อง ปก และร้านค้า แก้จากหน้าอื่น: ไม่เอาค่าเก่าในหน้านี้ไปทับ
+  const save = async () => { const { lore, past, story, book, theme, shopOpen, darkOpen, darkFee, parties, ...own } = rules; await api.patchRules(id, own); };
+  const world = { id, name: room.name, book: rules.book, theme: rules.theme };
+  dress(root, world.theme, worldBook(world));
   const wrap = root.querySelector('.wrap');
-  let first = opening;
-  const fit = () => root.style.setProperty('--k', Math.min(innerWidth / 1280, innerHeight / 820));
-  fit();
-  addEventListener('resize', fit);
-  root.cleanup = () => removeEventListener('resize', fit);
 
   const ofKind = (kind) => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === kind);
   const lvItems = () => ({ race: ofKind('race'), class: ofKind('class') });
@@ -53,72 +52,57 @@ export async function render({ ctx, alive, go, id }) {
     const rows = entries.filter((e) => e.category_id === cat?.id);
     const players = members.filter((m) => m.role === 'player');
     const waiting = asks.filter((a) => a.status === 'pending').length + chars.reduce((n, c) => n + (c.picks.orders?.length || 0), 0);
-    wrap.innerHTML = `<div class="stage ${first ? 'open' : ''}" style="--edge:linear-gradient(90deg,#6d121d,#921929 50%,#6d121d)">
+    const people = players.map((m) => ({ who: m.profiles?.display_name || '', char: chars.find((c) => c.owner_id === m.user_id && !c.is_npc) }));
+    wrap.innerHTML = `<div class="stage">
       <a class="bbar bback" href="#/">← กลับโลกของฉัน</a>
-      ${ribbons(id)}
-      <div class="bwrap">
-        <div class="shell" aria-hidden="true"></div>
-        <div class="bpages board">
-          <section class="lp">
-            <div class="worldcard">
-              <button type="button" class="pic" data-pic>${rules.image ? `<img src="${esc(rules.image)}" alt="">` : 'ภาพโลก (กดเพื่อใส่รูป)'}</button>
-              <h2>${esc(room.name)}</h2>
-              <div class="invite"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" class="small" data-copy>คัดลอก</button></div>
-              <div class="worldbtns"><button type="button" class="small" data-renameworld>แก้ชื่อโลก</button><button type="button" class="small danger" data-delworld>ลบโลก</button></div>
-            </div>
-            <div class="note"><div class="notehead"><b>ผู้เล่นในห้อง</b><a class="small" href="#/room/${id}/books">📖 สมุดผู้เล่น</a></div>
-              ${players.map((m) => `<div class="row">${esc(m.profiles?.display_name || '')}</div>`).join('') || '<div class="muted">ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</div>'}
-            </div>
-          </section>
-          <section class="rp">
-            <div class="kick">DM · ROOM</div><div class="rtitle"><h2>${esc(tab === 0 ? cat?.name || 'ข้อมูลของห้อง' : TABS[tab])}</h2>${tab === 0 && cat ? `<button type="button" class="small" data-rename>แก้ชื่อหมวด</button><a class="main" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a>` : ''}</div>
-            <div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks, chars }) : tab === 4 ? levelsTab({ rules, items: lvItems() }) : [dataTab, stepsTab, rulesTab][tab](cat, rows)}</div>
-            ${tab === 0 && cat ? `<div class="catfoot">${cat.kind === 'other' ? '<button type="button" class="small danger" data-delcat>ลบหมวด</button>' : ''}<label class="catcolor">สี<input type="color" data-catcolor value="${catColor(cat, cats.indexOf(cat))}"></label></div>` : ''}
-          </section>
+      <aside class="desk">
+        <div class="wcard">
+          <button type="button" class="pic" data-pic>${rules.image ? `<img src="${esc(rules.image)}" alt="ภาพโลก กดเพื่อเปลี่ยน">` : 'ภาพโลก (กดเพื่อใส่รูป)'}</button>
+          <h2>${esc(room.name)}</h2>
+          <div class="acts"><button type="button" class="ink" data-book>แต่งหนังสือ</button><button type="button" class="ink" data-renameworld>แก้ชื่อโลก</button><button type="button" class="ink" data-delworld>ลบโลก</button></div>
+          <div class="inv"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" data-copy>คัดลอก</button></div>
+          <div class="ths"><b>ธีม</b>${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-pressed="${k === themeOf(world.theme)}">${t}</button>`).join('')}</div>
         </div>
-        ${[60, 170, 280, 390, 500].map((y) => `<div class="ring" aria-hidden="true" style="top:${y}px"></div>`).join('')}
-        ${first ? `<div class="lf" aria-hidden="true"></div><div class="cv" aria-hidden="true"><div><img src="img/world-white.webp" alt=""><b>${esc(room.name)}</b></div><div></div></div>` : ''}
-      </div>
-      <nav class="dtabs">
-        ${cats.map((c, i) => `<button type="button" data-cat="${c.id}" class="${tab === 0 && c.id === cat?.id ? 'on' : ''}" style="background:${catColor(c, i)};color:${inkOn(catColor(c, i))}">${esc(c.name)} <small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}
-        <button type="button" class="plus" data-newcat>+ หมวดใหม่</button>
-      </nav>
-      <nav class="dtabs dleft">
-        ${[1, 2, 4, 3].map((i) => `<button type="button" data-tab="${i}" class="plain ${i === tab ? 'on' : ''}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}
-      </nav>
+        <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}</nav>
+        <div class="folk"><div class="fh"><b>ผู้เล่นในห้อง</b><a class="ink" href="#/room/${id}/books">สมุดผู้เล่น</a></div>
+          ${people.map(({ who, char }) => `<${char ? `a href="#/room/${id}/sheet?c=${char.id}"` : 'div'} class="fr"><i ${char?.icon_url ? `style="background-image:url(${esc(char.icon_url)})"` : ''}></i><span><b>${esc(who)}</b><small>${esc(char?.name || 'ยังไม่สร้างตัวละคร')}</small></span>${char ? '<em aria-hidden="true">›</em></a>' : '</div>'}`).join('') || '<p>ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</p>'}</div>
+      </aside>
+      <div class="bd"><div aria-hidden="true" class="under" style="transform:rotate(1.2deg)"></div><div aria-hidden="true" class="under two" style="transform:rotate(-.6deg)"></div>
+      <div class="sheetpaper board" data-paper>
+        <nav class="strip" aria-label="ส่วนของห้อง">${[0, 1, 2, 4, 3].map((i) => `<button type="button" data-tab="${i}" aria-pressed="${i === tab}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}</nav>
+        ${tab === 0 ? dataTab(cat, rows) : `<div class="dscroll">${tab === 3 ? dmInbox({ rules, cats, asks, chars }) : tab === 4 ? levelsTab({ rules, items: lvItems() }) : [0, stepsTab, rulesTab][tab]()}</div>`}
+      </div></div>
     </div>`;
     if (scrolled) wrap.querySelector('.dscroll').scrollTop = scrolled;
-    if (first) takeCover(wrap);
-    first = false;
     bind(cat);
     bindSearch(wrap, (v) => { find = v; pg = 0; draw(); });
   };
 
-  const pager = (n) => (n > 1 ? `<div class="pager"><button type="button" class="small" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="small" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>` : '');
-  const pages = (rows, per) => { const n = Math.max(1, Math.ceil(rows.length / per)); pg = Math.min(pg, n - 1); return n; };
   const chipOf = (kind, e) => {
     if (e.data?.parent) return `เผ่าย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
     if (kind === 'race') return e.data?.speed ? speedText(rules, e.data.speed) : '';
     if (kind === 'class') return `${e.data?.special === true ? 'คลาสพิเศษ · ' : ''}เลือด d${e.data?.die || 8} · AC ${e.data?.ac || 10}`;
     return '';
   };
-  const acts = (cat, r) => `<div class="eacts"><button type="button" class="vis ${r.visible ? 'yes' : ''}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button>
-    <a class="small" href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="small danger" data-delentry="${r.id}">ลบ</button></div>`;
+  const card = (cat, r, asRow) => `<article class="ec ${r.visible ? '' : 'off'}"><b title="${esc(r.name)}">${esc(r.name)}</b>
+    <div class="eb">${asRow ? '' : `<span class="ei ${r.data?.image ? 'pic' : ''}" ${r.data?.image ? `style="background-image:url(${esc(r.data.image)})"` : 'aria-hidden="true"'}>${r.data?.image ? '' : esc(r.name[0] || '')}</span>`}<span><span class="ed">${esc(asRow ? rowHint(r, cat.kind === 'spell') : r.description || '')}</span>${asRow || !chipOf(cat.kind, r) ? '' : `<span class="ch">${esc(chipOf(cat.kind, r))}</span>`}</span></div>
+    <div class="ef"><button type="button" data-view="${r.id}">ดูรายละเอียด</button></div>
+    <div class="ef"><button type="button" class="${r.visible ? 'see' : 'hid'}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button><a href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="del" data-delentry="${r.id}">ลบ</button></div></article>`;
   const dataTab = (cat, rows) => {
-    if (!cat) return '<p class="muted">ยังไม่มีหมวด กด + หมวดใหม่</p>';
-    const asRows = ROWS.includes(cat.kind);
-    const shown = cat.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : cat.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : rows;
-    const per = cat.kind === 'spell' ? 4 : asRows ? 5 : PER;
-    const n = pages(shown, per);
-    const part = shown.slice(pg * per, (pg + 1) * per);
-    return `
-    ${cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : ''}
-    ${cat.kind === 'race' ? `<div class="rgroups">${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="small" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}
-      <a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a></div>` : ''}
-    ${asRows ? part.map((r) => `<div class="brow"><button type="button" class="bmain" data-view="${r.id}"><b>${twoLine(esc(r.name))}</b><small>${esc(rowHint(r, cat.kind === 'spell'))}</small></button>${acts(cat, r)}</div>`).join('')
-    : `<div class="ecards">${part.map((r) => entryCard(r, { on: false, chip: chipOf(cat.kind, r), foot: acts(cat, r) })).join('')}</div>`}
-    ${shown.length ? '' : '<p class="muted">ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}
-    ${pager(n)}`;
+    const asRows = ROWS.includes(cat?.kind);
+    const shown = cat?.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : cat?.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : rows;
+    const per = asRows ? 8 : PER, n = Math.max(1, Math.ceil(shown.length / per));
+    pg = Math.min(pg, n - 1);
+    const color = cat ? catColor(cat, cats.indexOf(cat)) : '#921929';
+    return `<div class="data">
+      <div class="cl2"><h2>${esc(room.name)}</h2><div class="cl">${cats.map((c, i) => `<button type="button" class="ct" data-cat="${c.id}" aria-pressed="${c.id === cat?.id}"><i aria-hidden="true" style="background:${catColor(c, i)}"></i><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}</div>
+        <button type="button" class="ink" data-newcat>+ เพิ่มหมวดใหม่</button>
+        ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
+      <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
+        <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button>${cat.kind === 'other' ? '<button type="button" class="ink" data-delcat>ลบหมวดนี้</button>' : ''}<a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
+        <div class="dt">${cat.kind === 'race' ? `${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}<a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a>` : cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : `<span>${HINT[cat.kind] || HINT.other}</span>`}</div>
+        <div class="${asRows ? 'rwl' : 'cg'}" style="--cat:${color};--catink:${inkOn(color)}">${shown.slice(pg * per, (pg + 1) * per).map((r) => card(cat, r, asRows)).join('') || '<p>ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}</div>
+        <div class="pg"><button type="button" class="ink" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="ink" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>`}</div></div>`;
   };
 
   const stepsTab = () => `
@@ -162,7 +146,17 @@ export async function render({ ctx, alive, go, id }) {
   function bind(cat) {
     on('[data-tab]', (b) => { tab = +b.dataset.tab; draw(); });
     on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; draw(); });
-    on('[data-view]', (b) => { openEntry(root, entries.find((x) => x.id === b.dataset.view)); });
+    on('[data-view]', (b) => {
+      const e = entries.find((x) => x.id === b.dataset.view);
+      editDetail(root, e, ctx.user.id, async ({ description, image, blocks }) => {
+        // อ่านของล่าสุดก่อน จะได้ไม่ทับค่าที่แก้จากหน้าแก้ไข
+        const now = (await api.entries(id)).find((x) => x.id === e.id) || e, data = { ...now.data, image, blocks };
+        await api.updateEntry(e.id, { description, data });
+        Object.assign(e, { description, data }); draw();
+      });
+    });
+    on('[data-theme]', async (b) => { await api.patchRules(id, { theme: b.dataset.theme }); world.theme = rules.theme = b.dataset.theme; dress(root, world.theme, worldBook(world)); draw(); });
+    on('[data-book]', () => { editWorld(root, Object.assign(world, { name: room.name }), ctx.user.id, () => { Object.assign(rules, { book: world.book, theme: world.theme }); room.name = world.name; dress(root, world.theme, worldBook(world)); draw(); }); });
     on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
     on('[data-grp]', (b) => { subRaces = !!b.dataset.grp; pg = 0; draw(); });
     on('[data-use]', (b) => { spellUse = b.dataset.use; pg = 0; draw(); });
@@ -177,13 +171,7 @@ export async function render({ ctx, alive, go, id }) {
       await api.updateRoom(id, { name });
       room.name = name; draw();
     });
-    on('[data-delworld]', async () => {
-      const typed = prompt(`ลบโลก "${room.name}" ถาวร\nข้อมูล ตัวละคร และสมาชิกในโลกนี้จะหายทั้งหมด กู้คืนไม่ได้\n\nพิมพ์ชื่อโลกให้ตรง เพื่อยืนยัน`);
-      if (typed === null) return;
-      if (typed.trim() !== room.name) return toast('ชื่อไม่ตรง ยังไม่ได้ลบ', true);
-      await api.deleteRoom(id);
-      toast('ลบโลกแล้ว'); go('#/');
-    });
+    on('[data-delworld]', async () => { if (await removeWorld(room)) go('#/'); });
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
       if (!name) return;

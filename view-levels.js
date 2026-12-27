@@ -84,7 +84,7 @@ export function bindLevels({ wrap, roomId, rules, items, draw }) {
   const { cls } = choices(items);
   const d = cls && (cls.data ||= {});
   const save = () => {
-    queue = queue.then(() => (d ? api.updateEntry(cls.id, { data: d }) : api.updateRoom(roomId, { rules })))
+    queue = queue.then(() => (d ? api.updateEntry(cls.id, { data: d }) : api.patchRules(roomId, { levels: rules.levels })))
       .catch((e) => toast(thaiError(e), true));
   };
   const act = ({ lv, l, n, by }) => {

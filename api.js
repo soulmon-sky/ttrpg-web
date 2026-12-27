@@ -30,9 +30,9 @@ export const renameMe = (uid, name) => q(sb.from('profiles').update({ display_na
 
 // ---- ห้อง ----
 export const myRooms = (uid) =>
-  q(sb.from('room_members').select('role, rooms(id, name, invite_code, room_members(role))').eq('user_id', uid).order('joined_at', { ascending: false }));
+  q(sb.from('room_members').select('role, rooms(id, name, invite_code, theme:rules->>theme, book:rules->book, room_members(role))').eq('user_id', uid).order('joined_at', { ascending: false }));
 export const myCovers = (uid) =>
-  q(sb.from('characters').select('room_id, cover:picks->cover').eq('owner_id', uid).eq('is_npc', false).order('created_at'));
+  q(sb.from('characters').select('id, name, room_id, cover:picks->cover').eq('owner_id', uid).eq('is_npc', false).order('created_at'));
 export const createRoom = (name) => q(sb.rpc('create_room', { room_name: name }));
 export const joinRoom = (code) => q(sb.rpc('join_room', { code }));
 export const getRoom = (id) => q(sb.from('rooms').select('id, name, invite_code, owner_id, rules').eq('id', id).single());
@@ -73,6 +73,18 @@ export const getCharacter = (id) => q(sb.from('characters').select('*, profiles(
 export const addCharacter = (row) => q(sb.from('characters').insert(row).select().single());
 export const updateCharacter = (id, patch) => q(sb.from('characters').update(patch).eq('id', id));
 export const deleteCharacter = (id) => q(sb.from('characters').delete().eq('id', id));
+
+// อ่านล่าสุดก่อนเขียนเสมอ จะได้ไม่ทับที่แก้จากหน้าอื่น
+export const patchRules = async (roomId, patch) => {
+  const rules = { ...((await getRoom(roomId)).rules || {}), ...patch };
+  await updateRoom(roomId, { rules });
+  return rules;
+};
+export const patchPicks = async (charId, patch) => {
+  const picks = { ...(await getCharacter(charId)).picks, ...patch };
+  await updateCharacter(charId, { picks });
+  return picks;
+};
 
 // ---- ข้อความ/ข้อเสนอจากผู้เล่น ----
 export const proposals = (roomId) =>

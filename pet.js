@@ -3,10 +3,12 @@ const TIPS = ['กดที่สมุดเพื่อเข้าห้อ�
 const NO_ROOM = ['ยังไม่มีห้องเลย กดช่อง + เพื่อเข้าห้อง DM ก่อนนะ', 'ขอรหัสเชิญจาก DM ไว้ก่อนนะ', 'จับฉันยกแล้วเหวี่ยงได้นะ'];
 const MOODS = [[33, 'โยนทำไมเนี่ย!'], [34, 'สนุกดี เอาอีกๆ'], [35, 'เมื่อกี้อะไรน่ะ!'], [36, 'ขอนอนแป๊บ...']];
 
-export function startPet(root, empty) {
+// small = เดินอยู่มุมซ้ายล่าง ไม่บังหนังสือ
+export function startPet(root, empty, small = false) {
   const box = document.createElement('div');
   box.innerHTML = '<div class="say petsay" aria-hidden="true"><span></span><i></i></div><button type="button" class="pet" aria-label="ตัวละคร กดเพื่อจิ้ม กดค้างเพื่อยกแล้วเหวี่ยง"><span></span></button>';
   root.appendChild(box);
+  if (small) box.children[1].classList.add('small');
   const [say, btn] = box.children, art = btn.firstChild, tips = empty ? NO_ROOM : TIPS;
   const p = { x: 120, y: innerHeight - 16, vx: 0, vy: 0, dir: 1, mode: 'walk', t: 4, say: 'ยินดีต้อนรับกลับมา!', sayT: 5, clock: 0, f: 6, tip: 0 };
   const go = (mode, t = 0) => { p.mode = mode; p.t = t; };
@@ -14,7 +16,7 @@ export function startPet(root, empty) {
   const mood = () => { const [f, text] = MOODS[Math.floor(Math.random() * MOODS.length)]; p.m = f; talk(text, 2); go('mood', 2); };
 
   const tick = (dt) => {
-    const floor = innerHeight - 16, left = 75, right = Math.max(left, innerWidth - 75);
+    const floor = innerHeight - 16, left = 75, right = Math.max(left, innerWidth - 75), end = small ? Math.min(right, 330) : right;
     p.clock += dt; p.t -= dt; p.sayT -= dt;
     p.x = Math.min(right, p.x);
     if ((p.mode === 'walk' || p.mode === 'idle') && p.sayT < -3) talk(tips[p.tip++ % tips.length], 5);
@@ -57,7 +59,7 @@ export function startPet(root, empty) {
         const run = p.mode === 'run';
         p.x += p.dir * (run ? 220 : 70) * dt;
         p.f = (run ? 12 : 6) + n(run ? 12 : 8, 6);
-        if (p.x > right - 15) { p.x = right - 15; p.dir = -1; } if (p.x < 90) { p.x = 90; p.dir = 1; }
+        if (p.x > end - 15) { if (!small) p.x = end - 15; p.dir = -1; } if (p.x < 90) { p.x = 90; p.dir = 1; }
         if (p.t <= 0) go('idle', 1.5 + Math.random() * 2);
       }
     }
@@ -72,7 +74,7 @@ export function startPet(root, empty) {
     if (say.firstChild.textContent !== p.say) say.firstChild.textContent = p.say;
     const w = Math.min(280, innerWidth - 16), x = Math.max(8, Math.min(innerWidth - w - 8, p.x - w / 2));
     say.style.width = `${w}px`; say.style.left = `${x}px`;
-    say.style.bottom = `${Math.min(innerHeight - 80, innerHeight - p.y + 146)}px`;
+    say.style.bottom = `${Math.min(innerHeight - 80, innerHeight - p.y + (small ? 96 : 146))}px`;
     say.lastChild.style.left = `${Math.max(20, Math.min(w - 26, p.x - x - 3))}px`;
   };
 

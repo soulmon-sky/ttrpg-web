@@ -1,79 +1,121 @@
-import { coverKey, coverSrc, paintCovers } from './cover.js';
-// หน้าโลกของฉัน (สมุดบนโต๊ะไม้ ตามแบบร่าง)
+// โลกของฉัน (DM) / ตัวละครของฉัน (ผู้เล่น): หนังสือ 3 มิติเรียงเป็นวง ลากหมุนเลือก กดเพื่อเปิด
 import * as api from './api.js';
-import { SITE_NAME } from './config.js';
-import { LOGO } from './deco.js';
 import { busy, esc, page, toast } from './ui.js';
 import { formatInvite } from './logic.js';
-import { openBook } from './fx.js';
+import { THEMES, themeOf, toBook, worldBook } from './cover.js';
+import { editCover } from './cover-edit.js';
+import { mountBooks } from './shelf.js';
+import { lorePages, openRoll } from './scroll.js';
 import { startPet } from './pet.js';
 
 let asPlayer = false; // DM กดสลับดูแบบผู้เล่นได้
+const picked = { dm: 0, pl: 0 }; // เล่มที่เลือกค้างไว้ตอนกลับมา
+
+// ลบโลกต้องพิมพ์ชื่อให้ตรงก่อน (ใช้ทั้งหน้านี้และห้อง DM)
+export async function removeWorld(room) {
+  const typed = prompt(`ลบโลก "${room.name}" ถาวร\nข้อมูล ตัวละคร และสมาชิกในโลกนี้จะหายทั้งหมด กู้คืนไม่ได้\n\nพิมพ์ชื่อโลกให้ตรง เพื่อยืนยัน`);
+  if (typed === null) return false;
+  if (typed.trim() !== room.name) { toast('ชื่อไม่ตรง ยังไม่ได้ลบ', true); return false; }
+  await api.deleteRoom(room.id);
+  toast('ลบโลกแล้ว');
+  return true;
+}
+// แต่งหนังสือของโลก (ใช้ทั้งหน้านี้และห้อง DM)
+export const editWorld = (root, room, uid, after) => editCover(root, { dm: true, uid, name: room.name, cover: room.book, theme: themeOf(room.theme), save: async (book, { name, theme }) => {
+  await api.patchRules(room.id, { book, theme });
+  if (name !== room.name) await api.updateRoom(room.id, { name });
+  Object.assign(room, { book, theme, name });
+  after();
+} });
+
+// ขนาดเวทีของวงหนังสือ: จอคอมใช้ 1280×820 ย่อขยายพอดีจอ, มือถือใช้ความกว้างจริง
+export const ringSize = () => (innerWidth <= 800 ? { w: innerWidth, h: 400, cx: 0, cy: 0.1, size: 0.56, gap: 2.1, lift: 2.2 } : null);
 
 export async function render({ ctx, alive, go }) {
-  const root = page('worlds');
   const [all, mine] = await Promise.all([api.myRooms(ctx.user.id), api.myCovers(ctx.user.id)]);
-  const rows = all.filter((r) => r.rooms);
   if (!alive()) return;
+  const root = page('shelf');
   const wrap = root.querySelector('.wrap');
   const canDm = !!ctx.profile?.can_dm;
+  let rows = all.filter((r) => r.rooms), stopPet = null, view = null, stopLore = null, opening = false, turnId = 0;
+  root.cleanup = () => { stopPet?.(); stopLore?.(); view?.dispose(); };
 
-  let stopPet = null;
-  root.cleanup = () => stopPet?.();
-
-  const draw = () => {
-    const dm = canDm && !asPlayer;
-    const list = rows.filter((r) => (r.role === 'dm') === dm);
-    wrap.innerHTML = `
-      <header>${LOGO}<span>${esc(SITE_NAME)}</span></header>
-      <div class="who"><span>${dm ? 'DM: ' : ''}${esc(ctx.profile?.display_name || '')}</span><button type="button" class="ghost" data-out>ออกจากระบบ</button></div>
-      <h1>${dm ? 'โลกของฉัน <small>(ฉันเป็น DM)</small>' : 'ห้องของฉัน <small>(ผู้เล่น)</small>'}</h1>
-      <div class="books">
-        ${list.map((r, i) => {
-          // ปกของผู้เล่น = สีกับรูปที่แต่งไว้ในสมุดตัวละครของห้องนั้น
-          const cover = dm ? null : mine.find((c) => c.room_id === r.rooms.id)?.cover;
-          const color = coverKey(cover?.c);
-          return `
-          <a class="bk ${dm ? 'world' : ''}" href="#/room/${esc(r.rooms.id)}" ${dm ? '' : `data-tint="${color}"`} style="--tilt:${i % 2 ? 1 : -1.4}deg;background-image:url(${dm ? 'img/world-white.webp' : coverSrc(color)})">
-            ${cover?.art ? `<img class="art" src="${esc(cover.art)}" alt="">` : ''}
-            <b>${esc(r.rooms.name)}</b>
-            ${dm ? `<span>ผู้เล่น ${(r.rooms.room_members || []).filter((m) => m.role === 'player').length} คน</span>` : ''}
-            <span class="code">รหัส: ${esc(formatInvite(r.rooms.invite_code))}</span>
-          </a>`;
-        }).join('')}
-        <form class="bk add">
-          <button type="button" class="open"><i>+</i><b>${dm ? 'สร้างโลกใหม่' : 'เข้าห้อง DM'}</b>
-            <span>${dm ? 'ตั้งชื่อโลก แล้วจะได้รหัสเชิญ เอาไปให้ผู้เล่นใส่' : 'ใส่รหัสเชิญจาก DM'}</span></button>
-          <div class="fill" hidden>
-            <label>${dm ? 'ชื่อโลก' : 'รหัสเชิญ (8 ตัว)'}<input name="v" maxlength="${dm ? 60 : 12}" required autocomplete="off"></label>
-            <button type="submit" class="ghost">${dm ? 'สร้างโลก' : 'เข้าห้อง'}</button>
-          </div>
-        </form>
-      </div>
-      ${dm ? '<p class="foot">โลก = ห้องของ DM แต่ละคน ผู้เล่นเข้าด้วยรหัสเชิญ</p>' : ''}
-      ${canDm ? `<button type="button" class="ghost switch">${dm ? 'ดูแบบผู้เล่น (ตัวละครของฉัน)' : 'กลับไปโลกของฉัน (DM)'}</button>` : ''}`;
-    paintCovers(wrap);
-    stopPet?.();
-    stopPet = dm ? null : startPet(root, !list.length);
-    root.classList.toggle('haspet', !dm);
-    wrap.querySelectorAll('a.bk').forEach((a) => a.addEventListener('click', (e) => openBook(e, root, (href) => { location.hash = href; })));
-    wrap.querySelector('[data-out]').addEventListener('click', async () => { await api.signOut(); go('#/login'); });
-    wrap.querySelector('.switch')?.addEventListener('click', () => { asPlayer = !asPlayer; draw(); });
-    const form = wrap.querySelector('form');
-    form.querySelector('.open').addEventListener('click', (e) => {
-      e.currentTarget.hidden = true;
-      form.querySelector('.fill').hidden = false;
-      form.querySelector('input').focus();
+  const draw = async () => {
+    const dm = canDm && !asPlayer, key = dm ? 'dm' : 'pl', my = ++turnId;
+    const list = rows.filter((r) => (r.role === 'dm') === dm).map((r) => {
+      const char = dm ? null : mine.find((c) => c.room_id === r.rooms.id);
+      return { room: r.rooms, char, book: () => (dm ? worldBook(r.rooms) : toBook(r.rooms.id, char?.name || 'ตัวละครใหม่', `โลก: ${r.rooms.name}`, char?.cover, r.rooms.theme, true)) };
     });
+    let at = Math.max(0, Math.min(picked[key], list.length - 1));
+    view?.dispose(); view = null; stopPet?.();
+    wrap.innerHTML = `<div class="stage">
+      <canvas tabindex="0" role="img"></canvas>
+      <header class="hud"><h1>${dm ? 'โลกของฉัน' : 'ตัวละครของฉัน'}</h1><nav>${canDm ? `<button type="button" class="ln" data-switch>${dm ? 'ดูแบบผู้เล่น' : 'กลับไปโลกของฉัน (DM)'}</button>` : ''}<a class="ln" href="#/welcome">เมนูหลัก</a><button type="button" class="ln" data-out>ออกจากระบบ</button></nav></header>
+      <div class="flat" hidden></div>
+      <form class="join hud"><button type="button" class="plus" data-plus><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 2v18M2 11h18"/></svg>${dm ? 'สร้างโลกใหม่' : 'เข้าห้องใหม่'}</button>
+        <div class="slip" hidden><label>${dm ? 'ตั้งชื่อโลก' : 'ใส่รหัสเชิญจาก DM'}<input name="v" maxlength="${dm ? 60 : 12}" required autocomplete="off"></label><div><button type="button" class="ln" data-no>ยกเลิก</button><button type="submit" class="openit">${dm ? 'สร้างโลก' : 'เข้าห้อง'}</button></div></div></form>
+      <section class="info hud" aria-live="polite"></section></div>`;
+    const cv = wrap.querySelector('canvas'), $ = (s) => wrap.querySelector(s);
+
+    const info = () => {
+      const x = list[at], b = x?.book();
+      cv.setAttribute('aria-label', x ? `หนังสือ ${list.length} เล่ม เลือกอยู่ ${b.name} กดลูกศรซ้ายขวาเพื่อเปลี่ยนเล่ม กด Enter เพื่อเปิด` : 'ยังไม่มีหนังสือ');
+      $('.info').innerHTML = !x ? `<p>${dm ? 'ยังไม่มีโลก กด + เพื่อสร้างโลกแรก' : 'ยังไม่มีห้อง กด + แล้วใส่รหัสเชิญจาก DM'}</p>` : `<h2>${esc(b.name)}</h2>
+        <div class="gold">ธีม${THEMES[b.theme]}${dm ? ` · ผู้เล่น ${(x.room.room_members || []).filter((m) => m.role === 'player').length} คน` : ' (DM เลือก)'}</div>
+        ${b.desc ? `<div>${esc(b.desc)}</div>` : ''}
+        ${dm ? `<div class="row">รหัสเชิญ <b>${esc(formatInvite(x.room.invite_code))}</b><button type="button" class="ln" data-copy>คัดลอก</button></div>` : ''}
+        <a class="openit" href="#/room/${esc(x.room.id)}">${dm ? 'เปิดห้อง' : x.char ? 'เปิดสมุด' : 'สร้างตัวละคร'}</a>
+        <div class="row">${dm || x.char ? '<button type="button" class="ln" data-edit>แต่งหนังสือ</button>' : ''}${dm ? '<button type="button" class="ln" data-del>ลบโลกนี้</button>' : ''}</div>`;
+      $('.flat').innerHTML = list.map((y, i) => `<button type="button" data-i="${i}" aria-pressed="${i === at}" style="background:${y.book().color}">${esc(y.book().name)}</button>`).join('');
+      $('[data-copy]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(formatInvite(x.room.invite_code)); toast('คัดลอกแล้ว'); });
+      $('.info .openit')?.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(); });
+      $('[data-del]')?.addEventListener('click', (e) => busy(e.target, async () => { if (await removeWorld(x.room)) { rows = rows.filter((r) => r.rooms !== x.room); draw(); } }));
+      $('[data-edit]')?.addEventListener('click', () => (dm ? editWorld(root, x.room, ctx.user.id, refresh) : editCover(root, { uid: ctx.user.id, name: x.char.name, desc: `โลก: ${x.room.name}`, cover: x.char.cover, theme: themeOf(x.room.theme),
+        save: async (cover) => { await api.patchPicks(x.char.id, { cover }); x.char.cover = cover; refresh(); } })));
+      wrap.querySelectorAll('.flat [data-i]').forEach((n) => n.addEventListener('click', () => select(+n.dataset.i)));
+    };
+    const select = (i) => { at = i; picked[key] = i; info(); view?.update(list.map((x) => x.book()), at); };
+    const refresh = () => select(at);
+    const open = () => {
+      const x = list[at];
+      if (!x || opening) return;
+      opening = true;
+      const to = () => { opening = false; if (!alive()) return; document.body.dataset.book = x.room.id; go(`#/room/${x.room.id}`); };
+      const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm && innerWidth > 800 ? { x: 340, y: 36, w: 900, h: 748 } : undefined) : to(); };
+      if (dm) return lift();
+      // ผู้เล่น: คัมภีร์โลกคลี่ก่อน ปิดแล้วหนังสือค่อยเปิด
+      api.getRoom(x.room.id).then((r) => { if (alive()) stopLore = openRoll(root, lorePages(r.rules, r.name), { done: lift }); }, () => { if (alive()) lift(); });
+    };
+    info();
+    stopPet = dm ? null : startPet(root, !list.length, true);
+    root.classList.toggle('haspet', !dm);
+    $('[data-out]').addEventListener('click', async () => { await api.signOut(); go('#/login'); });
+    $('[data-switch]')?.addEventListener('click', () => { asPlayer = !asPlayer; draw(); });
+    const form = $('.join'), slip = $('.slip');
+    const toggle = (on) => { slip.hidden = !on; if (on) slip.querySelector('input').focus(); };
+    $('[data-plus]').addEventListener('click', () => toggle(slip.hidden));
+    $('[data-no]').addEventListener('click', () => toggle(false));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const v = String(new FormData(form).get('v')).trim();
       if (!v) return;
       busy(form.querySelector('[type=submit]'), async () => {
-        go('#/room/' + (dm ? await api.createRoom(v) : await api.joinRoom(v)));
+        const id = dm ? await api.createRoom(v) : await api.joinRoom(v);
+        picked[key] = 0;
+        go(`#/room/${id}`);
         if (!dm) toast('เข้าห้องแล้ว');
       });
     });
+    cv.addEventListener('keydown', (e) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (by && list.length > 1) { e.preventDefault(); if (view) view.step(by); else select((at + by + list.length) % list.length); }
+      if (e.key === 'Enter') { e.preventDefault(); open(); }
+    });
+    const m = await mountBooks(cv, { mode: 'ring', w: 1280, h: 820, cx: -2, cy: 0.15, size: 0.66, gap: 3.5, lift: 2.6, ...ringSize(), onSelect: select, onPress: open });
+    if (!alive() || my !== turnId) return m?.dispose();
+    if (!m) { cv.hidden = true; $('.flat').hidden = false; return; }
+    view = m;
+    view.update(list.map((x) => x.book()), at);
   };
   draw();
 }

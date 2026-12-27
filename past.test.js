@@ -1,0 +1,14 @@
+import assert from 'node:assert';
+import { pastBonus, pastChosen, pastLack, pastShown } from './past.js';
+import { build } from './char.js';
+const rules = { stats: ['STR', 'CON'], statStart: { STR: 8, CON: 8 }, statMax: {}, past: { on: true, guide: true, topics: [{ id: 'a', name: 'สายเลือด', need: true, opts: [{ id: '1', name: 'x', to: 'STR', val: '2' }, { id: '2', name: 'y', to: 'hp', val: '-1' }, { id: '3', name: 'z', to: 'ac', val: '1' }] }, { id: 'b', name: 'ว่าง', need: true, opts: [] }], ask: [{ id: 'q', text: 'บ้านเกิด', need: true }, { id: 'e', text: ' ', need: true }] } };
+assert.deepEqual(pastLack(rules, {}), ['สายเลือด', 'บ้านเกิด']);
+assert.deepEqual(pastLack(rules, { past: { picks: { a: '1' }, said: { q: 'เมือง' } } }), []);
+assert.equal(pastBonus(rules, { past: { picks: { a: '1' } } }, 'STR'), 2);
+assert.equal(pastBonus({ past: { ...rules.past, on: false } }, { past: { picks: { a: '1' } } }, 'STR'), 0);
+assert.equal(pastChosen(rules, { past: { picks: { a: 'gone' } } }).length, 0);
+assert.deepEqual(pastShown({}), { topics: [], ask: [] });
+const data = { rules, cats: [{ id: 'k', kind: 'class' }], entries: [{ id: 'c', category_id: 'k', data: { die: '8', ac: '10' } }] };
+const at = (o) => build({ level: 1, cls: 'c', past: { picks: { a: o } } }, data), none = at('');
+assert.equal(at('1').stats[0].total, 10); assert.deepEqual(at('1').stats[0].from, [['ประวัติ', 2]]);
+assert.equal(at('2').hp, none.hp - 1); assert.equal(at('3').ac, none.ac + 1);

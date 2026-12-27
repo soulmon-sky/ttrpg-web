@@ -1,0 +1,59 @@
+// แต่งหนังสือ (หน้า 5.1 ผู้เล่น / 10.2 DM): เห็นเล่ม 3 มิติเปลี่ยนตามทันที กดบันทึกแล้วค่อยเก็บ
+import { busy, esc, pickImage } from './ui.js';
+import { COVERS, THEMES, coverColor, toBook } from './cover.js';
+import { mountBooks } from './shelf.js';
+
+// o = { uid, name, desc, cover, theme, dm, save(cover, {name, theme}) } ; DM แก้ชื่อโลก คำอธิบาย และธีมได้ด้วย
+export function editCover(root, o) {
+  let c = { mode: 'front', zoom: 100, px: 50, py: 50, showName: true, showDesc: true, ...(o.cover || {}) }, name = o.name, theme = o.theme, view = null, gone = false;
+  if (o.cover?.art && !o.cover.mode) c.mode = ''; // รูปเดิมที่วางพอดีหน้าปก: คงไว้จนกว่าจะเปลี่ยนเอง
+  if (o.dm) c.desc = o.cover?.desc || '';
+  const d = document.createElement('div'), rest = [...root.children];
+  d.className = 'cedit';
+  d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'แต่งหนังสือ');
+  root.append(d);
+  rest.forEach((x) => { x.inert = true; });
+  const book = () => toBook('me', name || '[ชื่อโลก]', o.dm ? c.desc : o.desc, c, theme, !o.dm);
+  const show = () => view?.update([book()], 0);
+  const close = () => { gone = true; view?.dispose(); rest.forEach((x) => { x.inert = false; }); d.remove(); };
+  const tog = (k, t) => `<button type="button" class="ln" data-tog="${k}" aria-pressed="${c[k] !== false}">${t}</button>`;
+  const slide = (k, t, lo, hi) => `<label class="sl"><span>${t}</span><input type="range" data-n="${k}" min="${lo}" max="${hi}" value="${c[k]}"></label>`;
+  const form = () => {
+    d.querySelector('form').innerHTML = `
+      ${o.dm ? `<label>ชื่อโลก<input type="text" data-name maxlength="60" value="${esc(name)}"></label><label>คำอธิบาย<input type="text" data-desc maxlength="80" value="${esc(c.desc)}" placeholder="สั้น ๆ ไม่ใส่ก็ได้"></label>`
+    : `<h2>${esc(name)}</h2><div class="gold">${esc(o.desc)}</div>`}
+      <div class="ops">${tog('showName', 'ชื่อบนปก')}${tog('showDesc', o.dm ? 'คำอธิบายบนปก' : 'ชื่อโลกบนปก')}</div>
+      ${o.dm ? `<div class="ops"><span>ธีม</span>${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="ln" data-theme="${k}" aria-pressed="${k === theme}">${t}</button>`).join('')}</div>` : `<div class="gold">ธีม${THEMES[theme]} (DM เลือก)</div>`}
+      <div class="ops"><span>สีปก</span>${Object.entries(COVERS).map(([k, [hex, t]]) => `<button type="button" class="sw" data-c="${k}" style="background:${hex}" aria-label="${t}" title="${t}" aria-pressed="${coverColor(c.c) === hex}"></button>`).join('')}<input type="color" value="${coverColor(c.c)}" aria-label="เลือกสีเอง" title="เลือกสีเอง"></div>
+      <div class="two">${[['front', 'เฉพาะหน้าปก', 'แนะนำ 1500 × 2100 px'], ['wrap', 'ทั้งเล่ม', 'แนะนำ 3320 × 2100 px']].map(([k, t, s]) => `<button type="button" data-mode="${k}" aria-pressed="${c.mode === k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+      ${c.mode === 'wrap' ? '<p>รูปเดียวพันรอบเล่ม ครึ่งซ้ายคือปกหลัง ตรงกลางคือสัน ครึ่งขวาคือหน้าปก</p>' : ''}
+      <div class="ops"><button type="button" class="line" data-art>${c.art ? 'เปลี่ยนรูป' : 'ใส่รูปปก'}</button>${c.art ? '<button type="button" class="ln" data-noart>เอารูปออก</button>' : ''}</div>
+      ${c.art && c.mode ? slide('zoom', 'ขนาดรูป', 100, 250) + slide('px', 'ซ้าย ขวา', 0, 100) + slide('py', 'ขึ้น ลง', 0, 100) : ''}
+      <button type="submit" class="openit">บันทึก</button>`;
+    const $ = (s, ev, fn) => d.querySelectorAll('form ' + s).forEach((n) => n.addEventListener(ev, () => fn(n)));
+    const set = (p) => { c = { ...c, ...p }; form(); show(); };
+    $('[data-name]', 'input', (n) => { name = n.value; show(); });
+    $('[data-desc]', 'input', (n) => { c.desc = n.value; show(); });
+    $('[data-tog]', 'click', (n) => set({ [n.dataset.tog]: c[n.dataset.tog] === false }));
+    $('[data-theme]', 'click', (n) => { theme = n.dataset.theme; set({}); });
+    $('[data-c]', 'click', (n) => set({ c: n.dataset.c }));
+    $('[type=color]', 'change', (n) => set({ c: n.value }));
+    $('[data-mode]', 'click', (n) => set({ mode: n.dataset.mode }));
+    $('[data-n]', 'input', (n) => { c[n.dataset.n] = +n.value; show(); });
+    $('[data-noart]', 'click', () => set({ art: '' }));
+    $('[data-art]', 'click', (n) => busy(n, async () => { const art = await pickImage(o.uid, 1400); if (art && !gone) set({ art, mode: c.mode || 'front', zoom: 100, px: 50, py: 50 }); }));
+  };
+  d.innerHTML = '<canvas tabindex="0" role="img" aria-label="ตัวอย่างหนังสือ ลากเพื่อหมุนดูรอบเล่ม"></canvas><header><button type="button" class="ln" data-back>กลับ ไม่บันทึก</button><h1>แต่งหนังสือ</h1></header><form></form>';
+  form();
+  d.querySelector('[data-back]').addEventListener('click', close);
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  d.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!name.trim()) return d.querySelector('[data-name]')?.focus();
+    busy(d.querySelector('[type=submit]'), async () => { const keep = { ...c }; if (!keep.mode) delete keep.mode; await o.save(keep, { name: name.trim(), theme }); close(); });
+  });
+  d.querySelector('[data-back]').focus({ preventScroll: true });
+  const cv = d.querySelector('canvas'), w = cv.clientWidth, h = cv.clientHeight;
+  mountBooks(cv, { mode: 'one', w, h, far: 11.5 * Math.max(1, 0.8 * h / w), size: 0.92 }).then((m) => { if (!m) return cv.remove(); if (gone) return m.dispose(); view = m; show(); });
+  return close;
+}

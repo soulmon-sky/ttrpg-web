@@ -1,5 +1,6 @@
 import { uploadIcon } from './api.js';
 import { FIREFLIES } from './deco.js';
+import { undress } from './cover.js';
 // ตัวช่วยเล็กๆ ของหน้าเว็บ
 
 export function esc(s) {
@@ -30,6 +31,10 @@ export function thaiError(e) {
   return hit ? hit[1] : m;
 }
 
+// เวทีของแบบดีไซน์กว้าง 1280×820 ย่อขยายพอดีจอด้วย --k
+const fit = () => document.documentElement.style.setProperty('--k', Math.min(innerWidth / 1280, innerHeight / 820));
+if (typeof document !== 'undefined') { fit(); addEventListener('resize', fit); }
+
 // หน้าที่กินเต็มจอ (ล็อกอิน / ดวงจันทร์)
 export function fullScreen(cls, html) {
   closeFullScreen();
@@ -46,6 +51,7 @@ export function closeFullScreen() {
   d?.cleanup?.();
   d?.remove();
   document.body.classList.remove('front-open');
+  undress();
 }
 
 // หน้าบนโต๊ะไม้ (หิ่งห้อย + เงา + พื้นที่เนื้อหา)
@@ -54,18 +60,20 @@ export function page(cls = '') {
 }
 
 // เลือกรูปจากเครื่อง ย่อให้เล็ก แล้วอัปโหลด (คืน null ถ้ากดยกเลิก)
-export function pickImage(uid) {
+export function pickImage(uid, max = 512) {
   return new Promise((resolve, reject) => {
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
     input.addEventListener('cancel', () => resolve(null));
     input.addEventListener('change', async () => {
       try {
         const img = await createImageBitmap(input.files[0]);
-        const k = Math.min(1, 512 / Math.max(img.width, img.height));
+        const k = Math.min(1, max / Math.max(img.width, img.height));
         const c = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob((blob) => uploadIcon(blob, uid).then(resolve, reject), 'image/webp', 0.85);
-      } catch (e) { reject(new Error('เปิดไฟล์รูปนี้ไม่ได้')); }
+        // ที่เก็บรูปรับไม่เกิน 512 KB: ลดคุณภาพทีละขั้นจนพอ
+        const blob = async (q) => { const b = await new Promise((ok) => c.toBlob(ok, 'image/webp', q)); return b.size > 500000 && q > 0.35 ? blob(q - 0.15) : b; };
+        resolve(await uploadIcon(await blob(0.85), uid));
+      } catch (e) { reject(e instanceof DOMException || e instanceof TypeError ? new Error('เปิดไฟล์รูปนี้ไม่ได้') : e); }
     });
     input.click();
   });

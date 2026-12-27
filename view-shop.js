@@ -1,19 +1,30 @@
 // ร้านค้าของโลก + ตลาดมืด (ตามแบบร่าง ShopPlayer / ShopDm / ShopDark)
 import * as api from './api.js';
-import { busy, esc, fullScreen, toast } from './ui.js';
+import { busy, esc, page, toast } from './ui.js';
 import { coins, copper, mayBuy, parseRules } from './logic.js';
-import { ribbons } from './book.js';
+import { dress, toBook, worldBook } from './cover.js';
 
 const PER = 8;
 const ofKind = (entries, cats, kind) => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === kind);
-const thumb = (e) => (e?.data?.image ? `<img src="${esc(e.data.image)}" alt="">` : '<div class="noimg" aria-hidden="true">รูปของ</div>');
+// ของที่ยังไม่ใส่รูป: ใช้รูปวาดตามชื่อ (items.webp 5×2) ไม่เข้าพวกไหน = ถุง
+const DRAWN = [/ดาบ|มีด|กริช|sword|dagger|blade/i, /ธนู|หน้าไม้|bow/i, /โล่|shield/i, /ยา|น้ำ|potion|elixir/i, /เชือก|rope/i, /คบ|ไฟ|ตะเกียง|torch/i, /แหวน|สร้อย|ring/i, /เกราะ|เสื้อ|ชุด|armou?r/i, /พร|ปีก|เทพ|bless/i];
+const art = (e, name = e?.name || '') => {
+  if (e?.data?.image) return `background:url('${esc(encodeURI(decodeURI(e.data.image)))}') center/contain no-repeat`;
+  const n = DRAWN.findIndex((x) => x.test(name)), k = n < 0 ? 9 : n;
+  return `background:url(img/items.webp) ${(k % 5) * 25}% ${Math.floor(k / 5) * 100}%/500% 200%`;
+};
+const CREDIT = '<div class="credit">รูปของตัวอย่างดัดแปลงจาก game-icons.net (CC BY 3.0)</div>';
 const line = (e) => e?.description?.split('\n')[0] || '';
-const bagPanel = (bag, slots) => `<b class="big">กระเป๋าของฉัน ${bag.length}/${slots}</b>${Array.from({ length: Math.max(slots, bag.length) }, (_, i) => `<div class="slot">${esc(bag[i]?.name || 'ว่าง')}</div>`).join('')}`;
+const purse = (m) => `<div class="purse2" aria-label="เงินของฉัน">${m < 0 ? `<b>ติดลบ ${coins(-m)}</b>` : [['#e8b53a', '#8a5a10', Math.floor(m / 100), 'ทอง'], ['#c9d0d8', '#6b747e', Math.floor(m / 10) % 10, 'เงิน'], ['#d1824c', '#77401d', m % 10, 'ทองแดง']].map(([c, d, n, t]) => `<span class="coin" style="--c:${c};--d:${d}">${n} ${t}</span>`).join('')}</div>`;
+const bagPanel = (bag, slots, byId) => `<h3><span>กระเป๋าของฉัน</span><span>${bag.length} / ${slots}</span></h3><div class="slots">${Array.from({ length: Math.max(slots, bag.length) }, (_, i) => `<div><i>${bag[i] ? `<span style="${art(byId(bag[i].id), bag[i].name)}"></span>` : ''}</i>${esc(bag[i]?.name || 'ว่าง')}</div>`).join('')}</div>`;
+// ตู้ไม้ แถวละ 4 ชิ้น; cells = [{key,name,price,style,off}]
+const cabinet = (cells, on, rows) => Array.from({ length: rows }, (_, r) => `<div class="shelfrow"><div>${cells.slice(r * 4, r * 4 + 4).map((x) => `<button type="button" class="it ${x.off ? 'no' : ''}" data-sel="${esc(x.key)}" aria-pressed="${x.key === on}"><span class="ipic" style="${x.style}"></span><span class="tag"><b>${esc(x.name)}</b><span>${x.price}</span></span></button>`).join('')}</div></div>`).join('');
+const chosen = (x) => (x ? `<div class="sel"><div class="art" style="${x.style}"></div><h2>${esc(x.name)}</h2><div class="nb">${esc(x.note)}</div><b class="pr">${x.price}</b><button type="button" class="buy" data-buy ${x.why ? 'disabled' : ''}>${x.why || x.act}</button></div>` : '<div class="sel"></div>');
 
 export async function renderPlayer({ ctx, alive, go, id }) {
-  const root = fullScreen('shop', '<div class="wrap"></div>');
+  const root = page('shopx');
   const wrap = root.querySelector('.wrap');
-  let pg = 0, room, cats, entries, char, people;
+  let pg = 0, sel = '', dressed = false, room, cats, entries, char, people;
 
   const load = async () => {
     let chars;
@@ -33,37 +44,34 @@ export async function renderPlayer({ ctx, alive, go, id }) {
     const bag = picks.bag || [];
     const slots = rules.itemSlots;
     const byId = (x) => entries.find((e) => e.id === x);
-    root.classList.toggle('dark', !!picks.market);
+    root.classList.toggle('dk', !!picks.market);
+    if (!dressed) { dressed = true; dress(root, rules.theme, toBook('me', char.name, '', picks.cover, rules.theme, true)); }
     if (picks.market) return drawDark({ rules, picks, money, bag, slots, byId });
 
     const items = ofKind(entries, cats, 'item').filter((e) => copper(e.data, 'p') > 0 && e.data.dark !== '1' && !(e.data.lock === 'hide' && !mayBuy(e.data, picks)));
     const pages = Math.max(1, Math.ceil(items.length / PER));
     pg = Math.min(pg, pages - 1);
-    const card = (e) => {
+    const cells = items.slice(pg * PER, (pg + 1) * PER).map((e) => {
       const price = copper(e.data, 'p');
       const no = !mayBuy(e.data, picks) && { race: 'เผ่าของคุณซื้อไม่ได้', class: 'คลาสของคุณซื้อไม่ได้', level: 'เลเวลยังไม่ถึง' }[e.data.who];
       const wait = (picks.orders || []).some((o) => o.item === e.id);
-      const why = no || (wait && 'รอ DM อนุมัติ') || (bag.length >= slots && 'กระเป๋าเต็ม') || (money < price && 'เงินไม่พอ');
-      return `<article class="good">${thumb(e)}<b>${esc(e.name)}</b><small>${esc(line(e))}${e.data.ask === '1' ? ' · ต้องรอ DM' : ''}</small><span class="price">${coins(price)}</span>
-        <button type="button" data-buy="${e.id}" ${why ? 'disabled' : ''}>${why || (e.data.ask === '1' ? 'ขอซื้อ' : 'ซื้อ')}</button></article>`;
-    };
-    wrap.innerHTML = `<div class="awning" aria-hidden="true"></div>
-      <div class="stop"><a class="sbtn" href="#/room/${id}">← กลับสมุดตัวละคร</a><h1>ร้านค้าของโลก</h1>
-        ${rules.darkOpen ? '<button type="button" class="sbtn night" data-enter>เข้าตลาดมืด</button>' : ''}
-        <div class="pills">${money < 0 ? `<span class="g">ติดลบ ${coins(-money)}</span>` : `<span class="g">ทอง ${Math.floor(money / 100)}</span><span class="s">เงิน ${Math.floor(money / 10) % 10}</span><span class="c">ทองแดง ${money % 10}</span>`}</div></div>
-      <div class="floor">
-        <div class="shelves">${!rules.shopOpen ? '<p class="closed">ร้านปิดอยู่ รอ DM เปิด</p>' : `<div class="goods">${items.slice(pg * PER, (pg + 1) * PER).map(card).join('') || '<p class="closed">ยังไม่มีของขาย</p>'}</div>
-          ${pages > 1 ? `<div class="pager"><button type="button" class="sbtn" data-pg="-1" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${pages}</span><button type="button" class="sbtn" data-pg="1" ${pg < pages - 1 ? '' : 'disabled'}>▶</button></div>` : ''}`}</div>
-        <aside>${bagPanel(bag, slots)}
-          <div class="people"><b>เงินของแต่ละคน</b>${people.map((m) => `<div><span>${esc(m.name)}</span><span>${coins(m.money)}</span></div>`).join('')}</div></aside>
-      </div>`;
-    on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
+      const why = no || (wait && 'รอ DM อนุมัติ') || (bag.length >= slots && 'กระเป๋าเต็ม') || (money < price && 'เงินไม่พอ') || '';
+      return { key: e.id, name: e.name, price: coins(price), style: art(e), off: !!no, why, act: e.data.ask === '1' ? 'ขอซื้อ' : 'ซื้อ', note: [line(e), e.data.ask === '1' && 'ต้องรอ DM อนุมัติ'].filter(Boolean).join(' · ') };
+    });
+    const x = rules.shopOpen ? cells.find((c) => c.key === sel) || cells[0] : null;
+    sel = x?.key || '';
+    wrap.innerHTML = `<div class="stage"><header><a class="ln" href="#/room/${id}">← สมุดของฉัน</a><h1>ร้านค้าของ ${esc(room.name)}</h1>${rules.darkOpen ? '<button type="button" class="ln red" data-enter>เข้าตลาดมืด</button>' : ''}${purse(money)}</header>
+      <main class="cab">${cabinet(rules.shopOpen ? cells : [], sel, 2)}${rules.shopOpen ? (cells.length ? '' : '<div class="shutsign">ยังไม่มีของขาย</div>') : '<div class="shutsign" role="status">ร้านปิดอยู่<small>รอ DM เปิดร้าน</small></div>'}</main>
+      ${pages > 1 && rules.shopOpen ? `<div class="pg2"><button type="button" class="ln" data-pg="-1" ${pg ? '' : 'disabled'}>◀ หน้าก่อน</button><span>${pg + 1} / ${pages}</span><button type="button" class="ln" data-pg="1" ${pg < pages - 1 ? '' : 'disabled'}>หน้าถัดไป ▶</button></div>` : ''}
+      <aside class="slipnote" data-paper>${chosen(x)}${bagPanel(bag, slots, byId)}<h3>เงินของแต่ละคน</h3><div class="folk2">${people.map((m) => `<div class="pp"><span>${esc(m.name)}</span><b>${coins(m.money)}</b></div>`).join('')}</div></aside>${CREDIT}</div>`;
+    on('[data-sel]', (b) => { sel = b.dataset.sel; draw(); wrap.querySelector(`[data-sel="${CSS.escape(sel)}"]`)?.focus({ preventScroll: true }); if (innerWidth <= 800) wrap.querySelector('.sel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    on('[data-pg]', (b) => { pg += +b.dataset.pg; sel = ''; draw(); });
     on('[data-enter]', (b) => {
       if (!confirm('เข้าตลาดมืด?\nเข้าแล้วต้องซื้อของอย่างน้อย 1 ชิ้นถึงจะออกได้ เงินอาจติดลบ')) return;
       act(b, () => api.rpc('dark_enter', { cid: char.id }));
     });
     on('[data-buy]', (b) => {
-      const e = byId(b.dataset.buy);
+      const e = byId(sel);
       if (!confirm(`${e.data.ask === '1' ? 'ขอซื้อ' : 'ซื้อ'} "${e.name}" ราคา ${coins(copper(e.data, 'p'))}?`)) return;
       act(b, async () => {
         const r = await api.rpc('shop_buy', { cid: char.id, iid: e.id });
@@ -77,21 +85,22 @@ export async function renderPlayer({ ctx, alive, go, id }) {
     const full = bag.length >= slots;
     const fee = rules.darkFee || 0;
     const canLeave = bought || full || !rules.darkOpen;
-    wrap.innerHTML = `<div class="stop"><button type="button" class="sbtn" data-leave ${canLeave ? '' : 'disabled'}>← ออกจากตลาดมืด</button><h1>ตลาดมืด</h1>
-        <div class="pills"><span class="g">เงินของฉัน ${coins(money)}</span></div></div>
-      <p class="warn" role="status">${canLeave ? (bought ? 'ซื้อของแล้ว กดออกได้' : 'ซื้อต่อไม่ได้ กดออกได้') : 'คำเตือน: ต้องซื้อของอย่างน้อย 1 ชิ้นถึงจะออกได้ เงินไม่พอก็ซื้อได้ แต่เงินจะติดลบ'}</p>
-      <div class="floor">
-        <div class="shelves"><div class="goods">${stock.map((x, i) => `<article class="good ${x.dark ? 'cursed' : ''}">${thumb(byId(x.id))}<b>${esc(x.name)}</b><small>${x.dark ? esc(line(byId(x.id))) : 'ของร้านปกติ · ราคา 2 เท่า'}</small><span class="price">${coins(x.price)}</span>
-            <button type="button" data-take="${i}" ${x.sold || full || !rules.darkOpen ? 'disabled' : ''}>${x.sold ? 'ซื้อแล้ว' : full ? 'กระเป๋าเต็ม' : money < x.price ? 'ซื้อ (ติดลบ)' : 'ซื้อ'}</button></article>`).join('')}</div>
-          <button type="button" class="reroll" data-reroll ${!rules.darkOpen || money < fee ? 'disabled' : ''}>สุ่มใหม่ (เสีย ${coins(fee)})</button></div>
-        <aside>${bagPanel(bag, slots)}<small>กระเป๋าเต็มหรือเงินติดลบ เข้าตลาดมืดครั้งต่อไปไม่ได้</small></aside>
-      </div>`;
+    const cells = stock.map((x, i) => ({ key: String(i), name: x.name, price: coins(x.price), style: art(byId(x.id), x.name), off: x.sold, note: x.dark ? line(byId(x.id)) : 'ของร้านปกติ ราคา 2 เท่า',
+      why: x.sold ? 'ซื้อแล้ว' : full ? 'กระเป๋าเต็ม' : rules.darkOpen ? '' : 'ตลาดมืดปิดแล้ว', act: money < x.price ? 'ซื้อ (เงินจะติดลบ)' : 'ซื้อ' }));
+    const x = cells.find((c) => c.key === sel) || cells[0];
+    sel = x?.key || '';
+    wrap.innerHTML = `<div class="stage"><header><button type="button" class="ln" data-leave ${canLeave ? '' : 'disabled'}>${canLeave ? '← ออกจากตลาดมืด' : 'ยังออกไม่ได้'}</button><h1>ตลาดมืด</h1>${purse(money)}</header>
+      <div role="status" class="dwarn">${canLeave ? (bought ? 'ซื้อของแล้ว กดออกได้' : 'ซื้อต่อไม่ได้ กดออกได้') : 'ต้องซื้อของอย่างน้อย 1 ชิ้นถึงจะออกได้ เงินไม่พอก็ซื้อได้ แต่เงินจะติดลบ'}</div>
+      <main class="cab">${cabinet(cells, sel, Math.max(1, Math.ceil(cells.length / 4)))}</main>
+      <div class="dreroll"><button type="button" class="buy" data-reroll ${!rules.darkOpen || money < fee ? 'disabled' : ''}>สุ่มใหม่ (เสีย ${coins(fee)})</button></div>
+      <aside class="slipnote" data-paper>${chosen(x)}${bagPanel(bag, slots, byId)}<small>กระเป๋าเต็มหรือเงินติดลบ เข้าตลาดมืดครั้งต่อไปไม่ได้</small></aside>${CREDIT}</div>`;
+    on('[data-sel]', (b) => { sel = b.dataset.sel; draw(); wrap.querySelector(`[data-sel="${sel}"]`)?.focus({ preventScroll: true }); if (innerWidth <= 800) wrap.querySelector('.sel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     on('[data-leave]', (b) => act(b, () => api.rpc('dark_leave', { cid: char.id })));
     on('[data-reroll]', (b) => act(b, () => api.rpc('dark_reroll', { cid: char.id })));
-    on('[data-take]', (b) => {
-      const x = stock[+b.dataset.take];
+    on('[data-buy]', (b) => {
+      const x = stock[+sel];
       if (!confirm(`ซื้อ "${x.name}" ราคา ${coins(x.price)}?${money < x.price ? `\nเงินจะติดลบเป็น ${coins(money - x.price)}` : ''}`)) return;
-      act(b, () => api.rpc('dark_buy', { cid: char.id, n: +b.dataset.take }));
+      act(b, () => api.rpc('dark_buy', { cid: char.id, n: +sel }));
     });
   };
 
@@ -101,11 +110,12 @@ export async function renderPlayer({ ctx, alive, go, id }) {
 }
 
 export async function renderDm({ alive, id }) {
-  const root = fullScreen('shop dmshop', '<div class="wrap"></div>');
-  const wrap = root.querySelector('.wrap');
   const [room, cats, entries, chars] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id)]);
   if (!alive()) return;
+  const root = page('shopx');
+  const wrap = root.querySelector('.wrap');
   const rules = parseRules(room.rules);
+  dress(root, rules.theme, worldBook({ id, name: room.name, book: rules.book, theme: rules.theme }));
   const itemCat = cats.find((c) => c.kind === 'item');
   const edit = (e) => `#/room/${id}/add?from=shop&cat=${e.category_id}&entry=${e.id}`;
   const add = (extra = '') => (itemCat ? `#/room/${id}/add?from=shop&cat=${itemCat.id}${extra}` : '');
@@ -118,39 +128,25 @@ export async function renderDm({ alive, id }) {
     const givers = [...ofKind(entries, cats, 'race'), ...ofKind(entries, cats, 'class')];
     const who = (d) => (d.who === 'level' ? `เลเวล ${d.whoLevel || 1}+` : d.who ? `${(d.whoList || []).map(name).filter(Boolean).join(', ') || '?'}เท่านั้น` : 'ทุกคน');
     const price = (e) => (copper(e.data, 'p') ? coins(copper(e.data, 'p')) : 'ยังไม่ตั้งราคา (ไม่ขาย)');
-    wrap.innerHTML = `${ribbons(id, true)}
-      <div class="stop"><a class="sbtn" href="#/room/${id}">← ห้อง DM</a><h1>ร้านค้า (หน้าของ DM)</h1>
-        <button type="button" class="sbtn ${rules.shopOpen ? 'yes' : 'no'}" data-open="shopOpen">${rules.shopOpen ? 'ร้านเปิดอยู่ (กดเพื่อปิด)' : 'ร้านปิดอยู่ (กดเพื่อเปิด)'}</button></div>
-      <div class="floor">
-        <section class="card grow">
-          <div class="chead"><b class="big">ของในร้าน (ดึงจากหมวดไอเทม)</b>${itemCat ? `<a class="sbtn red" href="${add()}">+ เพิ่มของ</a>` : ''}</div>
-          ${itemCat ? '' : '<p>ยังไม่มีหมวดไอเทมในโลกนี้</p>'}
-          <div class="tbl"><table><thead><tr><th>ชื่อ</th><th>ราคา</th><th>วิธีซื้อ</th><th>ใครซื้อได้</th></tr></thead>
-            <tbody>${normal.map((e) => `<tr><td><a href="${edit(e)}">${esc(e.name)}</a>${e.visible ? '' : ' <small>(ซ่อนอยู่)</small>'}</td><td>${price(e)}</td>
-              <td><button type="button" class="sbtn ${e.data.ask === '1' ? 'gold' : ''}" data-ask="${e.id}">${e.data.ask === '1' ? 'ต้องรอ DM' : 'ซื้อได้เลย'}</button></td><td><a class="sbtn" href="${edit(e)}">${esc(who(e.data))}</a></td></tr>`).join('') || '<tr><td colspan="4">ยังไม่มีของ</td></tr>'}</tbody></table></div>
-          <b>ของฟรีและเงินเริ่มต้นตามคลาส/เผ่า</b> <small>(ได้ตอนสร้างตัวละครใหม่)</small>
-          ${givers.map((e) => `<div class="giver"><b>${esc(e.name)}</b><span>เงินเริ่ม ${coins(copper(e.data, 'm'))} · ของฟรี: ${esc((e.data.gear || []).map(name).filter(Boolean).join(', ') || 'ไม่มี')}</span><a class="sbtn" href="${edit(e)}">แก้</a></div>`).join('') || '<p>ยังไม่มีเผ่าหรือคลาส</p>'}
-        </section>
-        <div class="col">
-          <section class="card"><b class="big">เงินของแต่ละคน</b>
-            ${chars.filter((c) => !c.is_npc).map((c) => `<div class="wal"><b>${esc(c.name)}</b><span>${coins(c.picks.money || 0)}</span></div>`).join('') || '<p>ยังไม่มีตัวละคร</p>'}
-            <a class="sbtn" href="#/room/${id}/books">เพิ่ม/ลดเงิน: เปิดสมุดผู้เล่น</a></section>
-          <section class="card night">
-            <div class="chead"><b class="big">ตลาดมืด</b><button type="button" class="sbtn ${rules.darkOpen ? 'yes' : 'no'}" data-open="darkOpen">${rules.darkOpen ? 'เปิดอยู่ (กดเพื่อปิด)' : 'ปิดอยู่ (กดเพื่อเปิด)'}</button></div>
-            <div class="wal"><span>ค่าสุ่มใหม่</span><span class="step"><button type="button" class="sbtn" data-fee="-100" aria-label="ลดค่าสุ่ม">−</button><b>${coins(rules.darkFee ?? 500)}</b><button type="button" class="sbtn" data-fee="100" aria-label="เพิ่มค่าสุ่ม">+</button></span></div>
-            <b>ความอวยพรจากพระเจ้า</b>
-            ${dark.map((e) => `<div class="wal"><a href="${edit(e)}">${esc(e.name)} <small>${esc(line(e))}</small></a><span>${price(e)}</span></div>`).join('') || '<p>ยังไม่มีของมืด</p>'}
-            ${itemCat ? `<a class="sbtn" href="${add('&dark=1')}">+ เพิ่มของมืด</a>` : ''}
-            <small>ของในร้านปกติที่โผล่ในตลาดมืด ราคา 2 เท่าให้เอง</small></section>
-        </div>
-      </div>`;
+    const waiting = chars.reduce((n, c) => n + (c.picks.orders?.length || 0), 0);
+    const top = wrap.querySelector('.ledger')?.scrollTop || 0;
+    wrap.innerHTML = `<div class="stage"><header><a class="ln" href="#/room/${id}">← ห้อง DM</a><h1>ร้านค้าของ ${esc(room.name)}</h1><span class="end">${rules.shopOpen ? 'ร้านเปิดอยู่' : 'ร้านปิดอยู่'}</span><button type="button" class="ln" data-open="shopOpen">${rules.shopOpen ? 'ปิดร้าน' : 'เปิดร้าน'}</button></header>
+      <main class="slipnote book" data-paper>
+        <div class="lh"><h2>สมุดบัญชีของในร้าน</h2>${itemCat ? `<a class="ln" href="${add()}">+ เพิ่มของ</a>` : ''}</div>
+        <div class="lr hd"><span></span><span>ของ</span><span>ราคา</span><span>วิธีซื้อ</span><span>ใครซื้อได้</span><span></span></div>
+        <div class="ledger">${normal.map((e) => `<div class="lr"><i style="${art(e)}"></i><b>${esc(e.name)}${e.visible ? '' : ' <small>(ซ่อนอยู่)</small>'}</b><span>${price(e)}</span><button type="button" class="ln ${e.data.ask === '1' ? 'wait' : ''}" data-ask="${e.id}">${e.data.ask === '1' ? 'ต้องรอ DM' : 'ซื้อได้เลย'}</button><span>${esc(who(e.data))}</span><a class="ln" href="${edit(e)}">แก้</a></div>`).join('') || `<p>${itemCat ? 'ยังไม่มีของ กด + เพิ่มของ' : 'ยังไม่มีหมวดไอเทมในโลกนี้'}</p>`}
+          <h3>เงินและของเริ่มต้น <small>(ได้ตอนสร้างตัวละครใหม่)</small></h3>${givers.map((e) => `<div class="gv"><b>${esc(e.name)}</b><span>เงินเริ่ม ${coins(copper(e.data, 'm'))} · ของฟรี: ${esc((e.data.gear || []).map(name).filter(Boolean).join(', ') || 'ไม่มี')}</span><a class="ln" href="${edit(e)}">แก้</a></div>`).join('') || '<p>ยังไม่มีเผ่าหรือคลาส</p>'}</div>
+      </main>
+      <aside class="slipnote cash" data-paper><h2>เงินของแต่ละคน</h2><div class="folk2">${chars.filter((c) => !c.is_npc).map((c) => `<div class="pp"><span>${esc(c.name)}</span><b>${coins(c.picks.money || 0)}</b></div>`).join('') || '<p>ยังไม่มีตัวละคร</p>'}</div>
+        <a class="ln" href="#/room/${id}/books">ให้เงินหรือหักเงินที่สมุดผู้เล่น</a>${waiting ? `<a class="ln wait" href="#/room/${id}">มีคำขอซื้อรออยู่ ${waiting} รายการ</a>` : ''}</aside>
+      <aside class="curtain"><div class="lh"><h2>ตลาดมืด</h2><button type="button" class="ln" data-open="darkOpen">${rules.darkOpen ? 'ปิดตลาดมืด' : 'เปิดตลาดมืด'}</button></div>
+        <div>${rules.darkOpen ? 'เปิดอยู่ ผู้เล่นเข้าได้จากหน้าร้าน' : 'ปิดอยู่'}</div>
+        <div class="fee"><span>ค่าสุ่มใหม่</span><button type="button" class="ln" data-fee="-100" aria-label="ลดค่าสุ่ม">−</button><b>${coins(rules.darkFee ?? 500)}</b><button type="button" class="ln" data-fee="100" aria-label="เพิ่มค่าสุ่ม">+</button></div>
+        <div class="folk2">${dark.map((e) => `<div class="pp"><i style="${art(e)}"></i><a href="${edit(e)}">${esc(e.name)}</a><b>${price(e)}</b></div>`).join('') || '<p>ยังไม่มีของมืด</p>'}</div>
+        <small>ของร้านปกติที่โผล่ในตลาดมืด คิดราคา 2 เท่าให้เอง</small>${itemCat ? `<a class="ln" href="${add('&dark=1')}">+ เพิ่มของมืด</a>` : ''}</aside>${CREDIT}</div>`;
+    wrap.querySelector('.ledger').scrollTop = top;
     const on = (sel, fn) => wrap.querySelectorAll(sel).forEach((n) => n.addEventListener('click', () => busy(n, async () => { await fn(n); draw(); })));
-    // อ่านกฎล่าสุดก่อนเขียน จะได้ไม่ทับที่แก้จากหน้าอื่น
-    const setRules = async (patch) => {
-      const fresh = (await api.getRoom(id)).rules || {};
-      await api.updateRoom(id, { rules: { darkFee: 500, ...fresh, ...patch } });
-      Object.assign(rules, { darkFee: 500, ...fresh, ...patch });
-    };
+    const setRules = async (patch) => { Object.assign(rules, await api.patchRules(id, { darkFee: rules.darkFee ?? 500, ...patch })); };
     on('[data-open]', (b) => setRules({ [b.dataset.open]: !rules[b.dataset.open] }));
     on('[data-fee]', (b) => setRules({ darkFee: Math.max(0, (rules.darkFee ?? 500) + +b.dataset.fee) }));
     on('[data-ask]', async (b) => {

@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { fullScreen } from './ui.js';
 
-const HTML = `<div style="position:relative;width:1280px;height:820px;overflow:hidden;background:radial-gradient(ellipse at 55% 48%,#302e89,#080b2a 72%,#04051b);color:#f6ecd2;font-family:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;font-size:16px;line-height:1.5">
+const HTML = `<div style="position:relative;width:1280px;height:820px;overflow:hidden;background:radial-gradient(ellipse at 55% 48%,#302e89,#080b2a 72%,#04051b);color:#f6ecd2;font-family:'Taviraj','Noto Sans Thai',sans-serif;font-size:16px;line-height:1.5">
 <div data-setScene style="position:absolute;left:-46px;top:0;width:1457px;height:820px;transform-origin:50.06% 49.1%">
 <img src="img/portal.webp" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%">
 <svg style="position:absolute;left:0;top:0;width:100%;height:100%" viewBox="0 0 1672 941" aria-hidden="true">

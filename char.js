@@ -1,5 +1,6 @@
 // กฎสร้างตัวละคร (ฟังก์ชันล้วน ทดสอบด้วย node ได้)
 import { loadStats } from './logic.js';
+import { pastBonus, pastLack } from './past.js';
 
 const num = (v) => Number(v) || 0;
 // ผลของข้อความเผ่าที่ DM ตั้ง (ต่อท้ายด้วยตัวเลข)
@@ -54,7 +55,7 @@ export function build(p, { cats, entries, rules }) {
       .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0);
     const fxOf = (list) => list.reduce((n, t) => n + (t.fx === s.name ? num(t.n) : 0), 0);
     // บอกที่มาของโบนัส จะได้รู้ว่าบวก/ลบมาจากไหน
-    const from = [['เผ่า', own([race, sub]) + fxOf(traitList)], ['คลาส', own([cls, ...special])], ['เลเวล', fxOf(lvAdds)]].filter(([, n]) => n);
+    const from = [['เผ่า', own([race, sub]) + fxOf(traitList)], ['คลาส', own([cls, ...special])], ['เลเวล', fxOf(lvAdds)], ['ประวัติ', pastBonus(rules, p, s.name)]].filter(([, n]) => n);
     const bonus = from.reduce((n, [, v]) => n + v, 0);
     return { ...s, base, bonus, from, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
   });
@@ -63,12 +64,12 @@ export function build(p, { cats, entries, rules }) {
   // เลือดบวก CON และ AC บวก DEX เสมอ คลาส/เผ่าเพิ่มพิเศษได้ตามที่ DM ตั้ง
   const modOf = (n) => stats.find((s) => s.name === n)?.mod || 0;
   const acPlus = cls?.data?.acPlus === 'DEX' ? 0 : modOf(cls?.data?.acPlus);
-  const ac = (num(cls?.data?.ac) || 10) + modOf('DEX') + acPlus + fx('ac');
+  const ac = (num(cls?.data?.ac) || 10) + modOf('DEX') + acPlus + fx('ac') + pastBonus(rules, p, 'ac');
   const die = num(cls?.data?.die) || 8;
   const hpBase = num(rules.hpBase) || die;
   // เลเวล 1 ได้ค่าตั้งต้นเต็ม เลเวลถัดไปได้ค่าเฉลี่ยของเต๋า บวก CON ทุกเลเวล
   const mod = modOf('CON');
-  const hp = cls ? Math.max(level, hpBase + mod + (level - 1) * (die / 2 + 1 + mod)) + fx('hp') + fx('hplv') * level : 0;
+  const hp = cls ? Math.max(level, hpBase + mod + (level - 1) * (die / 2 + 1 + mod)) + fx('hp') + fx('hplv') * level + pastBonus(rules, p, 'hp') : 0;
 
   const profAll = of('prof');
   const autoProfs = [...new Set(sources.flatMap((e) => e.data?.profs || []))].map(by).filter(Boolean);
@@ -127,12 +128,12 @@ export function prune(p, data) {
 }
 
 // สิ่งที่ยังขาดก่อนบันทึก
-export function missing(p, name, icon, b) {
+export function missing(p, name, icon, b, rules) {
   const short = (kind, n) => (p[kind] || []).length < n;
   return [
     !name.trim() && 'ชื่อตัวละคร', !icon && 'รูปตัวละคร', !b.race && 'เผ่า', b.subs.length && !b.sub && 'เผ่าย่อย', !b.cls && 'คลาส',
     short('special', b.specialCount) && 'คลาสพิเศษ', short('profs', b.profCount) && 'ทักษะ',
-    short('skills', b.skillCount) && 'สกิล', short('spells', b.spellCount) && 'เวท',
+    short('skills', b.skillCount) && 'สกิล', short('spells', b.spellCount) && 'เวท', ...pastLack(rules, p),
   ].filter(Boolean);
 }
 

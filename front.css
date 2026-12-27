@@ -1,6 +1,6 @@
 
 #front a{text-decoration:none;color:inherit}
-#front.moon button{font-family:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif}
+#front.moon button{font-family:'Taviraj','Noto Sans Thai',sans-serif}
 #front .lids{opacity:0;animation:blink 4s infinite}
 @keyframes blink{0%,44%,49%,100%{opacity:0}45%,48%{opacity:1}}
 #front .fog{animation:drift 18s ease-in-out infinite alternate}
@@ -13,7 +13,7 @@
 
 /* กรอบเต็มจอของหน้าล็อกอินกับหน้าดวงจันทร์ */
 body{margin:0;background:#211008}
-#front{position:fixed;inset:0;z-index:10;overflow:hidden;color:#f6ecd2;font-family:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;font-size:16px;line-height:1.5}
+#front{position:fixed;inset:0;z-index:10;overflow:hidden;color:#f6ecd2;font-family:'Taviraj','Noto Sans Thai',sans-serif;font-size:16px;line-height:1.5}
 #front [hidden]{display:none!important}
 #front.moon{background:#04051b}
 #front .stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
@@ -21,18 +21,18 @@ body{margin:0;background:#211008}
 #front.login .ff{position:fixed!important}
 #front .shade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(31,19,11,.4),rgba(31,19,11,.62));pointer-events:none}
 #front .wrap{position:relative;min-height:100%;box-sizing:border-box;padding:110px max(20px,5vw) 30px;display:flex;flex-wrap:wrap;gap:30px;align-items:center;justify-content:space-between}
-#front header{position:absolute;left:max(20px,4vw);top:22px;display:flex;align-items:center;gap:12px;font:700 24px 'Prompt',sans-serif}
+#front header{position:absolute;left:max(20px,4vw);top:22px;display:flex;align-items:center;gap:12px;font:700 24px 'Chonburi',sans-serif}
 #front .hero{flex:1 1 320px;max-width:480px}
-#front .hero h1{margin:8px 0;font:700 clamp(36px,5vw,61px)/1.2 'Prompt',sans-serif;color:inherit;text-align:left}
+#front .hero h1{margin:8px 0;font:700 clamp(36px,5vw,61px)/1.2 'Chonburi',sans-serif;color:inherit;text-align:left}
 #front .hero p{margin:0;font-size:18px}
-#front .kicker{font-family:'Cinzel',sans-serif;letter-spacing:.14em;font-size:15px;color:#e8c77f}
+#front .kicker{font-family:'Chonburi',sans-serif;letter-spacing:.14em;font-size:15px;color:#e8c77f}
 #front .paper{flex:0 1 440px;width:100%;box-sizing:border-box;padding:30px 32px 24px;background:url(img/paper.webp) center/100% 100%,#efd6a7;border:3px solid #1f130b;box-shadow:inset 0 0 50px rgba(110,70,20,.35),5px 6px 0 rgba(0,0,0,.45);color:#2b1d12}
 #front .paper form,#front .paper label{display:flex;flex-direction:column}
 #front .paper form{gap:14px;margin:14px 0 0}
 #front .paper label{gap:4px;font-weight:600}
-#front .paper input{font:16px 'IBM Plex Sans Thai',sans-serif;height:46px;box-sizing:border-box;width:100%;padding:0 12px;border:2px solid #1f130b;border-radius:0;background:#f6ecd2;color:#2b1d12}
+#front .paper input{font:16px 'Taviraj',sans-serif;height:46px;box-sizing:border-box;width:100%;padding:0 12px;border:2px solid #1f130b;border-radius:0;background:#f6ecd2;color:#2b1d12}
 #front .modes{display:flex;gap:6px}
-#front .paper button{font:600 16px 'IBM Plex Sans Thai',sans-serif;min-height:44px;padding:0 20px;border:2px solid #1f130b;border-radius:0;background:#d3bd8a;color:#2b1d12;cursor:pointer}
+#front .paper button{font:600 16px 'Taviraj',sans-serif;min-height:44px;padding:0 20px;border:2px solid #1f130b;border-radius:0;background:#d3bd8a;color:#2b1d12;cursor:pointer}
 #front .paper button.on{background:#921929;color:#f6ecd2;font-weight:700}
 #front .paper button.main{min-height:54px;font-size:19px;font-weight:700;background:#921929;color:#f6ecd2;border-width:3px;box-shadow:inset 0 0 0 2px #d8b36a}
 #front .hint{margin:0;font-size:14px;color:#5a4328}
@@ -42,12 +42,12 @@ body{margin:0;background:#211008}
 /* หน้าโลกของฉัน */
 #front.desk .wrap{display:block;padding:96px max(20px,7vw) 40px}
 #front.desk .who{position:absolute;right:max(20px,4vw);top:20px;display:flex;align-items:center;gap:16px;font-weight:600}
-#front.desk h1{margin:0 0 40px;font:600 34px/1.2 'Prompt',sans-serif;color:#f6ecd2;text-align:left;text-shadow:2px 3px 0 rgba(0,0,0,.5)}
+#front.desk h1{margin:0 0 40px;font:600 34px/1.2 'Chonburi',sans-serif;color:#f6ecd2;text-align:left;text-shadow:2px 3px 0 rgba(0,0,0,.5)}
 #front.desk h1 small{font-size:22px;color:#e6cfa8}
 #front .books{display:flex;flex-wrap:wrap;gap:50px 70px;justify-content:flex-start}
 #front .bk{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;width:270px;height:360px;box-sizing:border-box;padding:0 30px 28px 48px;margin:0;background-size:100% 100%;border-radius:6px 14px 14px 6px;box-shadow:8px 10px 0 rgba(0,0,0,.4);transform:rotate(var(--tilt,-.6deg));text-align:center;text-decoration:none;color:#ffe5a3;transition:transform .25s ease-out,filter .25s ease-out}
 #front .bk:hover,#front .bk:focus-visible{transform:translateY(-10px);filter:drop-shadow(0 0 8px rgba(255,236,190,.75)) drop-shadow(0 0 24px rgba(255,190,90,.85))}
-#front .bk b{align-self:stretch;padding:8px 6px;background:rgba(31,14,8,.82);border:1px solid #d8b36a;font:600 16px/1.3 'Prompt',sans-serif;overflow-wrap:anywhere}
+#front .bk b{align-self:stretch;padding:8px 6px;background:rgba(31,14,8,.82);border:1px solid #d8b36a;font:600 16px/1.3 'Chonburi',sans-serif;overflow-wrap:anywhere}
 #front .bk span{font-size:13px;font-weight:600;padding:1px 10px;border-radius:11px;background:rgba(31,14,8,.82);border:1px solid #d8b36a}
 #front .bk .art{position:absolute;left:22.7%;top:4.3%;width:63%;height:87.7%;object-fit:contain;pointer-events:none}
 #front .bk b,#front .bk span{position:relative}
@@ -61,13 +61,13 @@ body{margin:0;background:#211008}
 #front .add .open span{background:none;border:0;font-weight:400;font-size:14px;color:#e6cfa8}
 #front .add .fill{align-self:stretch;display:flex;flex-direction:column;gap:12px}
 #front .add label{display:flex;flex-direction:column;gap:6px;font-weight:600}
-#front .add input{font:16px 'IBM Plex Sans Thai',sans-serif;height:46px;width:100%;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;background:#f6ecd2;color:#2b1d12}
-#front button.ghost{font:600 15px 'IBM Plex Sans Thai',sans-serif;min-height:44px;padding:0 16px;border:2px solid #d8b36a;border-radius:0;background:rgba(31,19,11,.75);color:#f6ecd2;cursor:pointer;box-shadow:none}
+#front .add input{font:16px 'Taviraj',sans-serif;height:46px;width:100%;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;background:#f6ecd2;color:#2b1d12}
+#front button.ghost{font:600 15px 'Taviraj',sans-serif;min-height:44px;padding:0 16px;border:2px solid #d8b36a;border-radius:0;background:rgba(31,19,11,.75);color:#f6ecd2;cursor:pointer;box-shadow:none}
 #front .switch{margin-top:56px}
 @media (max-width:700px){#front.desk .who{left:20px;right:auto;top:64px}#front.desk .wrap{padding-top:130px}}
 
 /* ปุ่ม ข้อความ และกระดานของหน้า DM */
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:90vw;background:#2b1d12;color:#f6ecd2;border:2px solid #d8b36a;padding:10px 18px;font:600 15px 'IBM Plex Sans Thai',sans-serif}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:90vw;background:#2b1d12;color:#f6ecd2;border:2px solid #d8b36a;padding:10px 18px;font:600 15px 'Taviraj',sans-serif}
 .toast.bad{background:#5b1a12}
 #front a.ghost{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 18px;border:2px solid #d8b36a;background:rgba(31,19,11,.8);color:#f6ecd2;font-weight:600}
 #front .enter{position:absolute;right:max(20px,4vw);top:20px}
@@ -80,7 +80,7 @@ body{margin:0;background:#211008}
 #front.desk:not(.worlds):not(.landing) .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:28px;padding:20px max(16px,3vw) 40px}
 #front.desk aside{width:262px;display:flex;flex-direction:column;gap:18px}
 #front .worldcard,#front .note{box-sizing:border-box;padding:10px;background:#f1e6c8;border:2px solid #8a6f45;box-shadow:4px 6px 0 rgba(0,0,0,.4);color:#2b1d12}
-#front .worldcard h2{margin:8px 0;font:600 21px/1.2 'Prompt',sans-serif;text-align:center;overflow-wrap:anywhere}
+#front .worldcard h2{margin:8px 0;font:600 21px/1.2 'Chonburi',sans-serif;text-align:center;overflow-wrap:anywhere}
 #front .pic{display:block;width:100%;height:150px;padding:0;background:#3a0a10;border:2px solid #d8b36a;color:#e6cfa8;cursor:pointer;overflow:hidden}
 #front .pic img{width:100%;height:100%;object-fit:cover}
 #front .invite{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -89,15 +89,15 @@ body{margin:0;background:#211008}
 #front .note .row{padding:8px 10px;background:#faf3df;border:2px solid #b9a373;font-size:14px}
 #front .board{flex:1 1 560px;max-width:900px;min-width:0;box-sizing:border-box;padding:22px 26px;background:url(img/paper.webp) center/100% 100%,#efd6a7;border:3px solid #1f130b;box-shadow:6px 8px 0 rgba(0,0,0,.4);color:#2b1d12;display:flex;flex-direction:column;gap:14px}
 #front .board.narrow{flex-basis:100%;max-width:700px}
-#front .board h1{margin:0;text-shadow:none;font:600 28px/1.2 'Prompt',sans-serif;color:#2b1d12;text-align:left;overflow-wrap:anywhere}
-#front .kicker{font-family:'Cinzel',sans-serif;letter-spacing:.2em;font-size:13px}
+#front .board h1{margin:0;text-shadow:none;font:600 28px/1.2 'Chonburi',sans-serif;color:#2b1d12;text-align:left;overflow-wrap:anywhere}
+#front .kicker{font-family:'Chonburi',sans-serif;letter-spacing:.2em;font-size:13px}
 #front .board .kicker,#front .muted{color:#5a4328}
 #front .muted{margin:0;font-size:13px}
 #front .head,#front .tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 #front .split{display:flex;flex-wrap:wrap;gap:20px}
 #front .cats{width:190px;display:flex;flex-direction:column;gap:8px}
 #front .list{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px}
-#front .board button,#front .board .small,#front .board .main,#front .worldcard .small{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;box-sizing:border-box;padding:0 14px;border:2px solid #1f130b;border-radius:0;background:#ddd0ae;color:#2b1d12;font:700 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .board button,#front .board .small,#front .board .main,#front .worldcard .small{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;box-sizing:border-box;padding:0 14px;border:2px solid #1f130b;border-radius:0;background:#ddd0ae;color:#2b1d12;font:700 14px 'Taviraj',sans-serif;cursor:pointer}
 #front .board button.on,#front .board .main{background:#921929;color:#f6ecd2}
 #front .board .danger{background:#e6b9b0;color:#5a1a12}
 #front .board .dash{border:2px dashed #8a6f45;background:transparent;color:#5a4328}
@@ -106,14 +106,14 @@ body{margin:0;background:#211008}
 #front .cats button{justify-content:space-between;min-height:50px}
 #front .big{font-size:22px}
 #front .entry{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;border:2px solid #b9a373;border-radius:14px 6px 6px 14px;background:#faf2dc}
-#front .entry i{font:600 26px 'Cinzel',serif;color:#921929;min-width:30px;text-align:center}
+#front .entry i{font:600 26px 'Chonburi',serif;color:#921929;min-width:30px;text-align:center}
 #front .entry div{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
 #front .entry b,#front .entry small{display:block}
 #front .entry img,#front .thumb{width:52px;height:52px;object-fit:contain;border:2px solid #8a6f45}
 #front .rules{display:flex;flex-direction:column;gap:10px}
 #front .rules>label,#front .checks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:700;font-size:15px}
 #front .rules>label>span,#front .checks>span{width:190px}
-#front .rules input:not([type=checkbox]),#front .rules select,#front .rules textarea{flex:1 1 180px;min-width:0;box-sizing:border-box;min-height:40px;padding:6px 10px;border:2px solid #1f130b;border-radius:0;background:#faf3df;color:#2b1d12;font:15px 'IBM Plex Sans Thai',sans-serif}
+#front .rules input:not([type=checkbox]),#front .rules select,#front .rules textarea{flex:1 1 180px;min-width:0;box-sizing:border-box;min-height:40px;padding:6px 10px;border:2px solid #1f130b;border-radius:0;background:#faf3df;color:#2b1d12;font:15px 'Taviraj',sans-serif}
 #front .checks>div{flex:1 1 180px;display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:400}
 #front .levels{display:grid;grid-template-columns:70px repeat(2,minmax(0,1fr));gap:8px;align-items:center;font-size:13px}
 #front .levels input{width:100%}
@@ -163,8 +163,8 @@ body{margin:0;background:#211008}
 #front .storybar{align-self:stretch;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 #front .spread{position:relative;width:min(1040px,100%);aspect-ratio:16/10;display:flex;padding:14px;box-sizing:border-box;background:#7a1420;border:3px solid #2b0f0b;border-radius:12px;box-shadow:10px 14px 0 rgba(0,0,0,.45)}
 #front .spread section{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:24px;background:url(img/paper.webp) center/100% 100%,#efd6a7;color:#2b1d12}
-#front .spread input,#front .spread textarea{box-sizing:border-box;width:100%;border:2px dashed #921929;background:rgba(255,253,242,.7);color:#2b1d12;font:16px 'IBM Plex Sans Thai',sans-serif;padding:6px 10px}
-#front .spread input[data-f=title]{font:600 22px 'Prompt',sans-serif}
+#front .spread input,#front .spread textarea{box-sizing:border-box;width:100%;border:2px dashed #921929;background:rgba(255,253,242,.7);color:#2b1d12;font:16px 'Taviraj',sans-serif;padding:6px 10px}
+#front .spread input[data-f=title]{font:600 22px 'Chonburi',sans-serif}
 #front .spread textarea{flex:1;resize:none;line-height:1.8}
 #front .photo{position:absolute;padding:6px 6px 16px;background:#fffdf5;border:1px solid #cdbf98;box-shadow:3px 5px 0 rgba(0,0,0,.25);cursor:grab;touch-action:none}
 #front .photo img{display:block;width:100%;pointer-events:none}
@@ -213,8 +213,8 @@ body{margin:0;background:#211008}
 #front .char section{overflow:auto;min-height:0}
 #front .char section>*{flex:none}
 #front .char h2,#front .char h3,#front .char p{margin:0}
-#front .char h2{font:600 24px 'Prompt',sans-serif;color:#2b1d12;text-align:left;text-shadow:none}
-#front .char button{min-height:40px;padding:0 14px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:600 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .char h2{font:600 24px 'Chonburi',sans-serif;color:#2b1d12;text-align:left;text-shadow:none}
+#front .char button{min-height:40px;padding:0 14px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:600 14px 'Taviraj',sans-serif;cursor:pointer}
 #front .char button:disabled{opacity:.45;cursor:default}
 #front .char .go{background:#921929;color:#f6ecd2;min-height:48px;font-size:17px}
 #front .char .face{height:170px;padding:0;overflow:hidden;border:2px dashed #8a6f45;background:#faf2dc}
@@ -271,11 +271,11 @@ body{margin:0;background:#211008}
 #front .shead{display:flex;align-items:flex-end;gap:8px}
 #front .shead>div{flex:1}
 #front .shead small{letter-spacing:.14em;color:#5a4328}
-#front .scroll h2{margin:0;font:700 22px 'Prompt',sans-serif}
+#front .scroll h2{margin:0;font:700 22px 'Chonburi',sans-serif}
 #front .scroll label{display:flex;align-items:center;gap:8px}
 #front .scroll label>b{width:100px;flex:none;font-size:13px}
-#front .scroll input,#front .scroll select,#front .scroll textarea,#front .ask input,#front .ask textarea,#front .ask select{box-sizing:border-box;width:100%;min-height:40px;padding:6px 10px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'IBM Plex Sans Thai',sans-serif}
-#front .scroll button{min-height:44px;padding:0 18px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:700 15px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .scroll input,#front .scroll select,#front .scroll textarea,#front .ask input,#front .ask textarea,#front .ask select{box-sizing:border-box;width:100%;min-height:40px;padding:6px 10px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'Taviraj',sans-serif}
+#front .scroll button{min-height:44px;padding:0 18px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:700 15px 'Taviraj',sans-serif;cursor:pointer}
 #front .scroll .go{background:#921929;color:#f6ecd2}
 #front .sent{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed #8a6f45;padding-top:6px;font-size:14px}
 #front .scroll.roll{animation:sgFly .65s cubic-bezier(.5,0,.8,.6) .65s forwards}
@@ -303,7 +303,7 @@ body{margin:0;background:#211008}
 #front.bookstage{overflow:hidden}
 #front.bookstage.story>.wrap{position:absolute;inset:0;display:block;max-width:none;margin:0;padding:0}
 #front .stage{position:absolute;left:50%;top:50%;width:1280px;height:820px;transform:translate(-50%,-50%) scale(var(--k));color:#2b1d12;line-height:1.5}
-#front .stage button{font-family:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif}
+#front .stage button{font-family:'Taviraj','Noto Sans Thai',sans-serif}
 #front .bbar{position:absolute;top:20px;z-index:12;display:flex;align-items:center;min-height:44px;padding:0 18px;background:#1f130b;border:2px solid #d8b36a;color:#f6ecd2;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
 #front .bback{left:36px}
 #front .bcover{right:36px}
@@ -323,7 +323,7 @@ body{margin:0;background:#211008}
 #front .p2{left:260px;top:110px;width:138px;height:146px;border:2px dashed #8a6f45;transform:rotate(4deg)}
 #front .linfo{position:absolute;left:40px;right:40px;top:276px;display:flex;flex-direction:column;gap:8px}
 #front .linfo label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#5a4328}
-#front .linfo input{height:40px;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'IBM Plex Sans Thai',sans-serif}
+#front .linfo input{height:40px;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'Taviraj',sans-serif}
 #front .chips{display:flex;flex-wrap:wrap;gap:6px}
 #front .chips>div{padding:3px 10px;background:#faf3df;border:2px solid #b9a373;font-size:13px}
 #front .chips span{color:#5a4328}
@@ -335,11 +335,11 @@ body{margin:0;background:#211008}
 #front .bstats span{display:block;font-size:12px;color:#5a4328}
 #front .bstats em{display:block;font-size:11px;font-style:normal;color:#2f6b2a}
 #front .bstats b{font-size:24px}
-#front .kick{font-family:'Cinzel',serif;letter-spacing:.2em;font-size:13px;color:#5a4328}
+#front .kick{font-family:'Chonburi',serif;letter-spacing:.2em;font-size:13px;color:#5a4328}
 /* เว้นตรงสันให้สองหน้าห่างจากห่วง */
 #front .bpages>.lp{padding-right:56px}
 #front .bpages>.rp{padding-left:56px}
-#front .rp h2{margin:0;font:600 30px/1.2 'Prompt',sans-serif;color:#2b1d12;text-align:left;text-shadow:none}
+#front .rp h2{margin:0;font:600 30px/1.2 'Chonburi',sans-serif;color:#2b1d12;text-align:left;text-shadow:none}
 #front .help{font-size:13px;color:#5a4328}
 #front .brows{flex:1;min-height:0;overflow:auto;padding-right:6px;display:flex;flex-direction:column;gap:8px}
 #front .brows>*{flex:none}
@@ -397,14 +397,14 @@ body{margin:0;background:#211008}
 #front .cv>div{position:absolute;inset:0;border-radius:8px 14px 14px 8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #front .cv>div:last-child{background:url(img/paper.webp) center/100% 100%,#efd6a7;transform:rotateY(180deg)}
 #front .cv>div>img{position:absolute;inset:0;width:100%;height:100%}
-#front .cv>div>b{position:absolute;left:25%;width:55%;top:38%;text-align:center;font:600 28px/1.25 'Prompt',sans-serif;color:#ffe5a3}
+#front .cv>div>b{position:absolute;left:25%;width:55%;top:38%;text-align:center;font:600 28px/1.25 'Chonburi',sans-serif;color:#ffe5a3}
 #front .lf{right:0;top:0;bottom:0;z-index:8;backface-visibility:hidden;background:url(img/paper.webp) center/100% 100%,#efd6a7;animation:leafOpen 1.7s ease-in-out both}
 #front .open .shell{animation:shellOpen 1.7s ease-in-out both}
 #front .open .lp,#front .open .ring,#front .open .btab,#front .open .ribbon{animation:appear 1.7s linear both}
 #front .pgflip{animation:flip .5s ease-out}
 /* การ์ดรายละเอียด และแต่งปก */
 #front .over{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,7,3,.78)}
-#front .over button{min-height:44px;padding:0 18px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:700 15px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .over button{min-height:44px;padding:0 18px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:700 15px 'Taviraj',sans-serif;cursor:pointer}
 #front .over button.go{background:#921929;color:#f6ecd2}
 #front .over button:disabled{opacity:.45}
 /* การ์ดข้อมูล 2×2 */
@@ -419,22 +419,22 @@ body{margin:0;background:#211008}
 #front .ecard.on{border-color:#2f6b2a;box-shadow:0 0 0 2px #2f6b2a}
 #front .ecard.on header{background:#38792f}
 #front .ecard.off{opacity:.6}
-#front .over button.ebody,#front .ecard .ebody{display:flex;align-items:flex-start;justify-content:flex-start;gap:6px;width:100%;min-height:0;padding:6px 8px;border:0;background:none;color:#2b1d12;text-align:left;font:11px/1.45 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .over button.ebody,#front .ecard .ebody{display:flex;align-items:flex-start;justify-content:flex-start;gap:6px;width:100%;min-height:0;padding:6px 8px;border:0;background:none;color:#2b1d12;text-align:left;font:11px/1.45 'Taviraj',sans-serif;cursor:pointer}
 #front .ebody>img,#front .ebody>.noimg{flex:none;width:62px;height:72px;object-fit:contain}
-#front .ebody>.noimg{display:flex;align-items:center;justify-content:center;background:#e4d3ab;border-radius:6px;font:600 26px 'Prompt',sans-serif;color:#8a6f45}
+#front .ebody>.noimg{display:flex;align-items:center;justify-content:center;background:#e4d3ab;border-radius:6px;font:600 26px 'Chonburi',sans-serif;color:#8a6f45}
 #front .ebody>span:last-child{min-width:0;flex:1}
 #front .edesc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;overflow-wrap:anywhere}
 #front .ebody em{display:inline-block;margin-top:4px;padding:0 8px;border:1px solid #8a6f45;border-radius:20px;background:#efd6a7;font-style:normal}
 #front .ecard footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;margin-top:auto;padding:0 8px 6px}
 #front .emark{font-size:11px;font-weight:700;color:#2f6b2a}
-#front .ecard footer>button{min-height:30px;padding:0 10px;border:2px solid #1f130b;border-radius:6px;background:#ddd0ae;color:#2b1d12;font:700 12px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+#front .ecard footer>button{min-height:30px;padding:0 10px;border:2px solid #1f130b;border-radius:6px;background:#ddd0ae;color:#2b1d12;font:700 12px 'Taviraj',sans-serif;cursor:pointer}
 /* รายละเอียดแบบเปิดหนังสือ */
 #front .ebook{position:relative;display:flex;width:min(860px,100%);height:min(540px,100%);box-sizing:border-box;padding:12px;background:#7a1420;border:3px solid #2b0f0b;border-radius:12px;color:#2b1d12;perspective:1800px;animation:ebookIn .9s ease-in-out both}
 #front .ebook>section{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:url(img/paper.webp) center/100% 100%,#efd6a7;box-shadow:inset 0 0 60px rgba(110,75,30,.35)}
 #front .ebook .el{align-items:center;justify-content:center;padding:20px;animation:appear .9s linear both}
 #front .ebook .el img{max-width:100%;max-height:100%;min-height:0;object-fit:contain}
 #front .ebook .er{padding:18px 8px 8px}
-#front .ebook h3{margin:0;padding:0 16px;font:600 24px 'Prompt',sans-serif;color:#7a1420;text-shadow:none;text-align:left}
+#front .ebook h3{margin:0;padding:0 16px;font:600 24px 'Chonburi',sans-serif;color:#7a1420;text-shadow:none;text-align:left}
 #front .ibody{flex:1;min-height:0;overflow:auto;padding:10px 16px;font-size:14px}
 #front .ifoot{display:flex;justify-content:flex-end;gap:8px;padding:8px 16px}
 #front .elid{position:absolute;left:50%;top:12px;bottom:12px;width:calc(50% - 12px);transform-origin:0 50%;background:#7a1420 url(img/plain-red.webp) center/100% 100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;animation:elid .9s ease-in-out both}
@@ -497,7 +497,7 @@ body{margin:0;background:#211008}
 #front .cbook .art{position:absolute;left:22.7%;top:4.3%;width:63%;height:87.7%;object-fit:contain;display:flex;align-items:center;justify-content:center;text-align:center}
 #front .cbook>span{position:absolute;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;background:rgba(31,14,8,.8);border:1px solid #d8b36a;border-radius:6px;font-size:14px}
 #front .cpanel{width:300px;box-sizing:border-box;padding:24px;background:#efd6a7;border:3px solid #2b0f0b;border-radius:10px;display:flex;flex-direction:column;gap:14px;color:#2b1d12}
-#front .cpanel h2{margin:0;font:600 24px 'Prompt',sans-serif;color:#2b1d12;text-shadow:none}
+#front .cpanel h2{margin:0;font:600 24px 'Chonburi',sans-serif;color:#2b1d12;text-shadow:none}
 /* หน้าผู้เล่น: ทุกอย่างพอดีหน้า */
 #front .p1{top:28px;height:202px}
 #front .p2{top:84px}
@@ -539,7 +539,7 @@ body{margin:0;background:#211008}
 #front .brows .casts{display:flex;align-items:center;gap:6px}
 #front .brows .casts input{width:26px;height:26px;accent-color:#921929}
 #front .brows .traits{margin:0}
-#front .bio{flex:1;min-height:200px;resize:none;box-sizing:border-box;padding:12px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px/1.7 'IBM Plex Sans Thai',sans-serif}
+#front .bio{flex:1;min-height:200px;resize:none;box-sizing:border-box;padding:12px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px/1.7 'Taviraj',sans-serif}
 #front .btab.dm.hist{top:662px;font-size:12px;padding:0 6px 0 10px}
 /* พลิกหน้าเป็นแผ่นกระดาษ */
 #front .leaf{position:absolute;top:0;bottom:0;left:50%;right:0;z-index:5;pointer-events:none;transform-origin:0 50%;background:url(img/paper.webp) center/100% 100%,#efd6a7;box-shadow:inset 0 0 70px rgba(110,75,30,.35),4px 0 14px rgba(0,0,0,.3);animation:turnPage .7s ease-in-out both}
@@ -613,7 +613,7 @@ body{margin:0;background:#211008}
 #front .rules .tfx{align-items:center;flex-wrap:wrap;padding-left:8px;font-size:13px}
 #front .rules .tfx select{flex:0 1 170px!important}
 #front .rules .tfx input.num{width:64px;flex:none}
-#front .find{box-sizing:border-box;width:100%;min-height:40px;padding:6px 12px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'IBM Plex Sans Thai',sans-serif}
+#front .find{box-sizing:border-box;width:100%;min-height:40px;padding:6px 12px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'Taviraj',sans-serif}
 #front .notehead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #front.ringpage .bring{position:relative;height:430px;touch-action:pan-y;user-select:none;cursor:grab}
 #front.ringpage .bring.drag{cursor:grabbing}
@@ -681,99 +681,7 @@ body{margin:0;background:#211008}
 #front .coinin input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;text-align:center}
 #front .pitem{display:flex;justify-content:space-between;align-items:center;gap:8px}
 
-/* ร้านค้า / ตลาดมืด */
-#front.shop{overflow:auto;background:#2a160b;color:#f6ecd2}
-#front.shop.dark{background:#160a1f}
-#front.shop .wrap{display:block;padding:0 0 24px;min-height:100%}
-#front .awning{height:34px;background:repeating-linear-gradient(90deg,#8a1c2b 0 64px,#f1e6c8 64px 128px);border-bottom:4px solid #1f130b}
-#front .stop{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 28px}
-#front .stop h1{margin:0;font:700 28px 'Prompt',sans-serif}
-#front.shop.dark .stop h1{color:#d9b8ff}
-#front .sbtn,#front.shop .good button,#front .reroll{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid #1f130b;border-radius:8px;background:#e6d5a8;color:#2b1d12;font:700 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer;text-align:center}
-#front.shop button:disabled{cursor:default;background:#c9bda0;color:#3d3226}
-#front.shop button:focus-visible,#front.shop a:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
-#front .sbtn.night{background:#3b1457;color:#f6ecd2;border-color:#c9a0ff}
-#front .sbtn.yes{background:#8ee0ae}
-#front .sbtn.no{background:#e9b0a8}
-#front .sbtn.gold{background:#f2c230}
-#front .sbtn.red{background:#921929;color:#fff6e0}
-#front .pills{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
-#front .pills span{border-radius:20px;padding:6px 16px;font-weight:700;color:#2b1d12;background:#f2c230}
-#front .pills .s{background:#d9dde3}
-#front .pills .c{background:#d9905c}
-#front .floor{display:flex;align-items:flex-start;gap:20px;padding:0 28px}
-#front .shelves{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px}
-#front .goods{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 14px}
-#front .good{display:flex;flex-direction:column;gap:6px;padding:10px;background:#f3e6c8;color:#2b1d12;border:3px solid #1f130b;border-radius:10px;box-shadow:0 14px 0 -1px #8a5a2b;overflow-wrap:anywhere}
-#front .good>img,#front .good>.noimg{width:100%;height:96px;object-fit:contain;background:#e3d2a6;border-radius:8px}
-#front .good>.noimg{display:flex;align-items:center;justify-content:center;color:#5a4328}
-#front .good>b{font-size:17px}
-#front .good>small{font-size:13px;color:#5a4328;min-height:20px}
-#front .good .price{margin-top:auto;font-weight:700}
-#front.shop.dark .good{background:#2a1a33;color:#f6ecd2;border-color:#6b4a82;box-shadow:none}
-#front.shop.dark .good.cursed{background:#3b1457;border-color:#f2c230}
-#front.shop.dark .good>small{color:#e6d9ee}
-#front.shop.dark .good>img,#front.shop.dark .good>.noimg{background:#160a1f;color:#d9b8ff}
-#front.shop .reroll{background:#c9a0ff;font-size:17px;padding:0 36px;min-height:56px}
-#front .floor aside{flex:0 0 250px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;background:#4a2a16;border:3px solid #1f130b;border-radius:12px}
-#front.shop.dark aside{background:#24102f;border-color:#c9a0ff}
-#front .big{font-size:19px}
-#front .slot{min-height:64px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 8px;border:2px dashed #d8b36a;border-radius:10px}
-#front.shop.dark .slot{border-color:#c9a0ff}
-#front .people{margin-top:14px;border-top:1px solid #d8b36a;padding-top:10px}
-#front .people div{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:14px}
-#front .warn{margin:0 28px 18px;padding:10px 20px;background:#5c0d18;border:2px solid #ff9aa2;border-radius:10px;font-weight:700}
-#front .closed{margin:40px 0;font-size:18px}
-#front .card{box-sizing:border-box;background:#f3e6c8;color:#2b1d12;border-radius:12px;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
-#front .card.night{background:#24102f;color:#f6ecd2;border:2px solid #c9a0ff}
-#front .card a:not(.sbtn){text-decoration:underline}
-#front .grow{flex:1;min-width:0}
-#front .col{flex:0 0 38%;display:flex;flex-direction:column;gap:14px;min-width:0}
-#front .chead,#front .wal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
-#front .step{display:flex;align-items:center;gap:8px}
-#front .step b{min-width:72px;text-align:center}
-#front .tbl{overflow-x:auto}
-#front .tbl table{width:100%;border-collapse:collapse}
-#front .tbl th,#front .tbl td{text-align:left;padding:3px 8px 3px 0}
-#front .giver{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-#front .giver span{flex:1 1 180px}
-#front.dmshop a.ribbon{top:0}
-#front.dmshop a.ribbon.peek{left:40px}
-#front.dmshop a.ribbon.pen{left:128px}
-#front.dmshop a.ribbon.coin{left:auto;right:44px}
-#front.dmshop .stop{padding:22px 130px 22px 224px;min-height:112px;box-sizing:border-box}
-@media (max-width:800px){
-  #front .floor{flex-direction:column;align-items:stretch;padding:0 16px}
-  #front .floor aside,#front .col{flex:none}
-  #front .goods{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #front .stop{padding:12px 16px}
-  #front .warn{margin:0 16px 18px}
-  #front.dmshop .stop{padding:12px 16px;min-height:0}
-  #front.dmshop .wrap{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:flex-start;justify-content:center;padding-top:12px}
-  #front.dmshop .stop,#front.dmshop .floor{flex-basis:100%}
-}
-@media (max-width:800px){
-  #front a.ribbon,#front a.ribbon.peek,#front a.ribbon.pen,#front a.ribbon.coin{width:48px}
-  #front.dmbook .bbar.bback{padding:0 10px;font-size:13px}
-  #front.dmshop .card{padding:14px 12px}
-  #front .tbl table{font-size:13px}
-  #front .tbl th,#front .tbl td{padding-right:6px}
-  #front .tbl .sbtn{white-space:nowrap;padding:0 8px;font-size:12px}
-}
 @media (max-width:800px){
   #front .dmbar{justify-content:center}
   #front .dmbar button{font-size:13px;padding:0 10px}
-}
-#front .party{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:20px;color:#f6ecd2;font-weight:600}
-#front .party>span{display:flex;align-items:center;gap:8px;margin-right:8px}
-#front .party span b{min-width:24px;text-align:center}
-#front .party button{min-width:44px;min-height:44px;padding:0 14px;border:2px solid #1f130b;border-radius:8px;background:#e6d5a8;color:#2b1d12;font:700 16px 'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;cursor:pointer}
-#front .party button[aria-pressed=true]{background:#f2c230}
-#front .party button:disabled{opacity:.4;cursor:default}
-/* จอเตี้ย: ย่อวงสมุดลง แถบปุ่มทุกคนจะได้ไม่ตกขอบ */
-@media (max-height:800px) and (min-width:801px){
-  #front.ringpage h1{margin-block:4px}
-  #front.ringpage .bring{height:390px}
-  #front.ringpage .bring .bk{margin-top:-30px}
-  #front .party{margin-top:8px}
 }
