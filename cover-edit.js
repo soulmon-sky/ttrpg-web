@@ -1,11 +1,11 @@
 // แต่งหนังสือ (หน้า 5.1 ผู้เล่น / 10.2 DM): เห็นเล่ม 3 มิติเปลี่ยนตามทันที กดบันทึกแล้วค่อยเก็บ
 import { busy, esc, pickImage } from './ui.js';
-import { COVERS, THEMES, coverColor, toBook } from './cover.js';
+import { COVERS, THEMES, coverColor, coverText, toBook } from './cover.js';
 import { mountBooks } from './shelf.js';
 
 // o = { uid, name, desc, cover, theme, dm, save(cover, {name, theme}) } ; DM แก้ชื่อโลก คำอธิบาย และธีมได้ด้วย
 export function editCover(root, o) {
-  let c = { mode: 'front', zoom: 100, px: 50, py: 50, showName: true, showDesc: true, ...(o.cover || {}) }, name = o.name, theme = o.theme, view = null, gone = false;
+  let c = { mode: 'front', zoom: 100, px: 50, py: 50, ...coverText(o.cover), ...(o.cover || {}) }, name = o.name, theme = o.theme, view = null, gone = false;
   if (o.cover?.art && !o.cover.mode) c.mode = ''; // รูปเดิมที่วางพอดีหน้าปก: คงไว้จนกว่าจะเปลี่ยนเอง
   if (o.dm) c.desc = o.cover?.desc || '';
   const d = document.createElement('div'), rest = [...root.children];

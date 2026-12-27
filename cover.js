@@ -6,11 +6,13 @@ export const coverColor = (c) => (Object.hasOwn(COVERS, c) ? COVERS[c][0] : isHe
 export const themeOf = (t) => (Object.hasOwn(THEMES, t) ? t : 'fantasy');
 const isUrl = (u) => typeof u === 'string' && /^https:\/\/[^"'()\s\\]+$/.test(u);
 
+// รูปปกเดิมมักมีตัวหนังสือในรูปอยู่แล้ว จึงไม่พิมพ์ชื่อทับจนกว่าเจ้าของจะเปิดเอง
+export const coverText = (c) => { const own = !(c?.art && !c.mode); return { showName: c?.showName ?? own, showDesc: c?.showDesc ?? own }; };
 // cover เดิม (ก่อนมีหนังสือ 3 มิติ) ไม่มี mode: รูปเป็นแบบวางพอดีหน้าปก จึงไม่ครอป
 export function toBook(id, name, desc, cover, theme, plain) {
   const c = cover || {}, n = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' && v !== undefined ? +v : d);
   return { id, name: name || '', desc: desc || '', theme: themeOf(theme), plain, color: coverColor(c.c), art: isUrl(c.art) ? c.art : '',
-    artMode: c.mode === 'wrap' ? 'wrap' : 'front', fit: c.art && !c.mode ? 'contain' : 'cover', zoom: n(c.zoom, 100), px: n(c.px, 50), py: n(c.py, 50), showName: c.showName !== false, showDesc: c.showDesc !== false };
+    artMode: c.mode === 'wrap' ? 'wrap' : 'front', fit: c.art && !c.mode ? 'contain' : 'cover', zoom: n(c.zoom, 100), px: n(c.px, 50), py: n(c.py, 50), ...coverText(c) };
 }
 export const worldBook = (r) => toBook(r.id, r.name, r.book?.desc, r.book, r.theme, false);
 
@@ -23,7 +25,7 @@ export function dress(root, theme, book) {
   document.body.dataset.skin = '';
   s.setProperty('--ck', book.color);
   for (const k of ['--ca', '--cs', '--cp']) s.removeProperty(k);
-  if (book.art) {
+  if (book.art && book.fit !== 'contain') {
     s.setProperty('--ca', `url("${book.art}")`);
     s.setProperty('--cs', half ? '50% 100%' : book.zoom > 100 ? `${book.zoom}% auto` : 'cover');
     s.setProperty('--cp', half ? '100% 50%' : `${book.px}% ${book.py}%`);

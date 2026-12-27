@@ -12,3 +12,6 @@ assert.equal(coverColor('#3fa9f5'), '#3fa9f5');
 assert.equal(themeOf('constructor'), 'fantasy');
 assert.equal(toBook('a', 'b', '', { art: 'https://x/a.webp' }).fit, 'contain'); // รูปปกเดิมไม่โดนครอป
 assert.equal(toBook('a', 'b', '', { art: 'https://x/"onload' }).art, '');
+assert.equal(toBook('a', 'b', '', { art: 'https://x/a.webp' }).showName, false);
+assert.equal(toBook('a', 'b', '', {}).showName, true);
+assert.equal(toBook('a', 'b', '', { art: 'https://x/a.webp', mode: 'front' }).showName, true);
