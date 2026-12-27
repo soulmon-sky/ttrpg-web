@@ -53,7 +53,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   let icon = char?.icon_url || '';
   let step = 0, sub = 0, turn = 0;
   let bio = char?.bio || '', bioOpen = false;
-  let facing = false; // มือถือเห็นทีละหน้า: true = หน้ารูป/ชื่อ/ค่าพลัง, false = หน้าเลือกเผ่า คลาส ฯลฯ
+  let facing = !!char; // มือถือเห็นทีละหน้า: true = หน้ารูป/ชื่อ/ค่าพลัง, false = หน้าเลือกเผ่า คลาส ฯลฯ หรือเวท สกิล กระเป๋า
   let noteFor = ''; // การ์ดที่กำลังมีโน้ตเผ่าย่อย/คลาสพิเศษแปะข้างๆ
   let filling = false; // เติมช่องว่างหลังสร้างแล้ว: ของที่เลือกไปแล้วเปลี่ยนไม่ได้ (เว้นแต่ DM ปลดล็อก)
   let editing = false; // DM แก้ตัวละครของผู้เล่น (เฉพาะตอน peek)
@@ -189,7 +189,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     // คลาสที่ไม่มีเวท: ไม่แสดงแถบและขั้นเวท
     const tabs = STEPS.map((_, i) => i).filter((i) => i >= lo && !(i === SPELL_STEP && b.cls && !b.spellCount));
     const at = tabs.indexOf(step);
-    wrap.innerHTML = `<div class="stage ${sheet ? 'sheet' : ''}" data-one="${bioOpen ? 'r' : sheet ? '' : facing ? 'l' : 'r'}">
+    wrap.innerHTML = `<div class="stage ${sheet ? 'sheet' : ''}" data-one="${!bioOpen && facing ? 'l' : 'r'}">
       <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek || preview ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && !preview && char && room.rules?.shopOpen ? `<a class="bbar bshop" href="#/room/${id}/shop">ร้านค้า</a>` : ''}${dmbar}
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
@@ -204,7 +204,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
               <div class="hpbar"><b>เลือด (HP) ${b.hp || '—'}</b><b>AC ${b.ac}</b><span>${b.hp ? `${b.hpBase === b.die ? 'd' : ''}${b.hpBase} · CON ${sign(b.mod)}` : ''}</span></div>
               ${photo ? `<div class="points">แต้มเหลือ <b>${b.left}</b> / ${b.points}</div>` : ''}
               <div class="bstats">${b.stats.map((s) => `<div><span>${esc(s.name)}${s.from.map(([k, n]) => ` <small class="${n < 0 ? 'neg' : ''}">${k} ${sign(n)}</small>`).join('')}</span><div>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button>` : ''}<b>${s.total}</b>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button>` : ''}</div><em>${s.mod < 0 ? s.mod : '+' + s.mod}</em></div>`).join('')}</div>
-              ${sheet ? '' : `<button type="button" class="bdone toright" data-step="${step}">ไปหน้า${STEPS[step][0]} ▶</button>`}
+              <button type="button" class="bdone toright" ${sheet ? 'data-right' : `data-step="${step}"`}>ไปหน้า${sheet ? 'เวท สกิล กระเป๋า' : STEPS[step][0]} ▶</button>
             </div>
           </section>
           <section class="rp">
@@ -216,7 +216,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
         </div>
         ${turn ? `<div class="leaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></div>` : ''}
       </div>
-      ${sheet ? '' : `<button type="button" class="btab me" data-me>รูป ชื่อ ค่าพลัง</button>` + tabs.map((i, n) => `<button type="button" class="btab ${i === step && !bioOpen ? 'on' : ''}" data-step="${i}" style="top:${116 + (lo + n) * 68}px;background:${TAB_COLORS[i]}">${lo + n + 1} ${STEPS[i][0]}</button>`).join('')}
+      <button type="button" class="btab me" data-me>รูป ชื่อ ค่าพลัง</button>${sheet ? `<button type="button" class="btab me ${bioOpen ? '' : 'on'}" data-right>เวท สกิล กระเป๋า</button>` : tabs.map((i, n) => `<button type="button" class="btab ${i === step && !bioOpen ? 'on' : ''}" data-step="${i}" style="top:${116 + (lo + n) * 68}px;background:${TAB_COLORS[i]}">${lo + n + 1} ${STEPS[i][0]}</button>`).join('')}
       ${peek ? '' : '<button type="button" class="btab dm" data-suggest>เสนอ DM</button>'}
       <button type="button" class="btab dm hist" data-hist aria-pressed="${bioOpen}">ประวัติ</button>
       ${lore.length ? `<button type="button" class="mini mlore" data-lore>${MINI}คัมภีร์โลก</button>` : ''}${story.length ? `<button type="button" class="mini mstory" data-story>${MINI}เนื้อเรื่อง</button>` : ''}
@@ -285,7 +285,9 @@ export async function render({ ctx, alive, id, preview, peek }) {
   function bind(b, total) {
     const on = (sel, ev, fn) => wrap.querySelectorAll(sel).forEach((n) => n.addEventListener(ev, () => fn(n)));
     const go = (s, at = 0) => { turn = s < step || (s === step && at < sub) ? -1 : 1; step = s; sub = at; bioOpen = facing = false; noteFor = ''; draw(); if (isSmall()) root.scrollTop = 0; };
-    on('[data-me]', 'click', () => { facing = true; bioOpen = false; draw(); root.scrollTop = 0; });
+    const face = (left) => { facing = left; bioOpen = false; draw(); root.scrollTop = 0; };
+    on('[data-me]', 'click', () => face(true));
+    on('[data-right]', 'click', () => face(false));
     on('[data-step]', 'click', (n) => go(Number(n.dataset.step)));
     on('[data-turn]', 'click', (n) => {
       const by = Number(n.dataset.turn);

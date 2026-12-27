@@ -1,11 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta name="color-scheme" content="only light">
-<script>
-// เบราว์เซอร์ Samsung บังคับย้อมเว็บเป็นโหมดมืดจนสีเพี้ยน: บอกว่าเว็บดูแลสีเองแล้ว (ตัวเว็บยังสว่างเหมือนเดิม)
-if (/SamsungBrowser/.test(navigator.userAgent)) { document.querySelector('meta[name=color-scheme]').content = 'light dark'; document.documentElement.style.colorScheme = 'light dark'; }
-</script>
+<meta name="color-scheme" content="light dark"> <!-- กันเบราว์เซอร์ที่บังคับโหมดมืดย้อมสีทับ หน้าตาเว็บเหมือนเดิมทั้งสองโหมด -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loremon</title>

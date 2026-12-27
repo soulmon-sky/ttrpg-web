@@ -168,7 +168,7 @@ body{margin:0;background:#211008}
 #front.desk:not(.worlds):not(.landing) .wrap:has(>.board.wide){padding-top:80px}
 #front .cols>.rules>label>span{width:120px}
 
-:root,body{color-scheme:only light}
+:root{color-scheme:light dark}
 #front .rules fieldset .line>span{width:80px}
 #front .rules fieldset .line>input,#front .rules fieldset .line>select{flex:1 1 100px}
 #front .rules .line .tick{display:flex;gap:6px;align-items:center}

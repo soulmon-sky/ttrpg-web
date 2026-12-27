@@ -415,5 +415,6 @@ input[type=checkbox]{accent-color:#8c1c2c}
 #front .toright{display:block;margin-top:14px;width:100%}
 [data-page][data-th] #front.bookstage .stage :is(.btab,.btab.on,.btab.dm){height:44px;padding:0 11px}
 [data-page][data-th] #front.bookstage .btab.me{display:block;order:0;background-color:#5b3a1e}
-[data-page][data-th] #front.bookstage [data-one=l] .btab.me,[data-page][data-th] #front.bookstage [data-one=r] .btab.on[data-step],[data-page][data-th] #front.bookstage .btab.hist[aria-pressed=true]{outline:3px solid #f1d28a;outline-offset:1px}
+[data-page][data-th] #front.bookstage [data-one=l] .btab[data-me],[data-page][data-th] #front.bookstage [data-one=r] .btab.on[data-right],[data-page][data-th] #front.bookstage [data-one=r] .btab.on[data-step],[data-page][data-th] #front.bookstage .btab.hist[aria-pressed=true]{outline:3px solid #f1d28a;outline-offset:1px}
 }
+#front :is([type=checkbox],[type=radio]){color-scheme:only light}
