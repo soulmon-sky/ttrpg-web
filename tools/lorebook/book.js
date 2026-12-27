@@ -247,20 +247,31 @@ export async function mount(cv, o) {
   }
   // DM: ดึงกระดาษที่พับไว้ออกจากเล่ม แล้วคลี่ออกจนเต็มที่ของหน้าถัดไป (q.pull = ตำแหน่งเป็น px)
   const FOLD = W - 0.25, TALL = H - 0.34;
+  // แรงดึง 3 จังหวะ: กระตุกเบา ฝืด, กระตุกแรงขึ้น, กระชากหลุด
+  const bell = (x) => (x > 0 && x < 1 ? Math.sin(Math.PI * x) : 0), strain = (t) => 0.45 * bell(t / 0.36) + 0.75 * bell((t - 0.44) / 0.38) + bell((t - 0.9) / 0.55);
   function stepSheet(q, book, ez) {
-    const s = q.sheet, t = q.t - q.t0, up = ez(t / 0.8), fly = ez((t - 0.62) / 0.8), out = ez((t - 0.85) / 0.65), k = 2 * 9 * Math.tan(cam.fov * Math.PI / 360) / o.h, z1 = cam.position.z - 9;
+    const s = q.sheet, t = q.t - q.t0, k = 2 * 9 * Math.tan(cam.fov * Math.PI / 360) / o.h, z1 = cam.position.z - 9;
+    const yank = Math.max(0, Math.min(1, (t - 0.9) / 0.52)), fly = ez((t - 1.4) / 0.72), out = ez((t - 1.62) / 0.66), curl = 1 - ez((t - 1.38) / 0.5), after = Math.max(0, t - 1.42);
+    const pulled = 0.09 * ez(t / 0.26) - 0.025 * ez((t - 0.28) / 0.14) + 0.2 * ez((t - 0.44) / 0.28) - 0.025 * ez((t - 0.74) / 0.14) + 0.76 * yank * yank * (2 - yank);
     s.visible = t > 0;
-    const a = new T.Vector3(-W / 2 + 0.03, 2.9 * up, D / 2 + 0.03 + 0.5 * up * up).applyMatrix4(book.root.matrixWorld), b = new T.Vector3((q.pull.x - o.w / 2) * k, (o.h / 2 - q.pull.y - q.pull.h / 2) * k, z1);
-    s.position.lerpVectors(a, b, fly); s.rotation.set(-0.06 + 0.26 * up * (1 - fly), 0, -0.05 * Math.sin(fly * Math.PI));
+    // เล่มโดนลากขึ้นตามแรง พอกระดาษหลุดก็ตกกลับแล้วสั่น
+    const g = book.root, shake = after ? Math.exp(-7 * after) * Math.sin(26 * after) : 0;
+    g.position.y += 0.16 * strain(t) - 0.09 * shake; g.rotateX(0.05 * strain(t)); g.rotateZ(-0.018 * strain(t) + 0.012 * shake); g.updateMatrixWorld();
+    const a = new T.Vector3(-W / 2 + 0.03, 0, D / 2 + 0.03).applyMatrix4(g.matrixWorld), b = new T.Vector3((q.pull.x - o.w / 2) * k, (o.h / 2 - q.pull.y - q.pull.h / 2) * k, z1);
+    s.position.lerpVectors(a, b, fly); s.quaternion.slerpQuaternions(g.quaternion, new T.Quaternion(), fly); s.rotateZ(-0.05 * Math.sin(fly * Math.PI));
     s.scale.set(1 + (q.pull.w * k / (2 * FOLD) - 1) * fly, 1 + (q.pull.h * k / TALL - 1) * fly, 1);
-    const p = s.geometry.attributes.position, ang = Math.PI * (1 - out);
+    const p = s.geometry.attributes.position, ang = Math.PI * (1 - out), rise = pulled * TALL * (1 - fly), R = 1.5;
     for (let v = 0; v < p.count; v++) {
-      const x = s.base[v * 3], y = s.base[v * 3 + 1], w = 0.05 * Math.sin(y * 1.6 + fly * 5) * Math.sin(Math.PI * Math.min(1, fly)), over = x - FOLD;
-      if (over <= 0) p.setXYZ(v, x, y, w); else { const g = ang - 0.35 * Math.sin(ang) * over / FOLD; p.setXYZ(v, FOLD + Math.cos(g) * over, y, w + Math.sin(g) * over + 0.012 * Math.min(1, over * 4) * (1 - out)); }
+      let x = s.base[v * 3], y = s.base[v * 3 + 1], n = 0; const over = x - FOLD;
+      if (over > 0) { const h = ang - 0.35 * Math.sin(ang) * over / FOLD; x = FOLD + Math.cos(h) * over; n = Math.sin(h) * over + 0.012 * Math.min(1, over * 4) * (1 - out); }
+      y += rise; const free = Math.max(0, y - TALL / 2 * (1 - fly)); // ส่วนที่พ้นขอบเล่มแล้ว โค้งเข้าหาคนดึง
+      n += 0.05 * Math.sin(y * 1.6 + x * 0.9 + t * 9) * Math.min(1, free) * bell((t - 0.3) / 1.9);
+      const th = Math.min(free / R, 1.2) * curl * (1 + 0.14 * (x / FOLD - 0.5)), cap = free * th > 0 ? Math.min(free, 1.2 * R) : 0;
+      if (cap) { const r = cap / th; y += r * Math.sin(th) + (free - cap) * Math.cos(th) - free; p.setXYZ(v, x, y - n * Math.sin(th), r * (1 - Math.cos(th)) + (free - cap) * Math.sin(th) + n * Math.cos(th)); } else p.setXYZ(v, x, y, n);
     }
-    p.needsUpdate = true; s.geometry.computeVertexNormals(); s.flat.material.opacity = ez((t - 1.05) / 0.45);
+    p.needsUpdate = true; s.geometry.computeVertexNormals(); s.flat.material.opacity = ez((t - 1.85) / 0.42);
     items.forEach((x) => { x.book.root.position.y -= 9 * fly * fly; });
-    if (t > 1.62 && !q.sent) { q.sent = true; q.done(); }
+    if (t > 2.36 && !q.sent) { q.sent = true; q.done(); }
   }
   // เปิดเล่ม: ลอยเข้ากลางจอ ปกเปิด แล้วกระดาษพลิกทีละแผ่น
   function stepOpen(dt) {
@@ -270,7 +281,7 @@ export async function mount(cv, o) {
     items.forEach((x, i) => { if (i !== at) x.book.root.position.z -= go * 14; });
     it.lay(ez((q.t - 0.5) / 0.95)); if (q.off) cam.setViewOffset(o.w, o.h, q.off.x * (1 - go), q.off.y * (1 - go), o.w, o.h);
     q.leaves.forEach((l, i) => {
-      const a = q.sheet && i === q.leaves.length - 1 ? 0 : ez((q.t - 0.95 - i * 0.17) / 0.85), p = l.geometry.attributes.position; l.visible = a > 0 || (!!q.sheet && q.t > 0.9);
+      const a = q.sheet && i === q.leaves.length - 1 ? 0.035 * strain(q.t - q.t0) : ez((q.t - 0.95 - i * 0.17) / 0.85), p = l.geometry.attributes.position; l.visible = a > 0 || (!!q.sheet && q.t > 0.9);
       for (let v = 0; v < p.count; v++) { const x = l.base[v * 3], y = l.base[v * 3 + 1], u = x / l.w, bend = Math.sin(a * Math.PI) * (0.95 - 0.35 * u) * u * (1 + 0.16 * y / H), ang = Math.PI * a + bend - Math.sin(a * Math.PI) * 0.5; p.setXYZ(v, Math.cos(ang) * x, y, Math.sin(ang) * x); }
       p.needsUpdate = true; l.geometry.computeVertexNormals(); l.position.z = D / 2 + 0.012 + (a > 0.5 ? i : q.leaves.length - i) * 0.007 + (q.sheet && a <= 0.5 ? 0.035 : 0);
     });
@@ -322,12 +333,12 @@ export async function mount(cv, o) {
       }
       const fits = 7.2 / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.4; // ระยะที่เห็นหนังสือกางครบทั้งเล่ม
       // มุมที่หมุนค้างอยู่ให้กลับทางสั้นที่สุด
-      const leaves = Array.from({ length: pull ? 5 : 9 }, (x, i) => { const lw = FOLD, g = new T.PlaneGeometry(lw, TALL, 22, 6); g.translate(lw / 2, 0, 0); const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: it.paper, color: it.lining.color, roughness: 0.95, side: T.DoubleSide })); m.position.x = -W / 2 + 0.02; m.receiveShadow = i % 3 === 0; it.root.add(m); return Object.assign(m, { base: g.attributes.position.array.slice(), w: lw }); });
+      const leaves = Array.from({ length: pull ? 5 : 9 }, (x, i) => { const lw = FOLD, g = new T.PlaneGeometry(lw, TALL, 22, 6); g.translate(lw / 2, 0, 0); const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: it.paper, color: it.lining.color, roughness: 0.95, side: T.DoubleSide })); m.position.x = -W / 2 + 0.02; m.receiveShadow = i % 3 === 0 || (!!pull && i === 4); it.root.add(m); return Object.assign(m, { base: g.attributes.position.array.slice(), w: lw }); });
       let sheet = null;
       if (pull) {
-        const g = new T.PlaneGeometry(2 * FOLD, TALL, 40, 14); g.translate(FOLD, 0, 0);
+        const g = new T.PlaneGeometry(2 * FOLD, TALL, 40, 36); g.translate(FOLD, 0, 0);
         let map = it.paper; if (it.theme === 'horror') { map = new T.Texture(tex.torn); map.colorSpace = T.SRGBColorSpace; map.needsUpdate = true; } // กระดาษฉีกขอบโปร่ง
-        sheet = new T.Mesh(g, new T.MeshStandardMaterial({ map, alphaTest: 0.5, color: it.lining.color, roughness: 0.95, side: T.DoubleSide })); sheet.castShadow = true; sheet.base = g.attributes.position.array.slice(); sheet.visible = false;
+        sheet = new T.Mesh(g, new T.MeshStandardMaterial({ map, alphaTest: 0.5, color: it.lining.color, emissive: '#fff', emissiveMap: map, emissiveIntensity: 0.3, roughness: 0.95, side: T.DoubleSide })); sheet.castShadow = true; sheet.base = g.attributes.position.array.slice(); sheet.visible = false;
         // สีจริงของกระดาษหน้าเว็บค่อย ๆ ทับ จะได้ไม่กระพริบตอนเปลี่ยนหน้า
         sheet.flat = new T.Mesh(g, new T.MeshBasicMaterial({ map, alphaTest: 0.01, side: T.DoubleSide, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sheet.add(sheet.flat); scene.add(sheet);
       }
