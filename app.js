@@ -1,6 +1,6 @@
 import * as api from './api.js';
 import { SITE_NAME } from './config.js';
-import { closeFullScreen, esc, fullScreen, page, thaiError } from './ui.js';
+import { closeFullScreen, esc, page, thaiError } from './ui.js';
 import * as landingView from './view-landing.js';
 import * as authView from './view-auth.js';
 import * as welcomeView from './view-welcome.js';

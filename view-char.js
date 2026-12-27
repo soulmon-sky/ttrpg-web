@@ -1,15 +1,14 @@
 // หน้าสร้างตัวละคร + สมุดตัวละครของผู้เล่น (ตามแบบร่างหน้า 8, 15, 18)
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
-import { formatInvite, parseRules, speedText } from './logic.js';
-import { FX, build, twoLine, playerSees, bySlot, canAdd, missing, prune, richDesc, usable, fxText } from './char.js';
+import { coins, copper, parseRules, speedText } from './logic.js';
+import { FX, build, twoLine, playerSees, bySlot, canAdd, missing, prune, usable, fxText } from './char.js';
 import { openScroll } from './suggest.js';
 import { bindSearch, entryCard, matches, openEntry, overlay, rowHint, searchBox, slotTabs } from './book.js';
 import { pastBonus, pastChosen, pastShown } from './past.js';
 import { MINI, lorePages, openRoll, storyPages } from './scroll.js';
 import { bookIntro } from './shelf.js';
 import { editCover } from './cover-edit.js';
-import { coins, copper } from './logic.js';
 import { dress, themeOf, toBook } from './cover.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'กดที่การ์ดเพื่อเลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'],
@@ -21,7 +20,7 @@ const TAB_COLORS = ['#c9a24a', '#921929', '#7a5a8a', '#a06a3a', '#4f7a8a', '#5a5
 const ROOM_PX = 380; // ความสูงที่หน้าขวาใส่แถวได้ เกินนี้ขึ้นหน้าใหม่ (ไม่เลื่อน)
 
 // แบ่งแถวเป็นหน้าๆ ตามความสูง หัวข้อไม่ค้างอยู่ท้ายหน้า
-export function paginate(blocks, room = ROOM_PX) {
+function paginate(blocks, room = ROOM_PX) {
   const pages = [[]];
   let used = 0;
   blocks.forEach((x, i) => {
@@ -315,9 +314,9 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-hist]', 'click', () => { bioOpen = !bioOpen; turn = bioOpen ? 1 : -1; draw(); });
     on('[data-bio]', 'input', (n) => { bio = n.value; });
     on('[data-savebio]', 'click', (n) => busy(n, async () => { if (preview) return noSave();
-      // อ่านล่าสุดก่อนเขียน จะได้ไม่ทับช่องเวทหรือของที่เพิ่งเปลี่ยน
-      const picks = { ...(await api.getCharacter(char.id)).picks, past: p.past || {} };
-      await save({ bio, picks });
+      char.picks = await api.patchPicks(char.id, { past: p.past || {} });
+      await save({ bio });
+      p = structuredClone(char.picks);
       toast('บันทึกแล้ว'); draw(); }));
     const past = (patch) => { p.past = { ...p.past, ...patch }; };
     on('[data-topic]', 'click', (n) => {
@@ -337,11 +336,18 @@ export async function render({ ctx, alive, id, preview, peek }) {
     });
     on('[data-save]', 'click', (n) => busy(n, async () => {
       if (preview) return noSave();
-      if (filling) await save({ picks: p });
+      if (filling) {
+        const { profs, skills, spells, special } = p;
+        char.picks = await api.patchPicks(char.id, { profs, skills, spells, special });
+        p = structuredClone(char.picks);
+      }
       else if (editing) {
         const picks = { ...p, stats: Object.fromEntries(b.stats.map((s) => [s.name, s.base])) };
-        await save({ name: name.trim().slice(0, 60), icon_url: icon, picks });
-        p = structuredClone(picks);
+        // ช่องเวทที่ใช้ไปเป็นของผู้เล่น ไม่เอาค่าเก่าไปทับ
+        delete picks.used;
+        await save({ name: name.trim().slice(0, 60), icon_url: icon });
+        char.picks = await api.patchPicks(char.id, picks);
+        p = structuredClone(char.picks);
       } else {
         const picks = { ...p, level: 1, stats: Object.fromEntries(b.stats.map((s) => [s.name, s.base])) };
         char = await api.addCharacter({ room_id: id, owner_id: ctx.user.id, name: name.trim().slice(0, 60), icon_url: icon, bio, picks, visible: false });
@@ -378,7 +384,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       go(0);
     });
     on('[data-fill]', 'click', () => { filling = true; go(FILL_FROM); });
-    const cast = (used, n) => busy(n, async () => { await save({ picks: { ...p, used } }); p.used = used; draw(); });
+    const cast = (used, n) => busy(n, async () => { char.picks = await api.patchPicks(char.id, { used }); p = { ...structuredClone(char.picks), past: p.past }; draw(); });
     on('[data-cast]', 'change', (n) => {
       const used = { ...p.used, [n.dataset.cast]: wrap.querySelectorAll(`[data-cast="${n.dataset.cast}"]:checked`).length };
       cast(used, n);

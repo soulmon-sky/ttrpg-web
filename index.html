@@ -12,6 +12,15 @@
 </head>
 <body data-page data-th="fantasy">
 <noscript>เว็บนี้ต้องเปิด JavaScript</noscript>
+<script>
+// เปิดตอนเว็บกำลังอัปเดตพอดี ไฟล์เก่าใหม่ปนกันแล้วจอว่าง: โหลดใหม่ให้เองหนึ่งครั้ง
+addEventListener('error', () => {
+  if (document.getElementById('front')) return;
+  if (sessionStorage.retried) { document.body.innerHTML = '<p style="color:#f6ecd2;text-align:center;margin-top:30vh;font:18px sans-serif">เปิดเว็บไม่สำเร็จ ลองกดโหลดหน้าใหม่อีกครั้ง</p>'; return; }
+  sessionStorage.retried = 1;
+  setTimeout(() => location.reload(), 4000);
+}, true);
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

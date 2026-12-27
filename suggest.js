@@ -4,10 +4,10 @@ import { busy, esc, toast } from './ui.js';
 import { coins } from './logic.js';
 
 const STATUS = { pending: 'รอ DM', approved: 'DM รับแล้ว', rejected: 'DM ไม่รับ' };
-export const MESSAGE = 'message'; // ข้อความเฉยๆ ไม่ผูกหมวด
+const MESSAGE = 'message'; // ข้อความเฉยๆ ไม่ผูกหมวด
 const catName = (cats, x) => cats.find((c) => c.id === x)?.name || 'ข้อความถึง DM';
-export const allowed = (rules, cats) => [{ id: MESSAGE, name: 'ข้อความถึง DM' }, ...cats].filter((c) => !(rules.suggestOff || []).includes(c.id));
-export const isOpen = (rules, cats) => rules.suggest !== 'off' && allowed(rules, cats).length > 0;
+const allowed = (rules, cats) => [{ id: MESSAGE, name: 'ข้อความถึง DM' }, ...cats].filter((c) => !(rules.suggestOff || []).includes(c.id));
+const isOpen = (rules, cats) => rules.suggest !== 'off' && allowed(rules, cats).length > 0;
 
 export async function openScroll(root, { roomId, cats, userId, onSent }) {
   // อ่านใหม่ทุกครั้ง เผื่อ DM เพิ่งเปิด/ปิด
@@ -62,7 +62,7 @@ export function dmInbox({ rules, cats, asks, chars = [] }) {
   </div>`;
 }
 
-export function bindInbox({ wrap, roomId, rules, cats, entries, asks, chars = [], save, draw }) {
+export function bindInbox({ wrap, roomId, rules, entries, asks, chars = [], save, draw }) {
   wrap.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', () => busy(b, async () => {
     try {
       await api.rpc('dm_order', { cid: b.dataset.char, order_id: b.dataset.order, approve: !!b.dataset.yes });

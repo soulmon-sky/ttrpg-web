@@ -5,7 +5,7 @@ import { mountBooks } from './shelf.js';
 
 // o = { uid, name, desc, cover, theme, dm, save(cover, {name, theme}) } ; DM แก้ชื่อโลก คำอธิบาย และธีมได้ด้วย
 export function editCover(root, o) {
-  let c = { mode: 'front', zoom: 100, px: 50, py: 50, ...coverText(o.cover), ...(o.cover || {}) }, name = o.name, theme = o.theme, view = null, gone = false;
+  let c = { mode: 'front', zoom: 100, px: 50, py: 50, nx: 52, ny: 63, ns: 100, ...coverText(o.cover), ...(o.cover || {}) }, name = o.name, theme = o.theme, view = null, gone = false;
   if (o.cover?.art && !o.cover.mode) c.mode = ''; // รูปเดิมที่วางพอดีหน้าปก: คงไว้จนกว่าจะเปลี่ยนเอง
   if (o.dm) c.desc = o.cover?.desc || '';
   const d = document.createElement('div'), rest = [...root.children];
@@ -14,7 +14,9 @@ export function editCover(root, o) {
   root.append(d);
   rest.forEach((x) => { x.inert = true; });
   const book = () => toBook('me', name || '[ชื่อโลก]', o.dm ? c.desc : o.desc, c, theme, !o.dm);
-  const show = () => view?.update([book()], 0);
+  // ลากแล้ววาดไม่ทัน: ข้ามไปวาดค่าล่าสุดทีเดียว
+  let job = null, again = false;
+  const show = () => { if (job) { again = true; return; } job = Promise.resolve(view?.update([book()], 0)).finally(() => { job = null; if (again && !gone) { again = false; show(); } }); };
   const close = () => { gone = true; view?.dispose(); rest.forEach((x) => { x.inert = false; }); d.remove(); };
   const tog = (k, t) => `<button type="button" class="ln" data-tog="${k}" aria-pressed="${c[k] !== false}">${t}</button>`;
   const slide = (k, t, lo, hi) => `<label class="sl"><span>${t}</span><input type="range" data-n="${k}" min="${lo}" max="${hi}" value="${c[k]}"></label>`;
@@ -23,6 +25,7 @@ export function editCover(root, o) {
       ${o.dm ? `<label>ชื่อโลก<input type="text" data-name maxlength="60" value="${esc(name)}"></label><label>คำอธิบาย<input type="text" data-desc maxlength="80" value="${esc(c.desc)}" placeholder="สั้น ๆ ไม่ใส่ก็ได้"></label>`
     : `<h2>${esc(name)}</h2><div class="gold">${esc(o.desc)}</div>`}
       <div class="ops">${tog('showName', 'ชื่อบนปก')}${tog('showDesc', o.dm ? 'คำอธิบายบนปก' : 'ชื่อโลกบนปก')}</div>
+      ${c.showName !== false || c.showDesc !== false ? `<div class="place"><p>ลากชื่อบนปกไปวางตรงไหนก็ได้ หรือเลื่อนแถบข้างล่าง</p>${slide('ns', 'ขนาดชื่อ', 40, 250) + slide('nx', 'ซ้าย ขวา', 0, 100) + slide('ny', 'ขึ้น ลง', 0, 100)}<button type="button" class="ln" data-center>กลับที่เดิม</button></div>` : ''}
       ${o.dm ? `<div class="ops"><span>ธีม</span>${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="ln" data-theme="${k}" aria-pressed="${k === theme}">${t}</button>`).join('')}</div>` : `<div class="gold">ธีม${THEMES[theme]} (DM เลือก)</div>`}
       <div class="ops"><span>สีปก</span>${Object.entries(COVERS).map(([k, [hex, t]]) => `<button type="button" class="sw" data-c="${k}" style="background:${hex}" aria-label="${t}" title="${t}" aria-pressed="${coverColor(c.c) === hex}"></button>`).join('')}<input type="color" value="${coverColor(c.c)}" aria-label="เลือกสีเอง" title="เลือกสีเอง"></div>
       <div class="two">${[['front', 'เฉพาะหน้าปก', 'แนะนำ 1500 × 2100 px'], ['wrap', 'ทั้งเล่ม', 'แนะนำ 3320 × 2100 px']].map(([k, t, s]) => `<button type="button" data-mode="${k}" aria-pressed="${c.mode === k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
@@ -40,10 +43,17 @@ export function editCover(root, o) {
     $('[type=color]', 'change', (n) => set({ c: n.value }));
     $('[data-mode]', 'click', (n) => set({ mode: n.dataset.mode }));
     $('[data-n]', 'input', (n) => { c[n.dataset.n] = +n.value; show(); });
+    $('[data-center]', 'click', () => set({ nx: 52, ny: 63, ns: 100 }));
     $('[data-noart]', 'click', () => set({ art: '' }));
     $('[data-art]', 'click', (n) => busy(n, async () => { const art = await pickImage(o.uid, 1400); if (art && !gone) set({ art, mode: c.mode || 'front', zoom: 100, px: 50, py: 50 }); }));
   };
-  d.innerHTML = '<canvas tabindex="0" role="img" aria-label="ตัวอย่างหนังสือ ลากเพื่อหมุนดูรอบเล่ม"></canvas><header><button type="button" class="ln" data-back>กลับ ไม่บันทึก</button><h1>แต่งหนังสือ</h1></header><form></form>';
+  const moveName = (x, y) => {
+    const fix = (v) => Math.round(Math.max(0, Math.min(100, v)));
+    c.nx = fix(x); c.ny = fix(y);
+    for (const k of ['nx', 'ny']) { const n = d.querySelector(`[data-n=${k}]`); if (n) n.value = c[k]; }
+    show();
+  };
+  d.innerHTML = '<canvas tabindex="0" role="img" aria-label="ตัวอย่างหนังสือ ลากชื่อเพื่อย้ายที่ ลากส่วนอื่นเพื่อหมุนดูรอบเล่ม"></canvas><header><button type="button" class="ln" data-back>กลับ ไม่บันทึก</button><h1>แต่งหนังสือ</h1></header><form></form>';
   form();
   d.querySelector('[data-back]').addEventListener('click', close);
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
@@ -54,6 +64,6 @@ export function editCover(root, o) {
   });
   d.querySelector('[data-back]').focus({ preventScroll: true });
   const cv = d.querySelector('canvas'), w = cv.clientWidth, h = cv.clientHeight;
-  mountBooks(cv, { mode: 'one', w, h, far: 11.5 * Math.max(1, 0.8 * h / w), size: 0.92 }).then((m) => { if (!m) return cv.remove(); if (gone) return m.dispose(); view = m; show(); });
+  mountBooks(cv, { mode: 'one', w, h, far: 11.5 * Math.max(1, 0.8 * h / w), size: 0.92, onText: moveName }).then((m) => { if (!m) return cv.remove(); if (gone) return m.dispose(); view = m; show(); });
   return close;
 }

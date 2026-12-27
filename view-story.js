@@ -5,7 +5,7 @@ import { busy, esc, page, pickImage, toast } from './ui.js';
 
 const blank = () => ({ title: '', when: '', text: '', pics: [] });
 
-export async function render({ ctx, alive, go, id }) {
+export async function render({ ctx, alive, id }) {
   const root = page('story');
   const room = await api.getRoom(id);
   if (!alive()) return;

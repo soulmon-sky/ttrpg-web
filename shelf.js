@@ -3,7 +3,6 @@ import { still } from './scroll.js';
 
 let tool;
 const load = () => { tool ||= import('./lorebook.js').catch((e) => { tool = null; throw e; }); return tool; };
-export const warm = () => { load().catch(() => {}); };
 export async function mountBooks(canvas, options) {
   try { return await (await load()).mount(canvas, options); } catch (e) { console.warn(e); return null; }
 }

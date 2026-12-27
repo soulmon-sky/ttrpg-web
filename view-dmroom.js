@@ -1,6 +1,6 @@
 // หน้าห้องของ DM (ตามแบบร่าง): หมวดข้อมูล / ขั้นตอนสร้างตัวละคร / กฎของโลก
 import * as api from './api.js';
-import { busy, esc, page, pickImage, toast } from './ui.js';
+import { busy, esc, page, pickImage, thaiError, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { bySlot } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules, speedText } from './logic.js';
@@ -222,7 +222,7 @@ export async function render({ ctx, alive, go, id }) {
       const t = prompt('ชื่อขั้นตอนใหม่')?.trim();
       if (t) { s.push({ title: t, kind: 'ขั้นตอนที่ตั้งเอง' }); return stepsChanged(); }
     });
-    if (tab === 3) bindInbox({ wrap, roomId: id, rules, cats, entries, asks, chars, save, draw });
+    if (tab === 3) bindInbox({ wrap, roomId: id, rules, entries, asks, chars, save, draw });
     const form = wrap.querySelector('.rules');
     on('[data-addstat]', () => { readRules(form); statRows.push({ name: '', start: 8, max: 20 }); draw(); });
     on('[data-delstat]', (b) => { readRules(form); statRows.splice(+b.dataset.delstat, 1); Object.assign(rules, saveStats(statRows)); draw(); });

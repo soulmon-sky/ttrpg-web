@@ -42,7 +42,10 @@ export function overlay(root, html, label) {
   const o = document.createElement('div');
   o.className = 'over';
   o.innerHTML = `<div role="dialog" aria-label="${esc(label)}">${html}</div>`;
+  o.tabIndex = -1;
   root.appendChild(o);
+  o.focus({ preventScroll: true });
+  o.addEventListener('keydown', (e) => { if (e.key === 'Escape') o.remove(); });
   o.addEventListener('click', (e) => { if (e.target === o || e.target.closest('[data-close]')) o.remove(); });
   return o;
 }

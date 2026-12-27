@@ -82,16 +82,25 @@ async function paint(b, tex, res) {
     x.save(); x.strokeStyle = x.fillStyle = color; if (extra) extra(x);
     if (!b.plain && !art) { x.save(); x.translate(fx + 0.12 * u, 0); tooling(x, b.theme, sx - 0.12 * u, h, u); x.restore(); x.save(); x.translate(sx - 0.12 * u, 0); x.scale(-1, 1); tooling(x, b.theme, sx - 0.12 * u, h, u); x.restore(); }
     if (!art || b.artMode === 'front') for (const r of RIBS) { x.fillRect(sx + 0.05 * u, (r - 0.013) * h - 0.05 * u, D * u - 0.1 * u, 0.012 * u); x.fillRect(sx + 0.05 * u, (r + 0.013) * h + 0.04 * u, D * u - 0.1 * u, 0.012 * u); }
-    if (b.showName !== false && b.name.trim()) {
-      const name = b.name.trim(); let s = 0.36 * u; x.textAlign = 'center'; x.textBaseline = 'middle';
-      const wrapText = () => { x.font = `400 ${s}px Chonburi,serif`; const seg = name.includes(' ') ? name.split(/(?= )/) : typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(name)].map((q) => q.segment) : name.split(/(?= )/); const out = ['']; for (const t of seg) { if (x.measureText(out[out.length - 1] + t).width > sx * 0.68 && out[out.length - 1]) out.push(t.trimStart()); else out[out.length - 1] += t; } return out; };
-      x.font = `400 ${s}px Chonburi,serif`; const one = Math.min(s, s * sx * 0.71 / x.measureText(name).width); let lines;
-      if (one >= 0.215 * u) { s = one; x.font = `400 ${s}px Chonburi,serif`; lines = [name]; } else lines = wrapText();
-      while ((lines.length > 3 || lines.some((l) => x.measureText(l).width > sx * 0.72)) && s > 0.12 * u) { s *= 0.88; lines = wrapText(); }
-      const cx = fx + sx / 2 + 0.06 * u, y0 = h * 0.63 - (lines.length - 1) * s * 0.72;
-      lines.forEach((l, i) => x.fillText(l, cx, y0 + i * s * 1.45));
-      if (b.showDesc !== false && b.desc) { x.font = `400 ${0.145 * u}px Taviraj,serif`; x.fillText(b.desc.slice(0, 46), cx, y0 + lines.length * s * 1.45 + 0.02 * u, sx * 0.74); }
-      x.save(); x.translate(sx + D * u / 2, h * 0.405); x.rotate(Math.PI / 2); x.font = `400 ${0.19 * u}px Chonburi,serif`; x.fillText(name, 0, 0, h * 0.15); x.restore();
+    const name = b.showName !== false ? b.name.trim() : '', desc = b.showDesc !== false && b.desc ? b.desc.slice(0, 46) : '';
+    if (name || desc) { // ชื่อกับคำอธิบายเป็นก้อนเดียว ย้าย (nx, ny = % ของหน้าปก) และย่อขยาย (ns = %) ได้ แต่ไม่ล้นปก
+      let s = 0.36 * u, lines = []; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const font = (n) => { x.font = `400 ${n}px Chonburi,serif`; }, wide = () => Math.max(0, ...lines.map((l) => x.measureText(l).width));
+      const wrapText = () => { font(s); const seg = name.includes(' ') ? name.split(/(?= )/) : typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(name)].map((q) => q.segment) : [name]; const out = ['']; for (const t of seg) { if (x.measureText(out[out.length - 1] + t).width > sx * 0.68 && out[out.length - 1]) out.push(t.trimStart()); else out[out.length - 1] += t; } return out; };
+      if (name) {
+        font(s); const one = Math.min(s, s * sx * 0.71 / x.measureText(name).width);
+        if (one >= 0.215 * u) { s = one; lines = [name]; } else lines = wrapText();
+        font(s); while ((lines.length > 3 || wide() > sx * 0.72) && s > 0.12 * u) { s *= 0.88; lines = wrapText(); }
+      }
+      let k = (b.ns ?? 100) / 100, dw = 0;
+      if (desc) { x.font = `400 ${0.145 * u}px Taviraj,serif`; dw = Math.min(x.measureText(desc).width, sx * 0.74); }
+      font(s); k = Math.min(k, sx * 0.94 / Math.max(wide(), dw, 1), h * 0.94 / ((lines.length * s * 1.45) + (desc ? 0.3 * u : 0)));
+      const half = Math.max(wide(), dw) * k / 2, up = (lines.length * s * 0.725) * k, tall = up * 2 + (desc ? 0.26 * u * k : 0), pad = 0.03 * u;
+      const cx = fx + Math.max(half + pad, Math.min(sx - half - pad, sx * (b.nx ?? 52) / 100)), mid = Math.max(up + pad, Math.min(h - tall + up - pad, h * (b.ny ?? 63) / 100));
+      font(s * k); lines.forEach((l, i) => x.fillText(l, cx, mid + (i - (lines.length - 1) / 2) * s * 1.45 * k));
+      if (desc) { x.font = `400 ${0.145 * u * k}px Taviraj,serif`; x.fillText(desc, cx, mid + up + 0.12 * u * k, sx * 0.74 * k); }
+      b.box = { x: (cx - fx) / sx, y: mid / h, l: (cx - half - fx) / sx, r: (cx + half - fx) / sx, t: (mid - up) / h, b: (mid - up + tall) / h };
+      if (name) { x.save(); x.translate(sx + D * u / 2, h * 0.405); x.rotate(Math.PI / 2); font(0.19 * u); x.fillText(name, 0, 0, h * 0.15); x.restore(); }
     }
     x.restore();
   };
@@ -181,11 +190,12 @@ export function makeBook(b, tex, res) {
     for (const [grp, z] of [[front, 1], [back, -1]]) for (const y of [1, -1]) { const m = new T.Mesh(g, brass); m.position.set(W + 0.012, y * (H / 2 + 0.012), z * (B / 2 - 0.006)); m.scale.set(-1, -y, z); const d = new T.Mesh(stud, brass); d.position.set(W - 0.15, y * (H / 2 - 0.15), z * (B / 2 + 0.03)); d.scale.z = 0.6; grp.add(m, d); }
   }
   let token = 0, cur;
-  const skin = async (nb) => { const my = ++token, m = await paint(nb, tex, res); if (my !== token) { Object.values(m).forEach((v) => v.dispose?.()); return false; } cur && [cur.map, cur.bumpMap, cur.roughnessMap].forEach((v) => v.dispose()); cur = m; Object.assign(cover, m); cover.color.set('#fff'); cover.needsUpdate = true; return true; };
-  return { root, front, block, skin, lining, paper: paperTex, theme: b.theme, dispose() { token++; root.traverse((m) => { m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((q) => q.dispose()); }); cur && [cur.map, cur.bumpMap, cur.roughnessMap].forEach((v) => v.dispose()); } };
+  const skin = async (nb) => { const my = ++token, m = await paint(nb, tex, res); if (my !== token) { Object.values(m).forEach((v) => v.dispose?.()); return false; } cur && [cur.map, cur.bumpMap, cur.roughnessMap].forEach((v) => v.dispose()); cur = m; Object.assign(cover, m); cover.color.set('#fff'); cover.needsUpdate = true; self.box = nb.box; return true; };
+  const self = { root, map: () => cover.map, front, block, skin, lining, paper: paperTex, theme: b.theme, dispose() { token++; root.traverse((m) => { m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((q) => q.dispose()); }); cur && [cur.map, cur.bumpMap, cur.roughnessMap].forEach((v) => v.dispose()); } };
+  return self;
 }
 const key = (b) => [b.theme, b.plain].join();
-const face = (b) => [b.color, b.name, b.desc, b.showName, b.showDesc, b.art?.length, b.art?.slice(-40), b.artMode, b.fit, b.zoom, b.px, b.py].join('|');
+const face = (b) => [b.color, b.name, b.desc, b.showName, b.showDesc, b.art?.length, b.art?.slice(-40), b.artMode, b.fit, b.nx, b.ny, b.ns, b.zoom, b.px, b.py].join('|');
 
 // mode ring = หมุนเลือกหลายเล่ม, one = ดูเล่มเดียว
 export async function mount(cv, o) {
@@ -275,16 +285,20 @@ export async function mount(cv, o) {
     return job;
   };
   const ray = new T.Raycaster(), pick = (e) => { const r = cv.getBoundingClientRect(), v = new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(v, cam); const hit = ray.intersectObjects(items.map((x) => x.book.root).filter((x) => x.visible), true)[0]; if (!hit) return -1; let q = hit.object; while (q.parent !== stage) q = q.parent; return items.findIndex((x) => x.book.root === q); };
+  // จุดบนหน้าปกที่ชี้อยู่ (0–1) ใช้ลากชื่อย้ายที่; ไม่โดนหน้าปก = null
+  const onCover = (e) => { const it = items[at]; if (!o.onText || !it) return null; const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const hit = ray.intersectObject(it.book.root, true)[0]; return hit?.uv && hit.object.parent === it.book.front && hit.object.material.map === it.book.map() ? { x: (hit.uv.x * FULL - W - D) / W, y: 1 - hit.uv.y } : null; };
+  const onName = (e) => { const q = onCover(e), k = items[at]?.book.box, m = 0.03; return q && k && q.x > k.l - m && q.x < k.r + m && q.y > k.t - m && q.y < k.b + m ? { dx: k.x - q.x, dy: k.y - q.y } : null; };
   let drag = null;
-  const down = (e) => { if (open) return; const i = pick(e), k = o.w / cv.getBoundingClientRect().width; drag = { i, x: e.clientX, y: e.clientY, k, sx: spinGoal.x, sy: spinGoal.y, goal, moved: false, own: o.mode !== 'ring' || (!!o.whole && i === at) }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
+  const down = (e) => { if (open) return; const grab = onName(e), i = pick(e), k = o.w / cv.getBoundingClientRect().width; drag = { i, x: e.clientX, y: e.clientY, k, sx: spinGoal.x, sy: spinGoal.y, goal, moved: false, grab, own: o.mode !== 'ring' || (!!o.whole && i === at) }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
   const move = (e) => {
-    if (!drag) { cv.style.cursor = pick(e) >= 0 ? 'pointer' : 'grab'; return; }
+    if (!drag) { cv.style.cursor = onName(e) ? 'move' : pick(e) >= 0 ? 'pointer' : 'grab'; return; }
+    if (drag.grab) { const q = onCover(e); if (q) o.onText((q.x + drag.grab.dx) * 100, (q.y + drag.grab.dy) * 100); return; }
     const dx = (e.clientX - drag.x) * drag.k, dy = (e.clientY - drag.y) * drag.k; if (Math.hypot(dx, dy) > 6) drag.moved = true; if (!drag.moved) return;
     if (drag.own) { const up = Math.cos(drag.sx) < 0 ? -1 : 1; spinGoal.y = drag.sy + dx * 0.0105 * up; spinGoal.x = drag.sx + dy * 0.0105; } else if (items.length > 1) goal = drag.goal - dx / 230;
     wake();
   };
   const upd = () => { const n = items.length, i = ((Math.round(goal) % n) + n) % n; goal = Math.round(goal); Object.assign(spinGoal, rest()); wake(); if (i !== at) { at = i; o.onSelect?.(i); } };
-  const up = (e) => { const d = drag; drag = null; if (!d || e.type === 'pointercancel') return; if (d.moved) { if (!d.own) upd(); return; } if (d.i < 0) return; if (o.mode === 'ring' && d.i !== at) { let q = dist(d.i); goal = Math.round(turn + q); upd(); } else o.onPress?.(); };
+  const up = (e) => { const d = drag; drag = null; if (!d || d.grab || e.type === 'pointercancel') return; if (d.moved) { if (!d.own) upd(); return; } if (d.i < 0) return; if (o.mode === 'ring' && d.i !== at) { let q = dist(d.i); goal = Math.round(turn + q); upd(); } else o.onPress?.(); };
   cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   return {
     update, spinBy(x, y) { spinGoal.x += x; spinGoal.y += y; wake(); },

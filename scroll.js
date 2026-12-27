@@ -7,7 +7,7 @@ export const MINI = '<span class="roll" aria-hidden="true"><span class="lrod"><i
 export const ROLL = '<div class="lrod"><i></i></div><div class="pap"><div class="in" tabindex="0"></div></div><div class="lrod low"><i></i></div>';
 
 export const loreOf = (rules) => { const l = rules?.lore || {}; return { title: String(l.title || ''), blocks: Array.isArray(l.blocks) ? l.blocks : [] }; };
-export const hasText = (l) => !!l.title.trim() || l.blocks.some((b) => (b.pic ? isPic(b.img) : b.text?.trim()));
+const hasText = (l) => !!l.title.trim() || l.blocks.some((b) => (b.pic ? isPic(b.img) : b.text?.trim()));
 // คัมภีร์โลก = หนึ่งหน้า; DM ยังไม่เขียน = ไม่มีหน้า
 export const lorePages = (rules, name) => { const l = loreOf(rules); return hasText(l) ? [{ ...l, title: l.title.trim() || name }] : []; };
 // เนื้อเรื่องที่ DM เขียนไว้: ตอนละหนึ่งม้วน

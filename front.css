@@ -45,16 +45,7 @@ body{margin:0;background:#211008}
 #front.desk h1{margin:0 0 40px;font:600 34px/1.2 'Chonburi',sans-serif;color:#f6ecd2;text-align:left;text-shadow:2px 3px 0 rgba(0,0,0,.5)}
 #front.desk h1 small{font-size:22px;color:#e6cfa8}
 #front .books{display:flex;flex-wrap:wrap;gap:50px 70px;justify-content:flex-start}
-#front .bk{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;width:270px;height:360px;box-sizing:border-box;padding:0 30px 28px 48px;margin:0;background-size:100% 100%;border-radius:6px 14px 14px 6px;box-shadow:8px 10px 0 rgba(0,0,0,.4);transform:rotate(var(--tilt,-.6deg));text-align:center;text-decoration:none;color:#ffe5a3;transition:transform .25s ease-out,filter .25s ease-out}
-#front .bk:hover,#front .bk:focus-visible{transform:translateY(-10px);filter:drop-shadow(0 0 8px rgba(255,236,190,.75)) drop-shadow(0 0 24px rgba(255,190,90,.85))}
-#front .bk b{align-self:stretch;padding:8px 6px;background:rgba(31,14,8,.82);border:1px solid #d8b36a;font:600 16px/1.3 'Chonburi',sans-serif;overflow-wrap:anywhere}
-#front .bk span{font-size:13px;font-weight:600;padding:1px 10px;border-radius:11px;background:rgba(31,14,8,.82);border:1px solid #d8b36a}
-#front .bk .art{position:absolute;left:22.7%;top:4.3%;width:63%;height:87.7%;object-fit:contain;pointer-events:none}
-#front .bk b,#front .bk span{position:relative}
-#front .bk.world b{background:#f1e6c8;border:2px solid #8a6f45;color:#2b1d12}
-#front .bk.world span{background:rgba(255,250,240,.94);border-color:#b9915a;color:#4a3320}
-#front .bk.world .code{color:#7a1420}
-#front .bk.add{justify-content:center;padding:0 24px;border:3px dashed rgba(246,236,210,.65);background:rgba(20,10,4,.45);box-shadow:none;color:#f6ecd2}
+
 #front .add .open{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;height:100%;justify-content:center;border:0;background:none;color:inherit;font:inherit;cursor:pointer;box-shadow:none}
 #front .add i{font-style:normal;font-size:84px;line-height:1;color:#d8b36a}
 #front .add b{align-self:center;background:none;border:0;padding:0;font-size:19px}
@@ -63,7 +54,7 @@ body{margin:0;background:#211008}
 #front .add label{display:flex;flex-direction:column;gap:6px;font-weight:600}
 #front .add input{font:16px 'Taviraj',sans-serif;height:46px;width:100%;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;background:#f6ecd2;color:#2b1d12}
 #front button.ghost{font:600 15px 'Taviraj',sans-serif;min-height:44px;padding:0 16px;border:2px solid #d8b36a;border-radius:0;background:rgba(31,19,11,.75);color:#f6ecd2;cursor:pointer;box-shadow:none}
-#front .switch{margin-top:56px}
+
 @media (max-width:700px){#front.desk .who{left:20px;right:auto;top:64px}#front.desk .wrap{padding-top:130px}}
 
 /* ปุ่ม ข้อความ และกระดานของหน้า DM */
@@ -72,19 +63,18 @@ body{margin:0;background:#211008}
 #front a.ghost{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 18px;border:2px solid #d8b36a;background:rgba(31,19,11,.8);color:#f6ecd2;font-weight:600}
 #front .enter{position:absolute;right:max(20px,4vw);top:20px}
 #front .foot{margin:40px 0 0;font-size:14px;color:#e6cfa8}
-#front.desk.worlds .switch{margin-top:16px}
+
 #front.landing .hero{max-width:640px}
 #front.landing .hero h1{font-size:clamp(44px,8vw,96px)}
 #front.landing .hero p{max-width:470px;margin-bottom:14px}
 #front .start{display:inline-flex;align-items:center;min-height:54px;padding:0 34px;background:#921929;color:#f6ecd2;border:3px solid #1f130b;box-shadow:inset 0 0 0 2px #d8b36a,3px 4px 0 rgba(0,0,0,.45);font-weight:700;font-size:19px}
 #front.desk:not(.worlds):not(.landing) .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:28px;padding:20px max(16px,3vw) 40px}
 #front.desk aside{width:262px;display:flex;flex-direction:column;gap:18px}
-#front .worldcard,#front .note{box-sizing:border-box;padding:10px;background:#f1e6c8;border:2px solid #8a6f45;box-shadow:4px 6px 0 rgba(0,0,0,.4);color:#2b1d12}
-#front .worldcard h2{margin:8px 0;font:600 21px/1.2 'Chonburi',sans-serif;text-align:center;overflow-wrap:anywhere}
+#front .note{box-sizing:border-box;padding:10px;background:#f1e6c8;border:2px solid #8a6f45;box-shadow:4px 6px 0 rgba(0,0,0,.4);color:#2b1d12}
+
 #front .pic{display:block;width:100%;height:150px;padding:0;background:#3a0a10;border:2px solid #d8b36a;color:#e6cfa8;cursor:pointer;overflow:hidden}
 #front .pic img{width:100%;height:100%;object-fit:cover}
-#front .invite{display:flex;align-items:center;gap:8px;font-size:13px}
-#front .invite span{flex:1}
+
 #front .note{display:flex;flex-direction:column;gap:6px}
 #front .note .row{padding:8px 10px;background:#faf3df;border:2px solid #b9a373;font-size:14px}
 #front .board{flex:1 1 560px;max-width:900px;min-width:0;box-sizing:border-box;padding:22px 26px;background:url(img/paper.webp) center/100% 100%,#efd6a7;border:3px solid #1f130b;box-shadow:6px 8px 0 rgba(0,0,0,.4);color:#2b1d12;display:flex;flex-direction:column;gap:14px}
@@ -97,7 +87,7 @@ body{margin:0;background:#211008}
 #front .split{display:flex;flex-wrap:wrap;gap:20px}
 #front .cats{width:190px;display:flex;flex-direction:column;gap:8px}
 #front .list{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px}
-#front .board button,#front .board .small,#front .board .main,#front .worldcard .small{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;box-sizing:border-box;padding:0 14px;border:2px solid #1f130b;border-radius:0;background:#ddd0ae;color:#2b1d12;font:700 14px 'Taviraj',sans-serif;cursor:pointer}
+#front .board button,#front .board .small,#front .board .main{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;box-sizing:border-box;padding:0 14px;border:2px solid #1f130b;border-radius:0;background:#ddd0ae;color:#2b1d12;font:700 14px 'Taviraj',sans-serif;cursor:pointer}
 #front .board button.on,#front .board .main{background:#921929;color:#f6ecd2}
 #front .board .danger{background:#e6b9b0;color:#5a1a12}
 #front .board .dash{border:2px dashed #8a6f45;background:transparent;color:#5a4328}
@@ -153,8 +143,7 @@ body{margin:0;background:#211008}
 #front .preview>b{display:block;font-size:18px}
 #front .preview img{width:100%;max-height:220px;object-fit:contain}
 #front .preview>div{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #b9a373;padding:4px 0}
-#front .worldbtns{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
-#front .worldcard button.danger{background:#e6b9b0;color:#5a1a12}
+
 #front .rules fieldset>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 #front .rules fieldset>label:not(.tick)>span{width:160px}
 
@@ -222,10 +211,7 @@ body{margin:0;background:#211008}
 #front .face img{width:100%;height:100%;object-fit:contain}
 #front .char label:has(>input[data-name]){display:flex;flex-direction:column;font-weight:700}
 #front .spread.char input[data-name]{font-size:18px}
-#front .sumline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #b9a373;padding:3px 0}
-#front .sumline b{text-align:right;overflow-wrap:anywhere}
-#front .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-#front .statgrid div{display:flex;flex-direction:column;border:2px solid #b9a373;background:#faf2dc;padding:4px}
+
 #front .opt{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 10px;border:2px solid #b9a373;background:#faf2dc}
 #front .opt.on{border-color:#921929;background:#f4e0c4}
 #front .opt>div{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -235,16 +221,13 @@ body{margin:0;background:#211008}
 #front .opt details p{font-size:14px;white-space:pre-line}
 #front .traits{list-style:none;margin:0;padding:0;font-size:14px}
 #front .traits li{display:flex;gap:8px;align-items:baseline;padding:2px 0}
-#front .statline{display:flex;gap:10px;align-items:center}
-#front .statline b{width:56px}
-#front .statline span{width:30px;text-align:center;font-size:20px;font-weight:700}
+
 #front .casts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #front .casts>span{width:70px;font-weight:700}
 #front .spread.char .casts input{width:28px;height:28px;padding:0;accent-color:#921929}
 #front .lack{color:#7a1420;font-weight:700}
 #front .turn{display:flex;justify-content:space-between;margin-top:auto;padding-top:8px}
-#front .marks{display:flex;flex-wrap:wrap;gap:6px}
-#front .marks button.on{background:#921929}
+
 @media (max-width:700px){#front .spread.char{height:auto}#front .char section{overflow:visible;min-height:0}}
 
 /* การ์ดเผ่า/คลาส */
@@ -257,7 +240,6 @@ body{margin:0;background:#211008}
 #front .card details{padding:0 12px 6px}
 #front .card summary{cursor:pointer;font-size:13px;min-height:32px;line-height:32px}
 #front .card details p{white-space:pre-line;font-size:14px}
-#front .orb{display:inline-block;width:12px;height:12px;border-radius:50%;background:#3f9a5a;margin-right:4px}
 
 /* ม้วนคัมภีร์ และกล่องข้อความ */
 #front .scrollbox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,5,2,.65)}
@@ -290,14 +272,12 @@ body{margin:0;background:#211008}
 #front .ask .line select{flex:1;width:auto}
 
 /* คำอธิบายแบบแบ่งจุด */
-#front .entry .brief{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
 #front .abil{margin:6px 0;padding-left:20px;font-size:14px}
 #front .abil li{margin-bottom:6px}
 #front .kv{display:block;font-size:13px}
 #front .preview .kv{display:block}
 #front .card h4,#front .preview h4,#front .opt h4{margin:8px 0 2px}
-
-#front .pager{display:flex;justify-content:center;align-items:center;gap:14px;font-weight:700}
 
 /* ---- สมุดสร้างตัวละคร (แบบร่างหน้า 8) เวทีคงที่ 1280×820 ย่อ/ขยายให้พอดีจอ ไม่ต้องเลื่อน ---- */
 #front.bookstage{overflow:hidden}
@@ -357,13 +337,7 @@ body{margin:0;background:#211008}
 #front .bbtn:disabled{cursor:default}
 #front .bhead{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
 #front .bhead span:last-child{color:#921929}
-#front .bstat{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;padding:0 12px;border:2px solid #b9a373;border-radius:8px;background:#faf2dc}
-#front .bstat>b{width:80px}
-#front .bstat button{width:34px;height:34px;border:2px solid #1f130b;border-radius:50%;background:#ddd0ae;font-size:18px;cursor:pointer}
-#front .bstat button:disabled{opacity:.4;cursor:default}
-#front .bstat>span{width:30px;text-align:center;font-weight:700}
-#front .bstat small{flex:1;color:#2f6b2a}
-#front .bstat strong{font-size:22px}
+
 #front .bsum{display:flex;gap:10px;padding:8px 2px;border-bottom:1px dashed #8a6f45;font-size:14px}
 #front .bsum span{width:80px;flex:none;color:#5a4328}
 #front .bsum b{flex:1;min-width:0}
@@ -392,16 +366,16 @@ body{margin:0;background:#211008}
 @keyframes appear{0%,89%{visibility:hidden}90%,100%{visibility:visible}}
 @keyframes flip{from{transform:rotateY(-100deg);opacity:.25}}
 #front .open .bwrap{animation:bwSlide 1.7s ease-in-out both}
-#front .cv,#front .lf{position:absolute;top:-16px;bottom:-16px;left:50%;transform-origin:0 50%;pointer-events:none}
+#front .cv{position:absolute;top:-16px;bottom:-16px;left:50%;transform-origin:0 50%;pointer-events:none}
 #front .cv{right:-16px;z-index:9;transform-style:preserve-3d;animation:lidOpen 1.7s ease-in-out both}
 #front .cv>div{position:absolute;inset:0;border-radius:8px 14px 14px 8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #front .cv>div:last-child{background:url(img/paper.webp) center/100% 100%,#efd6a7;transform:rotateY(180deg)}
 #front .cv>div>img{position:absolute;inset:0;width:100%;height:100%}
 #front .cv>div>b{position:absolute;left:25%;width:55%;top:38%;text-align:center;font:600 28px/1.25 'Chonburi',sans-serif;color:#ffe5a3}
-#front .lf{right:0;top:0;bottom:0;z-index:8;backface-visibility:hidden;background:url(img/paper.webp) center/100% 100%,#efd6a7;animation:leafOpen 1.7s ease-in-out both}
+
 #front .open .shell{animation:shellOpen 1.7s ease-in-out both}
-#front .open .lp,#front .open .ring,#front .open .btab,#front .open .ribbon{animation:appear 1.7s linear both}
-#front .pgflip{animation:flip .5s ease-out}
+#front .open .lp,#front .open .ring,#front .open .btab{animation:appear 1.7s linear both}
+
 /* การ์ดรายละเอียด และแต่งปก */
 #front .over{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,7,3,.78)}
 #front .over button{min-height:44px;padding:0 18px;border:2px solid #1f130b;background:#ddd0ae;color:#2b1d12;font:700 15px 'Taviraj',sans-serif;cursor:pointer}
@@ -441,18 +415,7 @@ body{margin:0;background:#211008}
 @keyframes elid{0%,15%{transform:rotateY(0)}100%{transform:rotateY(-180deg)}}
 @keyframes ebookIn{from{transform:translateY(40px) scale(.85);opacity:0}35%,100%{transform:none;opacity:1}}
 /* ห้อง DM เป็นสมุด */
-#front a.ribbon{position:absolute;top:14px;width:76px;height:90px;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding-bottom:24px;text-decoration:none;clip-path:polygon(0 0,50% 18%,100% 0,100% 100%,0 100%);z-index:4}
-#front a.ribbon.peek{left:640px;background:#233759;color:#f6ecd2}
-#front a.ribbon.pen{left:724px;background:#00bf63;color:#1f130b}
-#front a.ribbon.coin{left:808px;background:#ffbd59;color:#1f130b}
-#front a.ribbon:hover,#front a.ribbon:focus-visible{filter:brightness(1.25)}
-#front.dmbook .rtitle{display:flex;align-items:center;gap:10px}
-#front.dmbook .rtitle h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#front.dmbook .rtitle button,#front.dmbook .rtitle a{flex:none}
-#front.dmbook .rtitle a{margin-left:auto}
-#front.dmbook .rgroups{display:flex;gap:10px;align-items:center}
-#front.dmbook .rgroups button[aria-pressed=true]{background:#921929;color:#f6ecd2}
-#front.dmbook .rgroups a.special{margin-left:auto;display:flex;align-items:center;min-height:40px;padding:0 14px;background:#1f9d57;border:2px solid #1f130b;color:#fff;font-weight:700;text-decoration:none}
+
 #front.dmbook .bpages.board{position:absolute;max-width:none;flex-direction:row;gap:0;padding:0;border:0;background:none;box-shadow:none;margin:0}
 #front.dmbook .lp{display:flex;flex-direction:column;gap:10px;padding:24px 56px 24px 34px}
 #front.dmbook .lp>*{flex:none}
@@ -464,40 +427,20 @@ body{margin:0;background:#211008}
 #front.dmbook .dscroll .brow .bmain small{font-weight:400}
 #front.dmbook .dscroll .brow .bmain b{font-size:15px;line-height:1.25}
 #front.dmbook .dscroll .brow .bmain small{line-height:1.25}
-#front.dmbook .brow .eacts{display:flex;gap:4px;flex:none}
-#front.dmbook .brow .eacts>*{flex:none;box-sizing:border-box;width:52px;display:flex;align-items:center;justify-content:center}
+
 #front .stabs{display:flex;gap:6px}
 #front .stabs button{flex:1;min-height:32px;padding:0 6px;border:2px solid #1f130b;border-radius:8px;background:#ddd0ae;color:#2b1d12;font-weight:700;font-size:12px;cursor:pointer}
 #front .stabs button[aria-pressed=true]{background:#921929;color:#f6ecd2}
 #front.dmbook .dscroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 4px 0}
 #front.dmbook .dscroll>*{flex:none}
-#front.dmbook .ecard .eacts{display:flex;gap:4px;width:100%}
-#front.dmbook .eacts>*{flex:1;min-height:30px;padding:0;font-size:12px}
+
 #front.dmbook .ecard .ebody{height:84px;overflow:hidden}
 #front.dmbook .edesc{-webkit-line-clamp:3}
 #front.dmbook .emark{display:none}
 #front.dmbook .ecard footer>button[data-view]{flex:1}
-#front .dtabs{position:absolute;left:1100px;top:96px;bottom:112px;width:160px;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:5}
-#front .dtabs button{flex:none;width:140px;min-height:40px;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;border-left:0;border-radius:0 10px 10px 0;color:#fff6e0;text-align:left;font-weight:700;font-size:13px;cursor:pointer}
-#front .dtabs button.on{width:156px;box-shadow:inset 0 0 0 2px #f3d27a}
-#front .dtabs .plus+.plain{margin-top:auto}
-#front .dtabs .plain{background:#f1e6c8;color:#4a1a10}
-#front .dtabs .plain.on{background:#921929;color:#f6ecd2}
-#front .dtabs .plus{background:transparent;border:2px dashed #d8b36a;color:#f6ecd2}
-#front.dmbook .open .dtabs{animation:appear 1.7s linear both}
+
 /* แท็บเครื่องมือ DM อยู่ฝั่งซ้ายของเล่ม */
-@media (min-width:801px){
-#front .dtabs.dleft{left:0;width:100px;justify-content:flex-end;align-items:flex-end}
-#front .dtabs.dleft button{width:96px;min-height:48px;padding:2px 6px;border-left:2px solid #1f130b;border-right:0;border-radius:10px 0 0 10px;line-height:1.35}
-#front .dtabs.dleft button.on{width:100px}
-}
-#front .coverbox{display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:center;max-height:100%;overflow:auto}
-#front .cbook{position:relative;width:min(380px,80vw);aspect-ratio:3/4;color:#ffe5a3}
-#front .cbook>img:first-child{position:absolute;inset:0;width:100%;height:100%}
-#front .cbook .art{position:absolute;left:22.7%;top:4.3%;width:63%;height:87.7%;object-fit:contain;display:flex;align-items:center;justify-content:center;text-align:center}
-#front .cbook>span{position:absolute;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;background:rgba(31,14,8,.8);border:1px solid #d8b36a;border-radius:6px;font-size:14px}
-#front .cpanel{width:300px;box-sizing:border-box;padding:24px;background:#efd6a7;border:3px solid #2b0f0b;border-radius:10px;display:flex;flex-direction:column;gap:14px;color:#2b1d12}
-#front .cpanel h2{margin:0;font:600 24px 'Chonburi',sans-serif;color:#2b1d12;text-shadow:none}
+
 /* หน้าผู้เล่น: ทุกอย่างพอดีหน้า */
 #front .p1{top:28px;height:202px}
 #front .p2{top:84px}
@@ -566,12 +509,11 @@ body{margin:0;background:#211008}
 #front .stage{position:static;transform:none;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px}
 #front .bbar,#front .btab,#front .btab.on{position:static;width:auto;height:44px;border-left:2px solid #1f130b;animation:none}
 #front .bwrap{position:static;width:100%;height:auto;order:2;animation:none!important}
-#front .shell,#front .ring,#front .cv,#front .lf{display:none}
+#front .shell,#front .ring,#front .cv{display:none}
 #front .bpages{position:static;flex-direction:column}
 #front.bookstage>.wrap,#front .stage{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #front .bwrap,#front .bpages>section{min-width:0}
-#front a.ribbon,#front a.ribbon.peek,#front a.ribbon.pen,#front a.ribbon.coin{position:static;width:56px;height:48px;padding:0;align-items:center;clip-path:none}
-#front.dmbook .rtitle{flex-wrap:wrap}
+
 #front .bpages>section{padding:20px}
 #front.bookstage .bpages>section{padding-left:20px;padding-right:20px}
 #front .lp{min-height:660px}
@@ -579,8 +521,7 @@ body{margin:0;background:#211008}
 #front .linfo{left:20px;right:20px}
 #front .p1{left:20px}
 #front .p2{left:auto;right:20px}
-#front .dtabs,#front .dtabs button,#front .dtabs button.on{position:static;width:auto;border-left:2px solid #1f130b}
-#front .dtabs{display:flex;flex-direction:row;flex-wrap:wrap;width:100%}
+
 #front.dmbook .bpages.board{position:static;flex-direction:column}
 #front.dmbook .lp{min-height:0}
 #front .ebook{flex-direction:column;overflow:auto;height:auto;max-height:100%}
@@ -593,7 +534,7 @@ body{margin:0;background:#211008}
 #front .bstats b{font-size:18px;min-width:22px}
 #front .bstats span small{display:block;line-height:1.1}
 #front .bstats>div>em{width:24px;height:28px;right:3px;padding-top:3px;font-size:12px}
-#front .brows .ecard .ebody img,#front .brows .ecard .ebody .eimg{display:none}
+#front .brows .ecard .ebody .noimg,#front .brows .ecard .ebody img{display:none}
 #front .brows>.ecards{grid-template-rows:none}
 #front .sticky,#front .ecards>div:nth-child(even)>.sticky{left:0;right:0;top:auto;bottom:0;width:auto;transform:none}
 #front .p1{top:28px}
@@ -614,12 +555,7 @@ body{margin:0;background:#211008}
 #front .rules .tfx select{flex:0 1 170px!important}
 #front .rules .tfx input.num{width:64px;flex:none}
 #front .find{box-sizing:border-box;width:100%;min-height:40px;padding:6px 12px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:15px 'Taviraj',sans-serif}
-#front .notehead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#front.ringpage .bring{position:relative;height:430px;touch-action:pan-y;user-select:none;cursor:grab}
-#front.ringpage .bring.drag{cursor:grabbing}
-#front.ringpage .bring .bk{position:absolute;transition:left .35s,top .35s,transform .35s,filter .35s}
-#front.ringpage .bring.drag .bk{transition:none}
-#front.ringpage .turns{display:flex;justify-content:center;align-items:center;gap:16px;color:#f6ecd2}
+
 @media (max-width:700px){#front .trait>.custom:first-child{flex-wrap:wrap}#front .trait>.custom:first-child input{order:3;flex:1 0 100%}}
 /* สมุดที่กดลอยมาเป็นปกของหน้าถัดไป */
 #front .cv .held{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;transition:none;filter:none;box-shadow:none}
@@ -659,18 +595,8 @@ body{margin:0;background:#211008}
 #front .rules>label.hpline input{flex:0 0 72px}
 #front .rules>label.hpline small{flex-basis:100%;font-weight:400;color:#5a4328}
 /* สีและลบหมวด */
-#front.dmbook .rtitle{flex-wrap:wrap;row-gap:6px}
-#front .catcolor{display:flex;align-items:center;gap:4px;font-weight:700;font-size:13px;cursor:pointer}
-#front .catcolor input{width:40px;height:40px;padding:2px;border:2px solid #1f130b;background:#ddd0ae;cursor:pointer}
 
 /* ท้ายหน้าขวาของสมุด DM: ลบหมวด (เล็ก) กับช่องสี (ล่างขวา) */
-#front.dmbook .catfoot{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:-28px}
-#front.dmbook .catfoot .catcolor input{width:36px;height:36px}
-@media (max-width:800px){#front.dmbook .catfoot{margin-bottom:0}}
-#front.dmbook .catfoot button{min-height:36px;padding:0 10px;font-size:12px}
-#front.dmbook .catfoot .catcolor{margin-left:auto}
-#front .anycolor{display:block}
-#front .anycolor input{display:block;width:100%;height:56px;padding:4px;border:2px solid #1f130b;border-radius:8px;background:#ddd0ae;cursor:pointer}
 
 /* หน้าต่างเงิน/กระเป๋าของ DM */
 #front .over .pursebox{background:#f3e6c8;color:#2b1d12;border:3px solid #1f130b;border-radius:12px;padding:20px;width:min(420px,100%);max-height:100%;overflow:auto}

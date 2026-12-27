@@ -12,7 +12,7 @@ export const coverText = (c) => { const own = !(c?.art && !c.mode); return { sho
 export function toBook(id, name, desc, cover, theme, plain) {
   const c = cover || {}, n = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' && v !== undefined ? +v : d);
   return { id, name: name || '', desc: desc || '', theme: themeOf(theme), plain, color: coverColor(c.c), art: isUrl(c.art) ? c.art : '',
-    artMode: c.mode === 'wrap' ? 'wrap' : 'front', fit: c.art && !c.mode ? 'contain' : 'cover', zoom: n(c.zoom, 100), px: n(c.px, 50), py: n(c.py, 50), ...coverText(c) };
+    artMode: c.mode === 'wrap' ? 'wrap' : 'front', fit: c.art && !c.mode ? 'contain' : 'cover', zoom: n(c.zoom, 100), px: n(c.px, 50), py: n(c.py, 50), nx: n(c.nx, 52), ny: n(c.ny, 63), ns: n(c.ns, 100), ...coverText(c) };
 }
 export const worldBook = (r) => toBook(r.id, r.name, r.book?.desc, r.book, r.theme, false);
 

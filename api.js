@@ -26,7 +26,6 @@ export async function signIn(email, password) {
 }
 export const signOut = () => sb.auth.signOut();
 export const myProfile = (uid) => q(sb.from('profiles').select('id, display_name, can_dm').eq('id', uid).single());
-export const renameMe = (uid, name) => q(sb.from('profiles').update({ display_name: name }).eq('id', uid));
 
 // ---- ห้อง ----
 export const myRooms = (uid) =>
@@ -72,7 +71,6 @@ export const characters = (roomId) =>
 export const getCharacter = (id) => q(sb.from('characters').select('*, profiles(display_name)').eq('id', id).single());
 export const addCharacter = (row) => q(sb.from('characters').insert(row).select().single());
 export const updateCharacter = (id, patch) => q(sb.from('characters').update(patch).eq('id', id));
-export const deleteCharacter = (id) => q(sb.from('characters').delete().eq('id', id));
 
 // อ่านล่าสุดก่อนเขียนเสมอ จะได้ไม่ทับที่แก้จากหน้าอื่น
 export const patchRules = async (roomId, patch) => {
