@@ -180,9 +180,10 @@ export function makeBook(b, tex, res) {
   const side = edgeTex(1.1, 1, 0), top = edgeTex(0.9, 1, 0), fore = edgeTex(1, 1, Math.PI / 2);
   const block = new T.Mesh(pages(b.theme, D - 0.03), [fore, fore, top, top, lining, lining]); block.position.x = -0.08;
   root.add(back, sp, block, front);
+  let ribbon;
   // ผ้าคาดหัวสัน + ริบบิ้นคั่น
   for (const s of [1, -1]) { const m = new T.Mesh(new T.CapsuleGeometry(0.035, D - 0.12, 4, 8), new T.MeshStandardMaterial({ color: L.ribbon, roughness: 0.9 })); m.rotation.x = Math.PI / 2; m.position.set(x0 + 0.03, s * (H / 2 - 0.09), 0); root.add(m); }
-  if (b.theme !== 'scifi') { const g = new T.PlaneGeometry(0.15, 0.95, 2, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = (0.475 - p.getY(i)) / 0.95; p.setXYZ(i, p.getX(i) + 0.09 * Math.sin(t * 3.2), p.getY(i) + (t > 0.97 && Math.abs(p.getX(i)) < 0.01 ? 0.07 : 0), 0.07 * Math.sin(t * 5) * t); } g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: L.ribbon, roughness: 0.75, side: T.DoubleSide })); m.position.set(0.35, -H / 2 - 0.3, 0.06); root.add(m); }
+  if (b.theme !== 'scifi') { const g = new T.PlaneGeometry(0.15, 0.95, 2, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = (0.475 - p.getY(i)) / 0.95; p.setXYZ(i, p.getX(i) + 0.09 * Math.sin(t * 3.2), p.getY(i) + (t > 0.97 && Math.abs(p.getX(i)) < 0.01 ? 0.07 : 0), 0.07 * Math.sin(t * 5) * t); } g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: L.ribbon, roughness: 0.75, side: T.DoubleSide })); m.position.set(0.35, -H / 2 - 0.3, 0.06); root.add(m); ribbon = m; }
   // มุมโลหะของเล่ม DM
   if (b.theme === 'fantasy' && !b.plain) {
     const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(0.62, 0); s.quadraticCurveTo(0.5, 0.14, 0.36, 0.17); s.quadraticCurveTo(0.2, 0.2, 0.17, 0.36); s.quadraticCurveTo(0.14, 0.5, 0, 0.62); s.closePath();
@@ -191,7 +192,14 @@ export function makeBook(b, tex, res) {
   }
   let token = 0, cur;
   const skin = async (nb) => { const my = ++token, m = await paint(nb, tex, res); if (my !== token) { Object.values(m).forEach((v) => v.dispose?.()); return false; } cur && [cur.map, cur.bumpMap, cur.roughnessMap].forEach((v) => v.dispose()); cur = m; Object.assign(cover, m); cover.color.set('#fff'); cover.needsUpdate = true; self.box = nb.box; return true; };
-  const self = { root, map: () => cover.map, front, block, skin, lining, paper: paperTex, theme: b.theme, dispose() { token++; root.traverse((m) => { m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((q) => q.dispose()); }); cur && [cur.map, cur.bumpMap, cur.roughnessMap].forEach((v) => v.dispose()); } };
+  // กางเล่ม (0–1): ปกสองฝั่งราบเสมอกัน ขอบปกจึงโผล่เท่ากันทั้งซ้ายขวา
+  const lay = (v) => {
+    front.rotation.y = -Math.PI * 0.985 * v; front.position.z = D / 2 + B / 2 - 0.25 * v;
+    block.scale.z = 1 - 0.85 * v; block.position.z = (D / 2 - 0.015) * 0.85 * v; back.position.z = -D / 2 - B / 2 + (D / 2 + B / 2 + 0.165) * v;
+    sp.scale.z = 1 - 0.8 * v; sp.position.z = -0.05 * v;
+    if (ribbon) ribbon.position.z = 0.06 + 0.16 * v;
+  };
+  const self = { root, lay, map: () => cover.map, front, block, skin, lining, paper: paperTex, theme: b.theme, dispose() { token++; root.traverse((m) => { m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((q) => q.dispose()); }); cur && [cur.map, cur.bumpMap, cur.roughnessMap].forEach((v) => v.dispose()); } };
   return self;
 }
 const key = (b) => [b.theme, b.plain].join();
@@ -238,7 +246,7 @@ export async function mount(cv, o) {
     if (moving > 0.0008 || open) raf = requestAnimationFrame(frame);
   }
   // DM: ดึงกระดาษที่พับไว้ออกจากเล่ม แล้วคลี่ออกจนเต็มที่ของหน้าถัดไป (q.pull = ตำแหน่งเป็น px)
-  const FOLD = W - 0.36, TALL = H - 0.4;
+  const FOLD = W - 0.25, TALL = H - 0.34;
   function stepSheet(q, book, ez) {
     const s = q.sheet, t = q.t - q.t0, up = ez(t / 0.8), fly = ez((t - 0.62) / 0.8), out = ez((t - 0.85) / 0.65), k = 2 * 9 * Math.tan(cam.fov * Math.PI / 360) / o.h, z1 = cam.position.z - 9;
     s.visible = t > 0;
@@ -260,7 +268,7 @@ export async function mount(cv, o) {
     const go = ez(q.t / 0.75), g = it.root, to = new T.Vector3(W / 2 + (q.mid || 0), q.y, q.z);
     g.position.lerpVectors(q.p, to, go); g.quaternion.slerpQuaternions(q.q, q.flat, go); g.scale.setScalar(size + (1 - size) * go); g.updateMatrixWorld();
     items.forEach((x, i) => { if (i !== at) x.book.root.position.z -= go * 14; });
-    it.front.rotation.y = -Math.PI * 0.985 * ez((q.t - 0.5) / 0.95);
+    it.lay(ez((q.t - 0.5) / 0.95)); if (q.off) cam.setViewOffset(o.w, o.h, q.off.x * (1 - go), q.off.y * (1 - go), o.w, o.h);
     q.leaves.forEach((l, i) => {
       const a = q.sheet && i === q.leaves.length - 1 ? 0 : ez((q.t - 0.95 - i * 0.17) / 0.85), p = l.geometry.attributes.position; l.visible = a > 0 || (!!q.sheet && q.t > 0.9);
       for (let v = 0; v < p.count; v++) { const x = l.base[v * 3], y = l.base[v * 3 + 1], u = x / l.w, bend = Math.sin(a * Math.PI) * (0.95 - 0.35 * u) * u * (1 + 0.16 * y / H), ang = Math.PI * a + bend - Math.sin(a * Math.PI) * 0.5; p.setXYZ(v, Math.cos(ang) * x, y, Math.sin(ang) * x); }
@@ -268,7 +276,7 @@ export async function mount(cv, o) {
     });
     if (q.sheet) stepSheet(q, it, ez);
     else if (q.t > 0.95 + q.leaves.length * 0.17 + 0.5 && !q.sent) { q.sent = true; q.done(); }
-    if (q.t > 6) { q.leaves.forEach((l) => { l.geometry.dispose(); l.removeFromParent(); }); if (q.sheet) { q.sheet.geometry.dispose(); q.sheet.material.dispose(); q.sheet.flat.material.dispose(); q.sheet.removeFromParent(); } it.front.rotation.y = 0; open = null; Object.assign(spinGoal, rest()); wake(); }
+    if (q.t > 6) { q.leaves.forEach((l) => { l.geometry.dispose(); l.removeFromParent(); }); if (q.sheet) { q.sheet.geometry.dispose(); q.sheet.material.dispose(); q.sheet.flat.material.dispose(); q.sheet.removeFromParent(); } it.lay(0); open = null; Object.assign(spinGoal, rest()); wake(); }
   }
   let job = Promise.resolve();
   const update = (books, i) => {
@@ -305,6 +313,14 @@ export async function mount(cv, o) {
     step(d) { if (items.length < 2) return; goal = Math.round(goal) + d; upd(); },
     open(done, pull) {
       const it = items[at]?.book; if (!it || open || still()) return done(); if (it.root.visible === false) return done();
+      let off = null;
+      if (o.full) { // มือถือ: ขยายผืนภาพเต็มจอโดยเล่มอยู่ที่เดิม กระดาษที่พลิกจะได้ไม่โดนตัด
+        const b = cv.getBoundingClientRect(), w = innerWidth, h = innerHeight; off = { x: w / 2 - b.left - b.width / 2, y: h / 2 - b.top - b.height / 2 };
+        cv.before(Object.assign(document.createElement('div'), { style: `height:${b.height}px` })); cv.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;max-width:none;z-index:30`;
+        cam.fov = 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * h / b.height) * 180 / Math.PI; cam.aspect = w / h; cam.setViewOffset(w, h, off.x, off.y, w, h);
+        o.w = w; o.h = h; gl.setSize(w, h, false); gl.render(scene, cam);
+      }
+      const fits = 7.2 / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.4; // ระยะที่เห็นหนังสือกางครบทั้งเล่ม
       // มุมที่หมุนค้างอยู่ให้กลับทางสั้นที่สุด
       const leaves = Array.from({ length: pull ? 5 : 9 }, (x, i) => { const lw = FOLD, g = new T.PlaneGeometry(lw, TALL, 22, 6); g.translate(lw / 2, 0, 0); const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: it.paper, color: it.lining.color, roughness: 0.95, side: T.DoubleSide })); m.position.x = -W / 2 + 0.02; m.receiveShadow = i % 3 === 0; it.root.add(m); return Object.assign(m, { base: g.attributes.position.array.slice(), w: lw }); });
       let sheet = null;
@@ -315,7 +331,7 @@ export async function mount(cv, o) {
         // สีจริงของกระดาษหน้าเว็บค่อย ๆ ทับ จะได้ไม่กระพริบตอนเปลี่ยนหน้า
         sheet.flat = new T.Mesh(g, new T.MeshBasicMaterial({ map, alphaTest: 0.01, side: T.DoubleSide, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sheet.add(sheet.flat); scene.add(sheet);
       }
-      open = { sheet, pull, t0: 1.95, y: pull ? -0.85 : 0, t: 0, p: it.root.position.clone(), q: it.root.quaternion.clone(), flat: new T.Quaternion().setFromEuler(new T.Euler(-0.06, 0, 0)), z: (o.far || 17) - (pull ? 14 : 11.2), mid: -(o.shift || 0), leaves, done }; wake();
+      open = { off, sheet, pull, t0: 1.95, y: pull ? -0.85 : 0, t: 0, p: it.root.position.clone(), q: it.root.quaternion.clone(), flat: new T.Quaternion().setFromEuler(new T.Euler(-0.06, 0, 0)), z: (o.far || 17) - Math.max(pull ? 14 : 11.2, fits), mid: -(o.shift || 0), leaves, done }; wake();
     },
     dispose() { dead = true; cancelAnimationFrame(raf); items.forEach((x) => x.book.dispose()); gl.dispose(); }
   };

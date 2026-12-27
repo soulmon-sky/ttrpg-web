@@ -29,7 +29,7 @@ export const editWorld = (root, room, uid, after) => editCover(root, { dm: true,
 } });
 
 // ขนาดเวทีของวงหนังสือ: จอคอมใช้ 1280×820 ย่อขยายพอดีจอ, มือถือใช้ความกว้างจริง
-export const ringSize = () => (isSmall() ? { w: innerWidth, h: Math.round(Math.max(240, Math.min(360, innerHeight * 0.4))), cx: 0, cy: 0.1, size: 0.56, gap: 2.1, lift: 2.2 } : null);
+export const ringSize = () => (isSmall() ? { full: true, w: innerWidth, h: Math.round(Math.max(240, Math.min(360, innerHeight * 0.4))), cx: 0, cy: 0.1, size: 0.56, gap: 2.1, lift: 2.2 } : null);
 
 export async function render({ ctx, alive, go, qs }) {
   if (qs.get('as')) asPlayer = qs.get('as') === 'pl'; // เลือกมาจากเมนูหลัก
@@ -82,7 +82,7 @@ export async function render({ ctx, alive, go, qs }) {
       if (!x || opening) return;
       opening = true;
       const to = () => { opening = false; if (!alive()) return; document.body.dataset.book = x.room.id; go(`#/room/${x.room.id}`); };
-      const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm && !isSmall() ? { x: 340, y: 36, w: 900, h: 748 } : undefined) : to(); };
+      const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm ? (isSmall() ? { x: 10, y: 10, w: innerWidth - 20, h: innerHeight - 20 } : { x: 340, y: 36, w: 900, h: 748 }) : undefined) : to(); };
       if (dm) return lift();
       // ผู้เล่น: คัมภีร์โลกคลี่ก่อน ปิดแล้วหนังสือค่อยเปิด
       api.getRoom(x.room.id).then((r) => { if (alive()) stopLore = openRoll(root, lorePages(r.rules, r.name), { done: lift }); }, () => { if (alive()) lift(); });
