@@ -1,6 +1,6 @@
 // ร้านค้าของโลก + ตลาดมืด (ตามแบบร่าง ShopPlayer / ShopDm / ShopDark)
 import * as api from './api.js';
-import { busy, esc, page, toast } from './ui.js';
+import { busy, esc, isSmall, page, toast } from './ui.js';
 import { coins, copper, mayBuy, parseRules } from './logic.js';
 import { dress, toBook, worldBook } from './cover.js';
 
@@ -64,7 +64,7 @@ export async function renderPlayer({ ctx, alive, go, id }) {
       <main class="cab">${cabinet(rules.shopOpen ? cells : [], sel, 2)}${rules.shopOpen ? (cells.length ? '' : '<div class="shutsign">ยังไม่มีของขาย</div>') : '<div class="shutsign" role="status">ร้านปิดอยู่<small>รอ DM เปิดร้าน</small></div>'}</main>
       ${pages > 1 && rules.shopOpen ? `<div class="pg2"><button type="button" class="ln" data-pg="-1" ${pg ? '' : 'disabled'}>◀ หน้าก่อน</button><span>${pg + 1} / ${pages}</span><button type="button" class="ln" data-pg="1" ${pg < pages - 1 ? '' : 'disabled'}>หน้าถัดไป ▶</button></div>` : ''}
       <aside class="slipnote" data-paper>${chosen(x)}${bagPanel(bag, slots, byId)}<h3>เงินของแต่ละคน</h3><div class="folk2">${people.map((m) => `<div class="pp"><span>${esc(m.name)}</span><b>${coins(m.money)}</b></div>`).join('')}</div></aside>${CREDIT}</div>`;
-    on('[data-sel]', (b) => { sel = b.dataset.sel; draw(); wrap.querySelector(`[data-sel="${CSS.escape(sel)}"]`)?.focus({ preventScroll: true }); if (innerWidth <= 800) wrap.querySelector('.sel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    on('[data-sel]', (b) => { sel = b.dataset.sel; draw(); wrap.querySelector(`[data-sel="${CSS.escape(sel)}"]`)?.focus({ preventScroll: true }); if (isSmall()) wrap.querySelector('.sel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     on('[data-pg]', (b) => { pg += +b.dataset.pg; sel = ''; draw(); });
     on('[data-enter]', (b) => {
       if (!confirm('เข้าตลาดมืด?\nเข้าแล้วต้องซื้อของอย่างน้อย 1 ชิ้นถึงจะออกได้ เงินอาจติดลบ')) return;
@@ -94,7 +94,7 @@ export async function renderPlayer({ ctx, alive, go, id }) {
       <main class="cab">${cabinet(cells, sel, Math.max(1, Math.ceil(cells.length / 4)))}</main>
       <div class="dreroll"><button type="button" class="buy" data-reroll ${!rules.darkOpen || money < fee ? 'disabled' : ''}>สุ่มใหม่ (เสีย ${coins(fee)})</button></div>
       <aside class="slipnote" data-paper>${chosen(x)}${bagPanel(bag, slots, byId)}<small>กระเป๋าเต็มหรือเงินติดลบ เข้าตลาดมืดครั้งต่อไปไม่ได้</small></aside>${CREDIT}</div>`;
-    on('[data-sel]', (b) => { sel = b.dataset.sel; draw(); wrap.querySelector(`[data-sel="${sel}"]`)?.focus({ preventScroll: true }); if (innerWidth <= 800) wrap.querySelector('.sel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    on('[data-sel]', (b) => { sel = b.dataset.sel; draw(); wrap.querySelector(`[data-sel="${sel}"]`)?.focus({ preventScroll: true }); if (isSmall()) wrap.querySelector('.sel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     on('[data-leave]', (b) => act(b, () => api.rpc('dark_leave', { cid: char.id })));
     on('[data-reroll]', (b) => act(b, () => api.rpc('dark_reroll', { cid: char.id })));
     on('[data-buy]', (b) => {

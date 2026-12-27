@@ -1,6 +1,6 @@
 // โลกของฉัน (DM) / ตัวละครของฉัน (ผู้เล่น): หนังสือ 3 มิติเรียงเป็นวง ลากหมุนเลือก กดเพื่อเปิด
 import * as api from './api.js';
-import { busy, esc, page, toast } from './ui.js';
+import { busy, esc, isSmall, page, toast } from './ui.js';
 import { formatInvite } from './logic.js';
 import { THEMES, themeOf, toBook, worldBook } from './cover.js';
 import { editCover } from './cover-edit.js';
@@ -29,9 +29,10 @@ export const editWorld = (root, room, uid, after) => editCover(root, { dm: true,
 } });
 
 // ขนาดเวทีของวงหนังสือ: จอคอมใช้ 1280×820 ย่อขยายพอดีจอ, มือถือใช้ความกว้างจริง
-export const ringSize = () => (innerWidth <= 800 ? { w: innerWidth, h: 400, cx: 0, cy: 0.1, size: 0.56, gap: 2.1, lift: 2.2 } : null);
+export const ringSize = () => (isSmall() ? { w: innerWidth, h: Math.round(Math.max(240, Math.min(360, innerHeight * 0.4))), cx: 0, cy: 0.1, size: 0.56, gap: 2.1, lift: 2.2 } : null);
 
-export async function render({ ctx, alive, go }) {
+export async function render({ ctx, alive, go, qs }) {
+  if (qs.get('as')) asPlayer = qs.get('as') === 'pl'; // เลือกมาจากเมนูหลัก
   const [all, mine] = await Promise.all([api.myRooms(ctx.user.id), api.myCovers(ctx.user.id)]);
   if (!alive()) return;
   const root = page('shelf');
@@ -81,7 +82,7 @@ export async function render({ ctx, alive, go }) {
       if (!x || opening) return;
       opening = true;
       const to = () => { opening = false; if (!alive()) return; document.body.dataset.book = x.room.id; go(`#/room/${x.room.id}`); };
-      const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm && innerWidth > 800 ? { x: 340, y: 36, w: 900, h: 748 } : undefined) : to(); };
+      const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm && !isSmall() ? { x: 340, y: 36, w: 900, h: 748 } : undefined) : to(); };
       if (dm) return lift();
       // ผู้เล่น: คัมภีร์โลกคลี่ก่อน ปิดแล้วหนังสือค่อยเปิด
       api.getRoom(x.room.id).then((r) => { if (alive()) stopLore = openRoll(root, lorePages(r.rules, r.name), { done: lift }); }, () => { if (alive()) lift(); });
@@ -111,6 +112,7 @@ export async function render({ ctx, alive, go }) {
       if (by && list.length > 1) { e.preventDefault(); if (view) view.step(by); else select((at + by + list.length) % list.length); }
       if (e.key === 'Enter') { e.preventDefault(); open(); }
     });
+    if (isSmall()) cv.style.height = `${ringSize().h}px`;
     const m = await mountBooks(cv, { mode: 'ring', w: 1280, h: 820, cx: -2, cy: 0.15, size: 0.66, gap: 3.5, lift: 2.6, ...ringSize(), onSelect: select, onPress: open });
     if (!alive() || my !== turnId) return m?.dispose();
     if (!m) { cv.hidden = true; $('.flat').hidden = false; return; }

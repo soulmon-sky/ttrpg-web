@@ -1,21 +1,16 @@
 
 #front a{text-decoration:none;color:inherit}
-#front.moon button{font-family:'Taviraj','Noto Sans Thai',sans-serif}
 #front .lids{opacity:0;animation:blink 4s infinite}
 @keyframes blink{0%,44%,49%,100%{opacity:0}45%,48%{opacity:1}}
 #front .fog{animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-26px) scale(1.12)}}
 #front .shine{opacity:0;animation:twinkle 4s ease-in-out infinite}
 @keyframes twinkle{0%,60%,92%,100%{opacity:0}75%{opacity:1}}
-#front .go{background:transparent;transition:box-shadow .3s}
-#front .go:hover{box-shadow:0 0 26px 8px rgba(200,215,255,.55),inset 0 0 22px rgba(255,255,255,.5)}
-#front .go:focus-visible{outline:3px solid #dce6ff;outline-offset:4px}
 
 /* กรอบเต็มจอของหน้าล็อกอินกับหน้าดวงจันทร์ */
 body{margin:0;background:#211008}
 #front{position:fixed;inset:0;z-index:10;overflow:hidden;color:#f6ecd2;font-family:'Taviraj','Noto Sans Thai',sans-serif;font-size:16px;line-height:1.5}
 #front [hidden]{display:none!important}
-#front.moon{background:#04051b}
 #front .stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
 #front.login{background:url(img/desk.webp) center/cover,#211008;overflow:auto}
 #front.login .ff{position:fixed!important}
@@ -118,10 +113,6 @@ body{margin:0;background:#211008}
 #front .pet:focus-visible{outline:3px solid #d8b36a}
 #front .pet span{position:absolute;left:-15px;top:-5px;width:180px;height:180px;background:url(img/pet.webp) 0 0/1440px 900px no-repeat;pointer-events:none}
 #front.desk.haspet .wrap{padding-bottom:200px}
-#front .pal{position:absolute;right:20px;bottom:0;width:260px;height:260px;background:url(img/pet.webp) 0 0/2080px 1300px no-repeat;animation:stand 12s step-end infinite}
-#front .floaty{animation:float 9s ease-in-out infinite}
-@keyframes stand{0%,31.5%,55%,65%,90%,98%,100%{background-position:0 0}30%,63.5%,96.5%{background-position:-520px 0}45%{background-position:-260px 0}80%{background-position:-780px 0}}
-@keyframes float{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -6px;rotate:1deg}}
 @keyframes fade{from{opacity:0}}
 
 /* หน้าเพิ่มข้อมูล (หน้า 13 / 17 ในแบบร่าง) */
@@ -503,7 +494,7 @@ body{margin:0;background:#211008}
 @keyframes unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes rollTo{from{left:0}to{left:calc(100% - 56px)}}
 /* จอมือถือ: เรียงหน้าซ้ายบน-ขวาล่าง (แบบร่างมีแต่จอคอม) */
-@media (max-width:800px){
+@media (max-width:800px),(max-height:500px){
 #front.bookstage{overflow:auto}
 #front.bookstage.story>.wrap{position:static}
 #front .stage{position:static;transform:none;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px}
@@ -570,7 +561,7 @@ body{margin:0;background:#211008}
 #front .bstats span small.neg{color:#a3192a}
 /* ปุ่มเล็กเพิ่มรูปที่สอง */
 #front .addpic{position:absolute;left:250px;top:204px;width:34px;height:34px;padding:0;border:2px dashed #8a6f45;border-radius:50%;background:#faf3df;color:#5a4328;font-size:20px;line-height:1;cursor:pointer}
-@media (max-width:800px){#front .addpic{left:auto;right:20px;top:200px}}
+@media (max-width:800px),(max-height:500px){#front .addpic{left:auto;right:20px;top:200px}}
 /* แถบของ DM บนสมุดผู้เล่น */
 #front .dmbar{position:absolute;top:20px;left:220px;right:220px;z-index:12;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:#f6ecd2;font-weight:600}
 #front .dmbar>span{display:flex;align-items:center;gap:8px;margin-right:8px}
@@ -578,7 +569,7 @@ body{margin:0;background:#211008}
 #front .dmbar button{min-width:44px;min-height:44px;padding:0 14px;border:2px solid #1f130b;border-radius:8px;background:#e6d5a8;color:#2b1d12;font-weight:700;cursor:pointer}
 #front .dmbar button[aria-pressed=true]{background:#f2c230}
 #front .dmbar button:disabled{opacity:.4;cursor:default}
-@media (max-width:800px){#front .dmbar{position:static;justify-content:flex-start;flex-basis:100%}}
+@media (max-width:800px),(max-height:500px){#front .dmbar{position:static;justify-content:flex-start;flex-basis:100%}}
 /* แท็บเผ่า/คลาส/พิเศษ */
 #front .rules .lvtabs{display:flex;gap:10px}
 #front .rules .lvtabs button{flex:1;min-height:44px;border:0;background:#6f6c92;color:#fff;font-weight:700}
@@ -607,7 +598,7 @@ body{margin:0;background:#211008}
 #front .coinin input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;text-align:center}
 #front .pitem{display:flex;justify-content:space-between;align-items:center;gap:8px}
 
-@media (max-width:800px){
+@media (max-width:800px),(max-height:500px){
   #front .dmbar{justify-content:center}
   #front .dmbar button{font-size:13px;padding:0 10px}
 }

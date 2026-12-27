@@ -1,4 +1,5 @@
 // ตัวเรียกหนังสือ 3 มิติ (lorebook.js ไฟล์ใหญ่ จึงโหลดเฉพาะหน้าที่ใช้) เครื่องที่เปิดไม่ได้จะได้ null แล้วหน้าเว็บใช้ปุ่มธรรมดาแทน
+import { isSmall } from './ui.js';
 import { still } from './scroll.js';
 
 let tool;
@@ -12,7 +13,7 @@ export function bookIntro(root, book, before) {
   let stopBefore, view, over = false, ready = false;
   const first = (next) => { stopBefore = before(() => { ready = true; if (!over) next(); }); };
   if (still()) { first(() => {}); return () => stopBefore?.(); }
-  const small = innerWidth <= 800, w = small ? innerWidth : 1280, h = small ? innerHeight : 820, k = small ? 1 : Math.min(innerWidth / 1280, innerHeight / 820);
+  const small = isSmall(), w = small ? innerWidth : 1280, h = small ? innerHeight : 820, k = small ? 1 : Math.min(innerWidth / 1280, innerHeight / 820);
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: h, className: 'intro' });
   cv.style.cssText = `width:${w * k}px;height:${h * k}px`;
   cv.setAttribute('aria-hidden', 'true');

@@ -91,6 +91,7 @@ export async function render({ alive, go, id }) {
     if (up && view) { e.preventDefault(); view.spinBy(0, up); }
     if (e.key === 'Enter') { e.preventDefault(); open(); }
   });
+  if (ringSize()) cv.style.height = `${ringSize().h}px`;
   const m = await mountBooks(cv, { mode: 'ring', w: 1280, h: 820, cx: -2, cy: -0.95, size: 0.6, gap: 3, lift: 3.7, ...(ringSize() ? { ...ringSize(), cy: -0.9 } : {}), whole: true, onSelect: select, onPress: open });
   if (!alive()) return m?.dispose();
   if (!m) { cv.hidden = true; wrap.querySelector('.flat').hidden = false; return; }
