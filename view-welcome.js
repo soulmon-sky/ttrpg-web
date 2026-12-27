@@ -23,7 +23,7 @@ const W = 1457, H = 820, MOON = { x: W * 837 / 1672, y: H * 462 / 941, r: W * 10
 export function render({ ctx, go }) {
   const root = fullScreen('moon', `<div class="sky" aria-hidden="true"><div class="scene"><img src="img/portal.webp" alt="" draggable="false">${LIDS}<canvas width="${W}" height="${H}"></canvas></div><div class="veil"></div><div class="fog f1"></div><div class="fog f2"></div><div class="fog f3"></div></div>
     <header><b>${esc(SITE_NAME.toUpperCase())}</b><nav><a href="#/welcome" aria-current="page">หน้าแรก</a><a href="#/?as=pl">ตัวละครของฉัน</a></nav><div class="me"><span>สวัสดี ${esc(ctx.profile?.display_name || '')}</span><button type="button" data-out>ออกจากระบบ</button></div></header>
-    <main><p class="genre">TTRPG ได้ทุกแนว</p><h1>${esc(SITE_NAME.toUpperCase())}</h1><p class="lead">สร้างโลกของคุณเอง แล้วออกไปเล่น</p>
+    <main><p class="genre">Tabletop Game ได้ทุกแนว</p><h1>${esc(SITE_NAME.toUpperCase())}</h1><p class="lead">สร้างโลกของคุณเอง แล้วออกไปเล่น</p>
       <a class="way play" href="#/?as=pl"><span><b>ผู้เล่น</b><small>สร้างตัวละคร และเข้าห้องของ DM</small></span><i>${ARROW}</i></a>
       ${ctx.profile?.can_dm ? `<a class="way" href="#/?as=dm"><span><b>DM ผู้คุมเกม</b><small>สร้างโลกและดูแลห้องของคุณ</small></span>${ARROW}</a>` : `<div class="way shut"><span><b>DM ผู้คุมเกม</b><small>เปิดเฉพาะคนที่เราให้สิทธิ์เท่านั้น</small></span>${LOCK}</div>`}</main>`);
   root.querySelector('[data-out]').addEventListener('click', async () => { await api.signOut(); go('#/'); });
