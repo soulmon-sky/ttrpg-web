@@ -9,16 +9,16 @@ export async function mountBooks(canvas, options) {
 }
 
 // เข้าหน้าสมุดจากลิงก์ตรง: หนังสือปิดวางอยู่ → before (คัมภีร์โลก) → เปิดเล่ม → หน้าสมุดจริง; กดเพื่อข้ามได้
-export function bookIntro(root, book, before) {
+export function bookIntro(root, book, before, after = () => {}) {
   let stopBefore, view, over = false, ready = false;
   const first = (next) => { stopBefore = before(() => { ready = true; if (!over) next(); }); };
-  if (still()) { first(() => {}); return () => stopBefore?.(); }
+  if (still()) { first(after); return () => stopBefore?.(); }
   const small = isSmall(), w = small ? innerWidth : 1280, h = small ? innerHeight : 820, k = small ? 1 : Math.min(innerWidth / 1280, innerHeight / 820);
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: h, className: 'intro' });
   cv.style.cssText = `width:${w * k}px;height:${h * k}px`;
   cv.setAttribute('aria-hidden', 'true');
   const kill = () => { over = true; stopBefore?.(); view?.dispose(); view = null; cv.remove(); delete document.body.dataset.intro; };
-  const end = () => { if (over) return; over = true; delete document.body.dataset.intro; cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }).onfinish = kill; };
+  const end = () => { if (over) return; over = true; delete document.body.dataset.intro; cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }).onfinish = () => { kill(); after(); }; };
   document.body.dataset.intro = '';
   root.append(cv);
   cv.addEventListener('click', () => { if (ready) end(); });

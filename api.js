@@ -99,6 +99,12 @@ export const updateProposal = (id, patch) => q(sb.from('proposals').update(patch
 export const rpc = (fn, args) => q(sb.rpc(fn, args));
 export const wallets = (roomId) => rpc('shop_wallets', { rid: roomId });
 
+// ---- ระบบสุ่ม (เขียนได้ผ่าน draw_roll เท่านั้น) ----
+export const myDraws = async (roomId, uid) => (await q(sb.from('draws').select('used, got').eq('room_id', roomId).eq('user_id', uid).maybeSingle())) || { used: 0, got: {} };
+export const countDraws = async (roomId) => (await q(sb.from('draws').select('user_id').eq('room_id', roomId))).length;
+export const clearDraws = (roomId) => q(sb.from('draws').delete().eq('room_id', roomId));
+export const roll = (roomId, k, pool, n, m) => rpc('draw_roll', { rid: roomId, k, pool, n, m });
+
 // ---- รูปไอคอน ----
 export async function uploadIcon(blob, uid) {
   const path = `${uid}/${crypto.randomUUID()}.webp`;

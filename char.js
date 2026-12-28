@@ -1,6 +1,7 @@
 // กฎสร้างตัวละคร (ฟังก์ชันล้วน ทดสอบด้วย node ได้)
 import { loadStats } from './logic.js';
 import { pastBonus, pastLack } from './past.js';
+import { capFor } from './draw.js';
 
 const num = (v) => Number(v) || 0;
 // ผลของข้อความเผ่าที่ DM ตั้ง (ต่อท้ายด้วยตัวเลข)
@@ -30,7 +31,8 @@ export function usable(e, { raceIds, classIds, level }) {
     && (!classes.length || classes.some((x) => classIds.includes(x)));
 }
 
-export function build(p, { cats, entries, rules }) {
+// fresh = กำลังสร้างใหม่: เพดานค่าพลังของ DM มีผลเฉพาะตอนนี้
+export function build(p, { cats, entries, rules, fresh }) {
   const level = num(p.level) || 1;
   const of = (kind) => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === kind);
   const by = (id) => entries.find((e) => e.id === id);
@@ -55,14 +57,15 @@ export function build(p, { cats, entries, rules }) {
   const extras = [...traitList, ...lvAdds];
   const fx = (key) => extras.reduce((n, t) => n + (t.fx === key ? num(t.n) : 0), 0);
   const stats = loadStats(rules).map((s) => {
-    const base = p.stats?.[s.name] ?? s.start;
+    const cap = fresh ? capFor(rules, sources, s.name) : null, max = cap ? Math.max(s.start, Math.min(s.max, cap.n)) : s.max;
+    const base = cap ? Math.min(max, p.stats?.[s.name] ?? s.start) : p.stats?.[s.name] ?? s.start;
     const own = (list) => list.filter(Boolean).reduce((n, e) => n + [['bonusStat', 'bonus'], ['bonusStat2', 'bonus2']]
       .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0);
     const fxOf = (list) => list.reduce((n, t) => n + (t.fx === s.name ? num(t.n) : 0), 0);
     // บอกที่มาของโบนัส จะได้รู้ว่าบวก/ลบมาจากไหน
     const from = [['เผ่า', own([race, sub]) + fxOf(traitList)], ['คลาส', own([cls, ...special])], ['เลเวล', fxOf(lvAdds)], ['ประวัติ', pastBonus(rules, p, s.name)]].filter(([, n]) => n);
     const bonus = from.reduce((n, [, v]) => n + v, 0);
-    return { ...s, base, bonus, from, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
+    return { ...s, max, cap, base, bonus, from, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
   });
   const points = num(rules.points) + upSum('stat') + fx('points');
   const left = points - stats.reduce((n, s) => n + s.base - s.start, 0);

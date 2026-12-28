@@ -38,8 +38,8 @@ export async function render({ ctx, alive, go, id }) {
   const root = page('dmbook dmroom');
   const rules = parseRules(room.rules);
   let statRows = loadStats(rules);
-  // คัมภีร์ ประวัติ เนื้อเรื่อง ปก และร้านค้า แก้จากหน้าอื่น: ไม่เอาค่าเก่าในหน้านี้ไปทับ
-  const save = async () => { const { lore, past, story, book, theme, shopOpen, darkOpen, darkFee, parties, ...own } = rules; await api.patchRules(id, own); };
+  // คัมภีร์ ประวัติ เนื้อเรื่อง ปก และร้านค้า ระบบสุ่ม แก้จากหน้าอื่น: ไม่เอาค่าเก่าในหน้านี้ไปทับ
+  const save = async () => { const { lore, past, story, book, theme, shopOpen, darkOpen, darkFee, parties, draw: _, ...own } = rules; await api.patchRules(id, own); };
   const world = { id, name: room.name, book: rules.book, theme: rules.theme };
   dress(root, world.theme, worldBook(world));
   const wrap = root.querySelector('.wrap');
@@ -65,7 +65,7 @@ export async function render({ ctx, alive, go, id }) {
           <div class="inv"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" data-copy>คัดลอก</button></div>
           <div class="ths"><b>ธีม</b>${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-pressed="${k === themeOf(world.theme)}">${t}</button>`).join('')}</div>
         </div>
-        <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}<button type="button" class="tome" data-beasts><span>สารานุกรม</span></button></nav>
+        <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['modes', 'ระบบสุ่ม'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}<button type="button" class="tome" data-beasts><span>สารานุกรม</span></button></nav>
         <div class="folk"><div class="fh"><b>ผู้เล่นในห้อง</b><a class="ink" href="#/room/${id}/books">สมุดผู้เล่น</a></div>
           ${people.map(({ who, char }) => `<${char ? `a href="#/room/${id}/sheet?c=${char.id}"` : 'div'} class="fr"><i ${char?.icon_url ? `style="background-image:url(${esc(char.icon_url)})"` : ''}></i><span><b>${esc(who)}</b><small>${esc(char?.name || 'ยังไม่สร้างตัวละคร')}</small></span>${char ? '<em aria-hidden="true">›</em></a>' : '</div>'}`).join('') || '<p>ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</p>'}</div>
       </aside>${rope(id)}

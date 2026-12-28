@@ -13,6 +13,7 @@ import * as booksView from './view-books.js';
 import * as shopView from './view-shop.js';
 import * as loreView from './view-lore.js';
 import * as pastView from './view-past.js';
+import * as modesView from './view-modes.js';
 import * as libraryView from './view-library.js';
 
 const ctx = { user: null, profile: null };
@@ -60,7 +61,7 @@ async function route() {
       if (c === 'shop') return await (role === 'dm' ? shopView.renderDm : shopView.renderPlayer)(env);
       if (role !== 'dm' || c === 'player') return await charView.render({ ...env, preview: role === 'dm' });
       if (c === 'sheet') return await charView.render({ ...env, peek: qs.get('c') });
-      await ({ add: dmAddView, story: storyView, books: booksView, lore: loreView, past: pastView, library: libraryView }[c] || dmRoomView).render(env);
+      await ({ add: dmAddView, story: storyView, books: booksView, lore: loreView, past: pastView, modes: modesView, library: libraryView }[c] || dmRoomView).render(env);
     } else await roomsView.render(env);
   } catch (e) {
     if (!alive()) return;

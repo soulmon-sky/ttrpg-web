@@ -1,13 +1,16 @@
 // ตัวละครตัวอย่างของ DM ในมุมมองผู้เล่น: ทำงานเหมือนเก็บลงฐานข้อมูล แต่จำไว้ในเครื่องจนกว่าจะรีเฟรชหน้า
 import { build, prune } from './char.js';
+import { drawRules, rollLocal } from './draw.js';
 
-const kept = new Map();
+const kept = new Map(), drawn = new Map();
 export const demoOf = (roomId) => kept.get(roomId);
-export const demoStore = (roomId) => ({
+export const demoStore = (roomId, rules) => ({
+  myDraws: async () => drawn.get(roomId) || { used: 0, got: {} },
+  roll: async (_, k, pool, n, m) => { const r = rollLocal(drawn.get(roomId) || { used: 0, got: {} }, k, pool, n, m, drawRules(rules).again); drawn.set(roomId, r); return r; },
   addCharacter: async (row) => { kept.set(roomId, { ...structuredClone(row), id: 'demo' }); return kept.get(roomId); },
   updateCharacter: async (_, patch) => { kept.set(roomId, { ...kept.get(roomId), ...structuredClone(patch) }); },
   patchPicks: async (_, patch) => { const c = kept.get(roomId); c.picks = { ...c.picks, ...structuredClone(patch) }; return structuredClone(c.picks); },
-  drop: () => kept.delete(roomId),
+  drop: () => { kept.delete(roomId); drawn.delete(roomId); },
 });
 
 // เลือกให้ครบทุกช่องเอง DM จะได้เห็นสมุดที่สร้างเสร็จแล้วทันที
