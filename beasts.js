@@ -117,6 +117,7 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
       <div class="cov"><div class="pgs" data-paper>${edit ? form() : e ? sheet(e, at) : index()}</div>${turn && !still() ? `<i class="bleaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></i>` : ''}</div>${fresh ? '<div class="flap" aria-hidden="true"><i><b>สารานุกรม</b></i><i></i></div>' : ''}${dm && (edit || !e) ? QUILL : ''}
       ${edit || !rows.length ? '' : `<button type="button" class="ar" data-by="-1" aria-label="หน้าก่อน" ${at >= 0 ? '' : 'disabled'}>◀</button><button type="button" class="ar nx" data-by="1" aria-label="หน้าถัดไป" ${at < rows.length - 1 ? '' : 'disabled'}>▶</button>`}</div>`;
     turn = 0; fresh = false;
+    layer.querySelector('.bleaf')?.addEventListener('animationend', (ev) => ev.target.remove());
     shrink();
     if (edit) ed = blockEditor(layer.querySelector('.blks'), edit.data.blocks, uid, touch);
     if (keep) layer.querySelectorAll('.fp,.blk2').forEach((x, i) => { x.scrollTop = tops[i]; }); else layer.scrollTop = 0;

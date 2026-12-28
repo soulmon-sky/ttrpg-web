@@ -7,6 +7,7 @@ import { editCover } from './cover-edit.js';
 import { bindRope, mountBooks, rope } from './shelf.js';
 import { lorePages, openRoll } from './scroll.js';
 import { startPet } from './pet.js';
+import { demoOf, demoStore } from './demo.js';
 
 let asPlayer = false; // DM กดสลับดูแบบผู้เล่นได้
 const picked = { dm: 0, pl: 0 }; // เล่มที่เลือกค้างไว้ตอนกลับมา
@@ -43,10 +44,15 @@ export async function render({ ctx, alive, go, qs }) {
 
   const draw = async () => {
     const dm = canDm && !asPlayer, key = dm ? 'dm' : 'pl', my = ++turnId;
-    const list = rows.filter((r) => (r.role === 'dm') === dm).map((r) => {
-      const char = dm ? null : mine.find((c) => c.room_id === r.rooms.id);
-      return { room: r.rooms, char, book: () => (dm ? worldBook(r.rooms) : toBook(r.rooms.id, char?.name || 'ตัวละครใหม่', `โลก: ${r.rooms.name}`, char?.cover, r.rooms.theme, true)) };
+    // DM ดูแบบผู้เล่น: โลกของตัวเองมาเป็นสมุดตัวอย่างต่อท้ายห้องที่เล่นจริง
+    const demo = (r) => r.role === 'dm', own = rows.filter((r) => demo(r) === dm);
+    const list = (dm || !canDm ? own : [...own, ...rows.filter(demo)]).map((r) => {
+      const fake = !dm && demo(r), look = fake && demoOf(r.rooms.id);
+      const char = dm ? null : fake ? look && { ...look, cover: look.picks.cover } : mine.find((c) => c.room_id === r.rooms.id);
+      return { room: r.rooms, char, fake, book: () => (dm ? worldBook(r.rooms) : toBook(r.rooms.id, char?.name || 'ตัวละครใหม่', `โลก: ${r.rooms.name}`, char?.cover, r.rooms.theme, true)) };
     });
+    const back = list.findIndex((x) => x.room.id === qs.get('room'));
+    if (back >= 0) { picked[key] = back; qs.delete('room'); }
     let at = Math.max(0, Math.min(picked[key], list.length - 1));
     view?.dispose(); view = null; stopPet?.();
     wrap.innerHTML = `<div class="stage">
@@ -62,10 +68,10 @@ export async function render({ ctx, alive, go, qs }) {
       const x = list[at], b = x?.book();
       cv.setAttribute('aria-label', x ? `หนังสือ ${list.length} เล่ม เลือกอยู่ ${b.name} กดลูกศรซ้ายขวาเพื่อเปลี่ยนเล่ม กด Enter เพื่อเปิด` : 'ยังไม่มีหนังสือ');
       $('.info').innerHTML = !x ? `<p>${dm ? 'ยังไม่มีโลก กด + เพื่อสร้างโลกแรก' : 'ยังไม่มีห้อง กด + แล้วใส่รหัสเชิญจาก DM'}</p>` : `<h2>${esc(b.name)}</h2>
-        <div class="gold">ธีม${THEMES[b.theme]}${dm ? ` · ผู้เล่น ${(x.room.room_members || []).filter((m) => m.role === 'player').length} คน` : ' (DM เลือก)'}</div>
+        <div class="gold">ธีม${THEMES[b.theme]}${dm ? ` · ผู้เล่น ${(x.room.room_members || []).filter((m) => m.role === 'player').length} คน` : ' (DM เลือก)'}</div>${x.fake ? '<div class="gold">ตัวอย่างของ DM ไม่บันทึกลงห้อง</div>' : ''}
         ${b.desc ? `<div>${esc(b.desc)}</div>` : ''}
         ${dm ? `<div class="row">รหัสเชิญ <b>${esc(formatInvite(x.room.invite_code))}</b><button type="button" class="ln" data-copy>คัดลอก</button></div>` : ''}
-        <a class="openit" href="#/room/${esc(x.room.id)}">${dm ? 'เปิดห้อง' : x.char ? 'เปิดสมุด' : 'สร้างตัวละคร'}</a>
+        <a class="openit" href="#/room/${esc(x.room.id)}${x.fake ? '/player' : ''}">${dm ? 'เปิดห้อง' : x.char ? 'เปิดสมุด' : 'สร้างตัวละคร'}</a>
         <div class="row">${dm || x.char ? '<button type="button" class="ln" data-edit>แต่งหนังสือ</button>' : ''}${dm ? '<button type="button" class="ln" data-del>ลบโลกนี้</button>' : ''}</div>`;
       $('.flat').innerHTML = list.map((y, i) => `<button type="button" data-i="${i}" aria-pressed="${i === at}" style="background:${y.book().color}">${esc(y.book().name)}</button>`).join('');
       $('[data-rope]')?.remove();
@@ -74,7 +80,7 @@ export async function render({ ctx, alive, go, qs }) {
       $('.info .openit')?.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(); });
       $('[data-del]')?.addEventListener('click', (e) => busy(e.target, async () => { if (await removeWorld(x.room)) { rows = rows.filter((r) => r.rooms !== x.room); draw(); } }));
       $('[data-edit]')?.addEventListener('click', () => (dm ? editWorld(root, x.room, ctx.user.id, refresh) : editCover(root, { uid: ctx.user.id, name: x.char.name, desc: `โลก: ${x.room.name}`, cover: x.char.cover, theme: themeOf(x.room.theme),
-        save: async (cover) => { await api.patchPicks(x.char.id, { cover }); x.char.cover = cover; refresh(); } })));
+        save: async (cover) => { await (x.fake ? demoStore(x.room.id) : api).patchPicks(x.char.id, { cover }); x.char.cover = cover; refresh(); } })));
       wrap.querySelectorAll('.flat [data-i]').forEach((n) => n.addEventListener('click', () => select(+n.dataset.i)));
     };
     const select = (i) => { at = i; picked[key] = i; info(); view?.update(list.map((x) => x.book()), at); };
@@ -83,7 +89,7 @@ export async function render({ ctx, alive, go, qs }) {
       const x = list[at];
       if (!x || opening) return;
       opening = true;
-      const to = () => { opening = false; if (!alive()) return; document.body.dataset.book = x.room.id; go(`#/room/${x.room.id}`); };
+      const to = () => { opening = false; if (!alive()) return; document.body.dataset.book = x.room.id; go(`#/room/${x.room.id}${x.fake ? '/player' : ''}`); };
       const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm ? (isSmall() ? { x: 10, y: 10, w: innerWidth - 20, h: innerHeight - 20 } : { x: 340, y: 36, w: 900, h: 748 }) : undefined) : to(); };
       if (dm) return lift();
       // ผู้เล่น: คัมภีร์โลกคลี่ก่อน ปิดแล้วหนังสือค่อยเปิด

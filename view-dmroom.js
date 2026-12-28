@@ -56,7 +56,7 @@ export async function render({ ctx, alive, go, id }) {
     const waiting = asks.filter((a) => a.status === 'pending').length + chars.reduce((n, c) => n + (c.picks.orders?.length || 0), 0);
     const people = players.map((m) => ({ who: m.profiles?.display_name || '', char: chars.find((c) => c.owner_id === m.user_id && !c.is_npc) }));
     wrap.innerHTML = `<div class="stage">
-      <a class="bbar bback" href="#/">← กลับโลกของฉัน</a>
+      <a class="bbar bback" href="#/?as=dm">← กลับโลกของฉัน</a>
       <aside class="desk">
         <div class="wcard">
           <button type="button" class="pic" data-pic>${rules.image ? `<img src="${esc(rules.image)}" alt="ภาพโลก กดเพื่อเปลี่ยน">` : 'ภาพโลก (กดเพื่อใส่รูป)'}</button>

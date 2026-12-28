@@ -64,14 +64,11 @@ export function guideHtml(g, kind, e) {
   return { pic: pic && `<div class="gd gp">${pic}</div>`, text: text && `<div class="gd">${text}<p class="gc">อ้างอิงกติกา D&amp;D 5e (SRD 5.2.1, CC BY 4.0) ถ้าโลกนี้ใช้กฎอื่นให้ยึดตาม DM</p></div>` };
 }
 
-// left = ช่องรูปใหญ่ (ใช้เมื่อรายการนี้ยังไม่มีรูป) body = ช่องข้อความ
-export async function addGuide(box, e, kind, left, body) {
+// body = ช่องข้อความ; ภาพขึ้นก่อนเพื่อให้ลอยชิดขวาข้างคำอธิบาย (จอเล็กอยู่ต่อจากคำอธิบาย)
+export async function addGuide(box, e, kind, body) {
   const g = await load(), h = g && box.isConnected && guideHtml(g, kind, e);
   if (!h) return;
-  let side = !e.data?.image && box.querySelector(left);
   const into = box.querySelector(body);
-  // จอเล็กหน้าอ่าน: ช่องรูปเตี้ย ภาพจะโดนตัด ย้ายไปอยู่กับข้อความที่เลื่อนได้
-  if (h.pic && side && left === '.el' && isSmall()) { side.remove(); side = null; }
-  if (h.pic && side) { side.innerHTML = h.pic; side.classList.add('hasgd'); }
-  into.insertAdjacentHTML('beforeend', `${h.pic && !side ? h.pic : ''}${h.text || ''}`);
+  if (h.pic) into.insertAdjacentHTML(isSmall() || body === '.txt' ? 'beforeend' : 'afterbegin', h.pic);
+  if (h.text) into.insertAdjacentHTML('beforeend', h.text);
 }

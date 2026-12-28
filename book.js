@@ -50,16 +50,17 @@ export function overlay(root, html, label) {
   return o;
 }
 
-// ซ้าย = รูปใหญ่ ขวา = คำอธิบาย ปกพลิกจากขวาไปซ้าย
+// ซ้าย = รูปใหญ่ ขวา = คำอธิบาย (ไม่มีรูป = คำอธิบายเต็มเล่ม) ปกพลิกจากขวาไปซ้าย
 // full = เต็มจอ กางออกจากม้วนคัมภีร์ด้านขวา (หน้าผู้เล่น)
 export function openEntry(root, e, buttons = '', { full = false } = {}) {
   const traits = (e.data?.traits || []).map((t) => `<li><i class="dot ${esc(t.color)}" aria-hidden="true"></i>${esc(t.text)}${fxText(t) ? ` <em class="fx">${esc(fxText(t))}</em>` : ''}</li>`).join('');
   const fields = (e.data?.fields || []).filter((f) => f.label && f.value).map((f) => `<div class="kv"><b>${esc(f.label)}:</b> ${esc(f.value)}</div>`).join('');
-  const o = overlay(root, `<section class="el">${e.data?.image ? `<img src="${esc(e.data.image)}" alt="${esc(e.name)}">` : '<span class="noimg">ยังไม่มีรูป</span>'}</section>
+  const o = overlay(root, `${e.data?.image ? `<section class="el"><img src="${esc(e.data.image)}" alt="${esc(e.name)}"></section>` : ''}
     <section class="er"><h3>${esc(e.name)}</h3><div class="ibody">${richDesc(e.description, esc)}${traits ? `<ul class="traits">${traits}</ul>` : ''}${fields}${e.data?.blocks?.length ? `<div class="more">${blocksHtml(e.data.blocks)}</div>` : ''}</div>
       <div class="ifoot"><button type="button" data-close>ปิด</button>${buttons}</div></section>
     ${full ? '<div class="rollr" aria-hidden="true"></div>' : '<div class="elid" aria-hidden="true"></div>'}`, e.name);
   o.firstChild.classList.add('ebook');
+  o.firstChild.classList.toggle('bare', !e.data?.image);
   if (full) o.firstChild.classList.add('full');
   return o;
 }

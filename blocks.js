@@ -37,7 +37,7 @@ export function editDetail(root, e, uid, save, kind) {
     <section><h2>${esc(e.name)}</h2><div class="txt"><textarea data-desc rows="3" maxlength="6000" placeholder="คำอธิบาย (ขึ้นบนการ์ด)" aria-label="คำอธิบาย">${esc(e.description || '')}</textarea><div class="blks"></div></div>
       <div class="bar"><button type="button" class="ln" data-addtext>+ ข้อความ</button><button type="button" class="ln" data-addpic>+ รูป</button><span></span><button type="button" class="ln" data-x>ปิด</button><button type="button" class="ok">บันทึก</button></div></section></div></div>`;
   const $ = (s) => d.querySelector(s), touch = () => { dirty = true; };
-  const face = () => { $('.frame').innerHTML = image ? `<img class="big" src="${esc(image)}" alt="${esc(e.name)}">` : '<div class="none">ยังไม่มีรูป</div>'; $('[data-img]').textContent = image ? 'เปลี่ยนรูป' : 'ใส่รูป'; $('[data-noimg]').hidden = !image; };
+  const face = () => { $('.frame').innerHTML = image ? `<img class="big" src="${esc(image)}" alt="${esc(e.name)}">` : ''; $('.ent').classList.toggle('bare', !image); $('[data-img]').textContent = image ? 'เปลี่ยนรูป' : '+ ใส่รูปใหญ่'; $('[data-noimg]').hidden = !image; };
   const kill = () => { rest.forEach((x) => { x.inert = false; }); d.remove(); };
   const close = () => { if (!dirty || confirm('ยังไม่ได้บันทึก ปิดเลยไหม')) kill(); };
   const ed = blockEditor($('.blks'), blocks, uid, touch);
@@ -55,7 +55,7 @@ export function editDetail(root, e, uid, save, kind) {
   d.addEventListener('click', (ev) => { if (ev.target === d || ev.target === d.firstChild) close(); });
   d.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } });
   root.append(d);
-  addGuide(d, e, kind, '.none', '.txt');
+  addGuide(d, e, kind, '.txt');
   rest.forEach((x) => { x.inert = true; });
   $('[data-x]').focus({ preventScroll: true });
 }

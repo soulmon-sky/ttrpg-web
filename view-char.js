@@ -10,6 +10,7 @@ import { MINI, lorePages, openRoll, storyPages } from './scroll.js';
 import { bookIntro } from './shelf.js';
 import { editCover } from './cover-edit.js';
 import { openBeasts } from './beasts.js';
+import { demoOf, demoStore, sample } from './demo.js';
 import { addGuide } from './guide.js';
 import { dress, themeOf, toBook } from './cover.js';
 
@@ -33,7 +34,7 @@ function paginate(blocks, room = ROOM_PX) {
   return pages;
 }
 
-// preview = DM ดูมุมมองผู้เล่นใหม่: ลองเลือกและแต่งปกได้ แต่ไม่บันทึกอะไร
+// preview = DM เล่นบทผู้เล่น: สร้างตัวละคร เปิดปิดสมุด ติ๊กช่องเวทได้ครบ แต่ตัวละครเป็นตัวอย่าง ไม่ลงฐานข้อมูล (demo.js)
 // peek = DM เปิดสมุดของผู้เล่น (id ตัวละคร): อ่านอย่างเดียว
 export async function render({ ctx, alive, id, preview, peek }) {
   const [room, cats, entries, chars] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id)]);
@@ -43,8 +44,8 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const root = page('story bookstage');
   if (preview) entries.splice(0, entries.length, ...playerSees(entries));
   const data = { cats, entries, rules: parseRules(room.rules) };
-  const noSave = () => toast('โหมดดูมุมมองผู้เล่น ไม่บันทึกอะไร');
-  let char = preview ? undefined : chars.find((c) => (peek ? c.id === peek : c.owner_id === ctx.user.id && !c.is_npc));
+  const db = preview ? demoStore(id) : api;
+  let char = preview ? structuredClone(demoOf(id)) : chars.find((c) => (peek ? c.id === peek : c.owner_id === ctx.user.id && !c.is_npc));
   if (!peek) entries.splice(0, entries.length, ...openTo(entries, data.rules, char?.picks));
   const lore = lorePages(room.rules, room.name), story = storyPages(room.rules);
   if (peek && !char) { location.hash = `#/room/${id}/books`; return; }
@@ -87,7 +88,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   };
   const row = (kind, e, b, base) => {
     const s = stateOf(kind, e, b);
-    const h = base + (twoLine(e.name) === e.name ? 0 : 18);
+    const h = base + 6 + (twoLine(e.name) === e.name ? 0 : 18);
     return { px: h, html: `<div class="brow ${s.on ? 'on' : ''} ${s.off && !s.on ? 'off' : ''}" style="min-height:${h}px">
       <button type="button" class="bmain" data-info="${kind}" data-id="${e.id}"><b>${twoLine(esc(e.name))}</b><small>${esc(hint(kind, e))}</small></button>
       <button type="button" class="bbtn" data-pick="${kind}" data-id="${e.id}" aria-pressed="${s.on}" ${s.off ? 'disabled' : ''}>${s.label}</button></div>` };
@@ -138,7 +139,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
         .map(([k, v]) => ({ px: 46, html: `<div class="bsum"><span>${k}</span><b>${esc(v || 'ยังว่าง')}</b></div>` })),
       ...traitBlocks(b),
       { px: 84, html: `${filling || editing ? '' : lack.length ? `<p class="lack">ยังขาด: ${lack.join(', ')}</p>` : ''}
-        <button type="button" class="bdone" data-save ${preview || (editing ? !name.trim() : lack.length && !filling) ? 'disabled' : ''}>${preview ? 'DM ดูตัวอย่าง กดสร้างไม่ได้' : editing ? 'บันทึกการแก้ไข' : filling ? 'บันทึกที่เลือกเพิ่ม' : 'สร้างเสร็จ'}</button>` }];
+        <button type="button" class="bdone" data-save ${(editing ? !name.trim() : lack.length && !filling) ? 'disabled' : ''}>${editing ? 'บันทึกการแก้ไข' : filling ? 'บันทึกที่เลือกเพิ่ม' : 'สร้างเสร็จ'}</button>` }];
     },
   ][step]();
 
@@ -146,7 +147,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const sheetBlocks = (b) => {
     const used = p.used || {};
     const picked = (title, ids) => [headRow(title), ...((ids || []).length ? (ids || []).map(byId).filter(Boolean).map((e) => {
-      const h = twoLine(e.name) === e.name ? 42 : 60;
+      const h = twoLine(e.name) === e.name ? 50 : 68;
       return { px: h, html: `<div class="brow on" style="min-height:${h}px"><button type="button" class="bmain" data-info="view" data-id="${e.id}"><b>${twoLine(esc(e.name))}</b><small>${esc(rowHint(e, title === 'เวท'))}</small></button></div>` };
     }) : [{ px: 24, html: '<p class="muted">ไม่มี</p>' }])];
     const open = p.unlock?.spells || p.unlock?.skills;
@@ -175,7 +176,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       ${sum ? `<div class="sum">ได้จากประวัติ: ${sum}</div>` : ''}
       ${ask.length ? `<b class="h">ช่วยคิดประวัติ</b>${ask.map((q) => `<label>${esc(q.text)}${need(q.need)}<textarea data-said="${esc(q.id)}" rows="1" maxlength="600" ${ro ? 'readonly' : ''} placeholder="${ro ? '' : q.need ? 'ต้องเขียน' : 'ไม่เขียนก็ได้'}">${esc(mine.said?.[q.id] || '')}</textarea></label>`).join('')}` : ''}
       <label>${topics.length || ask.length ? 'เขียนเพิ่มเอง' : 'ที่มา นิสัย เป้าหมายของตัวละคร'}${need(false)}<textarea class="bio" data-bio maxlength="4000" aria-label="ประวัติตัวละคร" ${ro ? 'readonly' : ''}>${esc(bio)}</textarea></label></div>
-    ${ro ? '' : char ? '<button type="button" class="bdone slim" data-savebio>บันทึกประวัติ</button>' : `<div class="help">${preview ? 'โหมดดูตัวอย่าง ไม่บันทึก' : 'จะบันทึกตอนกด "สร้างเสร็จ" ในหน้าสรุป'}</div>`}`;
+    ${ro ? '' : char ? '<button type="button" class="bdone slim" data-savebio>บันทึกประวัติ</button>' : `<div class="help">${'จะบันทึกตอนกด "สร้างเสร็จ" ในหน้าสรุป'}</div>`}`;
   };
 
   // เผ่า/คลาส ที่โลกนี้มี (โลกที่ DM ไม่ได้ใส่ไว้ ไม่ต้องพูดถึง)
@@ -205,7 +206,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       ${editing ? '' : toggle('spells', 'สลับเวท') + toggle('skills', 'ปลดล็อกสกิล') + (pastShown(data.rules).topics.length ? toggle('past', 'เลือกประวัติใหม่') : '') + '<button type="button" data-purse>เงิน/กระเป๋า</button>'}<button type="button" data-edit>${editing ? '✕ ยกเลิกการแก้' : '✎ แก้ตัวละคร (DM)'}</button></div>` : '';
     const at = tabs.indexOf(step);
     wrap.innerHTML = `<div class="stage ${sheet ? 'sheet' : ''}" data-one="${!bioOpen && facing ? 'l' : 'r'}">
-      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && !preview && char && room.rules?.shopOpen ? `<a class="bbar bshop" href="#/room/${id}/shop">ร้านค้า</a>` : ''}${dmbar}
+      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/?as=pl&room=${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : '← กลับ'}</a>${peek ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && char && room.rules?.shopOpen ? `<a class="bbar bshop" ${preview ? 'data-noshop' : ''} href="#/room/${id}/shop">ร้านค้า</a>` : ''}${preview ? `<div class="demobar"><span>DM กำลังดูแบบผู้เล่น ไม่บันทึกลงห้อง</span><a href="#/room/${id}">กลับห้อง DM</a><button type="button" data-demo>${char ? 'เริ่มสร้างใหม่' : 'ดูสมุดที่สร้างเสร็จ'}</button></div>` : ''}${dmbar}
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages">
@@ -243,7 +244,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     bindSearch(wrap, (v) => { find = v; sub = 0; draw(); });
   };
 
-  const save = (patch) => api.updateCharacter(char.id, patch).then(() => Object.assign(char, structuredClone(patch)));
+  const save = (patch) => db.updateCharacter(char.id, patch).then(() => Object.assign(char, structuredClone(patch)));
 
   const pick = (kind, x) => {
     if (['race', 'sub', 'cls'].includes(kind)) {
@@ -262,13 +263,13 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const info = (kind, e, b) => {
     const st = kind === 'view' ? null : stateOf(kind, e, b);
     const o = openEntry(root, e, st ? `<button type="button" class="go" data-take ${st.off || st.on ? 'disabled' : ''}>${st.on ? 'เลือกแล้ว' : st.off ? '🔒 ล็อก' : 'เลือก'}</button>` : '', { full: true });
-    addGuide(o, e, cats.find((c) => c.id === e.category_id)?.kind, '.el', '.ibody');
+    addGuide(o, e, cats.find((c) => c.id === e.category_id)?.kind, '.ibody');
     o.querySelector('[data-take]')?.addEventListener('click', () => { o.remove(); pick(kind, e.id); });
   };
 
   const coverDialog = () => editCover(root, { uid: ctx.user.id, name: name || 'ตัวละครใหม่', desc: `โลก: ${room.name}`, cover: p.cover, theme: themeOf(room.rules?.theme),
     save: async (cover) => {
-      if (char) char.picks = await api.patchPicks(char.id, { cover });
+      if (char) char.picks = await db.patchPicks(char.id, { cover });
       p.cover = cover;
       skin(); draw();
     } });
@@ -316,8 +317,8 @@ export async function render({ ctx, alive, id, preview, peek }) {
     });
     on('[data-name]', 'input', (n) => { name = n.value; });
     on('[data-name]', 'change', () => setTimeout(draw)); // รอให้ช่องหลุดโฟกัสก่อนค่อยวาดใหม่
-    on('[data-face]', 'click', (n) => busy(n, async () => { if (preview) return noSave(); icon = (await pickImage(ctx.user.id)) || icon; draw(); }));
-    on('[data-face2]', 'click', (n) => busy(n, async () => { if (preview) return noSave(); p.pic2 = (await pickImage(ctx.user.id)) || p.pic2; draw(); }));
+    on('[data-face]', 'click', (n) => busy(n, async () => { icon = (await pickImage(ctx.user.id)) || icon; draw(); }));
+    on('[data-face2]', 'click', (n) => busy(n, async () => { p.pic2 = (await pickImage(ctx.user.id)) || p.pic2; draw(); }));
     on('[data-pick]', 'click', (n) => pick(n.dataset.pick, n.dataset.id));
     on('[data-info]', 'click', (n) => info(n.dataset.info, byId(n.dataset.id), b));
     // กดการ์ด = เลือก, ปุ่ม "ดูรายละเอียด" = เปิดเต็มจอ
@@ -334,8 +335,8 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-nonote]', 'click', () => { noteFor = ''; draw(); });
     on('[data-hist]', 'click', () => { bioOpen = !bioOpen; turn = bioOpen ? 1 : -1; draw(); if (isSmall()) root.scrollTop = 0; });
     on('[data-bio]', 'input', (n) => { bio = n.value; });
-    on('[data-savebio]', 'click', (n) => busy(n, async () => { if (preview) return noSave();
-      char.picks = await api.patchPicks(char.id, { past: p.past || {} });
+    on('[data-savebio]', 'click', (n) => busy(n, async () => {
+      char.picks = await db.patchPicks(char.id, { past: p.past || {} });
       await save({ bio });
       p = structuredClone(char.picks);
       toast('บันทึกแล้ว'); draw(); }));
@@ -349,6 +350,14 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-beasts]', 'click', (n) => busy(n, () => openBeasts(root, { roomId: id, name: room.name, stats: b.stats.map((s) => s.name), seen: playerSees })));
     on('[data-lore]', 'click', (n) => { stop = openRoll(root, lore, { from: n }); });
     on('[data-story]', 'click', (n) => { stop = openRoll(root, story, { from: n, label: 'เนื้อเรื่อง' }); });
+    wrap.querySelector('[data-noshop]')?.addEventListener('click', (e) => { e.preventDefault(); toast('ตัวอย่างยังเข้าร้านไม่ได้ ผู้เล่นกดแล้วจะเข้าร้านของโลกนี้'); });
+    on('[data-demo]', 'click', (n) => busy(n, async () => {
+      if (char) { db.drop(); char = undefined; p = { level: 1 }; name = icon = bio = ''; } else {
+        p = sample(data); name = 'ตัวละครตัวอย่าง';
+        char = structuredClone(await db.addCharacter({ name, icon_url: '', bio: '', picks: p }));
+      }
+      facing = !!char; filling = bioOpen = false; step = sub = 0; turn = 1; skin(); draw();
+    }));
     on('[data-cover]', 'click', () => coverDialog());
     on('[data-purse]', 'click', () => purse());
     on('[data-stat]', 'click', (n) => {
@@ -357,10 +366,9 @@ export async function render({ ctx, alive, id, preview, peek }) {
       draw();
     });
     on('[data-save]', 'click', (n) => busy(n, async () => {
-      if (preview) return noSave();
       if (filling) {
         const { profs, skills, spells, special } = p;
-        char.picks = await api.patchPicks(char.id, { profs, skills, spells, special });
+        char.picks = await db.patchPicks(char.id, { profs, skills, spells, special });
         p = structuredClone(char.picks);
       }
       else if (editing) {
@@ -372,7 +380,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
         p = structuredClone(char.picks);
       } else {
         const picks = { ...p, level: 1, stats: Object.fromEntries(b.stats.map((s) => [s.name, s.base])) };
-        char = await api.addCharacter({ room_id: id, owner_id: ctx.user.id, name: name.trim().slice(0, 60), icon_url: icon, bio, picks, visible: false });
+        char = await db.addCharacter({ room_id: id, owner_id: ctx.user.id, name: name.trim().slice(0, 60), icon_url: icon, bio, picks, visible: false });
         p = structuredClone(picks);
       }
       filling = false;
@@ -381,7 +389,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       toast('บันทึกแล้ว');
       draw();
     }));
-    on('[data-suggest]', 'click', (n) => busy(n, () => preview ? noSave() : openScroll(root, { roomId: id, cats: cats.filter((c) => !data.rules.hideCats?.includes(c.id)), userId: ctx.user.id, onSent: () => {
+    on('[data-suggest]', 'click', (n) => busy(n, () => preview ? toast('ตัวอย่างส่งข้อเสนอไม่ได้ ของผู้เล่นจะส่งมาหา DM') : openScroll(root, { roomId: id, cats: cats.filter((c) => !data.rules.hideCats?.includes(c.id)), userId: ctx.user.id, onSent: () => {
       const tab = wrap.querySelector('.btab.dm');
       tab.textContent = '✓ ส่งแล้ว';
       tab.classList.add('bump');
@@ -406,7 +414,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       go(0);
     });
     on('[data-fill]', 'click', () => { filling = true; go(FILL_FROM); });
-    const cast = (used, n) => busy(n, async () => { char.picks = await api.patchPicks(char.id, { used }); p = { ...structuredClone(char.picks), past: p.past }; draw(); });
+    const cast = (used, n) => busy(n, async () => { char.picks = await db.patchPicks(char.id, { used }); p = { ...structuredClone(char.picks), past: p.past }; draw(); });
     on('[data-cast]', 'change', (n) => {
       const used = { ...p.used, [n.dataset.cast]: wrap.querySelectorAll(`[data-cast="${n.dataset.cast}"]:checked`).length };
       cast(used, n);
