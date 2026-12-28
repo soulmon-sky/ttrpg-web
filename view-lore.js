@@ -14,7 +14,7 @@ export async function render({ ctx, alive, go, id }) {
   dress(root, rules.theme, worldBook({ ...room, book: rules.book, theme: rules.theme }));
   const lore = structuredClone(loreOf(rules)), wrap = root.querySelector('.wrap');
   if (!lore.blocks.length) lore.blocks.push({ text: '' });
-  wrap.innerHTML = `<div class="lbox"><div class="wl"><a class="ln" data-back href="#/room/${id}">← ห้อง DM</a><h1>คัมภีร์โลก</h1><div class="gold">${esc(room.name)}</div><p>เล่าว่าโลกนี้เป็นยังไง ผู้เล่นกดสมุดเมื่อไร ม้วนนี้จะคลี่ให้อ่านก่อนเข้าเล่ม</p></div>
+  wrap.innerHTML = `<div class="lbox"><div class="wl"><a class="ln" data-back href="#/room/${id}">← ห้อง DM</a><h1>คัมภีร์โลก</h1><div class="gold">${esc(room.name)}</div><p>เล่าว่าโลกนี้เป็นยังไง ผู้เล่นกดสมุดเมื่อไร ม้วนนี้จะคลี่ให้อ่านก่อนเข้าเล่ม ถ้าเว้นว่าง ผู้เล่นจะไม่เห็นม้วน</p></div>
     <div class="scr shut">${ROLL}</div>
     <div class="side"><button type="button" class="ln" data-addtext>+ เพิ่มข้อความ</button><button type="button" class="ln" data-addpic>+ เพิ่มรูป</button><button type="button" class="off" data-peek>ดูแบบผู้เล่น</button><div role="status" class="gold"></div></div></div>`;
   const $ = (s) => wrap.querySelector(s);

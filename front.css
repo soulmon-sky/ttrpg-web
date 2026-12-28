@@ -36,7 +36,7 @@ body{margin:0;background:#211008}
 
 /* หน้าโลกของฉัน */
 #front.desk .wrap{display:block;padding:96px max(20px,7vw) 40px}
-#front.desk .who{position:absolute;right:max(20px,4vw);top:20px;display:flex;align-items:center;gap:16px;font-weight:600}
+
 #front.desk h1{margin:0 0 40px;font:600 34px/1.2 'Chonburi',sans-serif;color:#f6ecd2;text-align:left;text-shadow:2px 3px 0 rgba(0,0,0,.5)}
 #front.desk h1 small{font-size:22px;color:#e6cfa8}
 #front .books{display:flex;flex-wrap:wrap;gap:50px 70px;justify-content:flex-start}
@@ -50,7 +50,7 @@ body{margin:0;background:#211008}
 #front .add input{font:16px 'Taviraj',sans-serif;height:46px;width:100%;box-sizing:border-box;padding:0 10px;border:2px solid #1f130b;background:#f6ecd2;color:#2b1d12}
 #front button.ghost{font:600 15px 'Taviraj',sans-serif;min-height:44px;padding:0 16px;border:2px solid #d8b36a;border-radius:0;background:rgba(31,19,11,.75);color:#f6ecd2;cursor:pointer;box-shadow:none}
 
-@media (max-width:700px){#front.desk .who{left:20px;right:auto;top:64px}#front.desk .wrap{padding-top:130px}}
+@media (max-width:700px){#front.desk .wrap{padding-top:130px}}
 
 /* ปุ่ม ข้อความ และกระดานของหน้า DM */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:90vw;background:#2b1d12;color:#f6ecd2;border:2px solid #d8b36a;padding:10px 18px;font:600 15px 'Taviraj',sans-serif}
@@ -65,13 +65,11 @@ body{margin:0;background:#211008}
 #front .start{display:inline-flex;align-items:center;min-height:54px;padding:0 34px;background:#921929;color:#f6ecd2;border:3px solid #1f130b;box-shadow:inset 0 0 0 2px #d8b36a,3px 4px 0 rgba(0,0,0,.45);font-weight:700;font-size:19px}
 #front.desk:not(.worlds):not(.landing) .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:28px;padding:20px max(16px,3vw) 40px}
 #front.desk aside{width:262px;display:flex;flex-direction:column;gap:18px}
-#front .note{box-sizing:border-box;padding:10px;background:#f1e6c8;border:2px solid #8a6f45;box-shadow:4px 6px 0 rgba(0,0,0,.4);color:#2b1d12}
+
 
 #front .pic{display:block;width:100%;height:150px;padding:0;background:#3a0a10;border:2px solid #d8b36a;color:#e6cfa8;cursor:pointer;overflow:hidden}
 #front .pic img{width:100%;height:100%;object-fit:cover}
 
-#front .note{display:flex;flex-direction:column;gap:6px}
-#front .note .row{padding:8px 10px;background:#faf3df;border:2px solid #b9a373;font-size:14px}
 #front .board{flex:1 1 560px;max-width:900px;min-width:0;box-sizing:border-box;padding:22px 26px;background:url(img/paper.webp) center/100% 100%,#efd6a7;border:3px solid #1f130b;box-shadow:6px 8px 0 rgba(0,0,0,.4);color:#2b1d12;display:flex;flex-direction:column;gap:14px}
 #front .board.narrow{flex-basis:100%;max-width:700px}
 #front .board h1{margin:0;text-shadow:none;font:600 28px/1.2 'Chonburi',sans-serif;color:#2b1d12;text-align:left;overflow-wrap:anywhere}
@@ -79,8 +77,7 @@ body{margin:0;background:#211008}
 #front .board .kicker,#front .muted{color:#5a4328}
 #front .muted{margin:0;font-size:13px}
 #front .head,#front .tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-#front .split{display:flex;flex-wrap:wrap;gap:20px}
-#front .cats{width:190px;display:flex;flex-direction:column;gap:8px}
+
 #front .list{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px}
 #front .board button,#front .board .small,#front .board .main{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;box-sizing:border-box;padding:0 14px;border:2px solid #1f130b;border-radius:0;background:#ddd0ae;color:#2b1d12;font:700 14px 'Taviraj',sans-serif;cursor:pointer}
 #front .board button.on,#front .board .main{background:#921929;color:#f6ecd2}
@@ -88,7 +85,7 @@ body{margin:0;background:#211008}
 #front .board .dash{border:2px dashed #8a6f45;background:transparent;color:#5a4328}
 #front .board .vis{background:#e6d6c8;color:#5a4328}
 #front .board .vis.yes{background:#d6dfb4;color:#2b3a14}
-#front .cats button{justify-content:space-between;min-height:50px}
+
 #front .big{font-size:22px}
 #front .entry{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;border:2px solid #b9a373;border-radius:14px 6px 6px 14px;background:#faf2dc}
 #front .entry i{font:600 26px 'Chonburi',serif;color:#921929;min-width:30px;text-align:center}
@@ -103,7 +100,7 @@ body{margin:0;background:#211008}
 #front .levels{display:grid;grid-template-columns:70px repeat(2,minmax(0,1fr));gap:8px;align-items:center;font-size:13px}
 #front .levels input{width:100%}
 #front .custom{display:flex;gap:8px}
-@media (max-width:700px){#front.landing .enter,#front.login .enter{top:64px;right:auto;left:20px}#front.login .wrap{padding-top:130px}#front.desk aside{width:100%}#front .cats{width:100%}}
+@media (max-width:700px){#front.landing .enter,#front.login .enter{top:64px;right:auto;left:20px}#front.login .wrap{padding-top:130px}#front.desk aside{width:100%}}
 
 /* ตัวละคร คำพูด และเอฟเฟกต์กดสมุด */
 #front .say{position:absolute;box-sizing:border-box;padding:12px 16px;background:#f6ecd2;border:3px solid #1f130b;color:#2b1d12;font-weight:600;line-height:1.4;box-shadow:3px 4px 0 rgba(0,0,0,.4)}
@@ -113,7 +110,6 @@ body{margin:0;background:#211008}
 #front .pet:focus-visible{outline:3px solid #d8b36a}
 #front .pet span{position:absolute;left:-15px;top:-5px;width:180px;height:180px;background:url(img/pet.webp) 0 0/1440px 900px no-repeat;pointer-events:none}
 #front.desk.haspet .wrap{padding-bottom:200px}
-@keyframes fade{from{opacity:0}}
 
 /* หน้าเพิ่มข้อมูล (หน้า 13 / 17 ในแบบร่าง) */
 #front .board.wide{flex-basis:100%;max-width:1080px}
@@ -203,13 +199,6 @@ body{margin:0;background:#211008}
 #front .char label:has(>input[data-name]){display:flex;flex-direction:column;font-weight:700}
 #front .spread.char input[data-name]{font-size:18px}
 
-#front .opt{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 10px;border:2px solid #b9a373;background:#faf2dc}
-#front .opt.on{border-color:#921929;background:#f4e0c4}
-#front .opt>div{flex:1;min-width:0;overflow-wrap:anywhere}
-#front .opt b,#front .opt small{display:block}
-#front .opt>button{flex:none}
-#front .opt summary{cursor:pointer;font-size:13px;color:#5a4328;min-height:28px;line-height:28px}
-#front .opt details p{font-size:14px;white-space:pre-line}
 #front .traits{list-style:none;margin:0;padding:0;font-size:14px}
 #front .traits li{display:flex;gap:8px;align-items:baseline;padding:2px 0}
 
@@ -222,15 +211,7 @@ body{margin:0;background:#211008}
 @media (max-width:700px){#front .spread.char{height:auto}#front .char section{overflow:visible;min-height:0}}
 
 /* การ์ดเผ่า/คลาส */
-#front .card{border:2px solid #5a2440;border-radius:8px;overflow:hidden;background:#f3e4c4}
-#front .card.on{border-color:#921929;box-shadow:0 0 0 3px #d8a13a}
-#front .card header{position:static;display:flex;align-items:center;gap:10px;padding:8px 10px;background:#8e3a68;color:#fff6e0;font:inherit}
-#front .card header img,#front .card header>span{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #e8c77f;background:#f6ecd2;color:#5a2440;object-fit:cover;object-position:50% 0;display:flex;align-items:center;justify-content:center;font-weight:700}
-#front .card header div{flex:1;min-width:0;overflow-wrap:anywhere}
-#front .card header b,#front .card header small{display:block}
-#front .card details{padding:0 12px 6px}
-#front .card summary{cursor:pointer;font-size:13px;min-height:32px;line-height:32px}
-#front .card details p{white-space:pre-line;font-size:14px}
+
 
 /* ม้วนคัมภีร์ และกล่องข้อความ */
 #front .scrollbox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,5,2,.65)}
@@ -268,7 +249,7 @@ body{margin:0;background:#211008}
 #front .abil li{margin-bottom:6px}
 #front .kv{display:block;font-size:13px}
 #front .preview .kv{display:block}
-#front .card h4,#front .preview h4,#front .opt h4{margin:8px 0 2px}
+#front .preview h4{margin:8px 0 2px}
 
 /* ---- สมุดสร้างตัวละคร (แบบร่างหน้า 8) เวทีคงที่ 1280×820 ย่อ/ขยายให้พอดีจอ ไม่ต้องเลื่อน ---- */
 #front.bookstage{overflow:hidden}
@@ -342,7 +323,7 @@ body{margin:0;background:#211008}
 #front .rp.sheet>*{margin:0 0 8px}
 #front .rp.sheet button{min-height:40px;padding:0 14px;border:2px solid #1f130b;background:#ddd0ae;font-weight:600;cursor:pointer}
 #front .rp.sheet .casts input{width:28px;height:28px;accent-color:#921929}
-#front .ring{position:absolute;left:50%;width:60px;height:16px;margin-left:-30px;border-radius:8px;background:linear-gradient(180deg,#f0f0f4,#8d8d98);border:2px solid #2b2b33;z-index:6}
+
 #front .btab{position:absolute;left:1100px;width:104px;height:52px;box-sizing:border-box;padding:0 8px 0 16px;text-align:left;border:2px solid #1f130b;border-left:0;border-radius:0 10px 10px 0;color:#f6ecd2;font-weight:700;font-size:14px;box-shadow:3px 3px 0 rgba(0,0,0,.35);z-index:2;cursor:pointer;transition:transform .15s ease-out}
 #front .btab.on{left:1088px;width:116px}
 #front .btab:hover{transform:translateX(-6px)}
@@ -352,20 +333,14 @@ body{margin:0;background:#211008}
 /* เปิดสมุด: เลื่อนเข้ากลาง → เปิดปก → พลิกแผ่นแรก */
 @keyframes bwSlide{0%,30%{transform:translateX(-250px)}90%,100%{transform:none}}
 @keyframes lidOpen{0%,30%{transform:rotateY(0);visibility:visible}89%{visibility:visible}90%,100%{transform:rotateY(-180deg);visibility:hidden}}
-@keyframes leafOpen{0%,42%{transform:rotateY(0);visibility:visible}96%{visibility:visible}100%{transform:rotateY(-179deg);visibility:hidden}}
 @keyframes shellOpen{0%,89%{clip-path:inset(-40px -40px -40px 50%)}90%,100%{clip-path:inset(-40px -40px -40px -40px)}}
 @keyframes appear{0%,89%{visibility:hidden}90%,100%{visibility:visible}}
 @keyframes flip{from{transform:rotateY(-100deg);opacity:.25}}
 #front .open .bwrap{animation:bwSlide 1.7s ease-in-out both}
-#front .cv{position:absolute;top:-16px;bottom:-16px;left:50%;transform-origin:0 50%;pointer-events:none}
-#front .cv{right:-16px;z-index:9;transform-style:preserve-3d;animation:lidOpen 1.7s ease-in-out both}
-#front .cv>div{position:absolute;inset:0;border-radius:8px 14px 14px 8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#front .cv>div:last-child{background:url(img/paper.webp) center/100% 100%,#efd6a7;transform:rotateY(180deg)}
-#front .cv>div>img{position:absolute;inset:0;width:100%;height:100%}
-#front .cv>div>b{position:absolute;left:25%;width:55%;top:38%;text-align:center;font:600 28px/1.25 'Chonburi',sans-serif;color:#ffe5a3}
+
 
 #front .open .shell{animation:shellOpen 1.7s ease-in-out both}
-#front .open .lp,#front .open .ring,#front .open .btab{animation:appear 1.7s linear both}
+#front .open .lp,#front .open .btab{animation:appear 1.7s linear both}
 
 /* การ์ดรายละเอียด และแต่งปก */
 #front .over{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,7,3,.78)}
@@ -410,7 +385,7 @@ body{margin:0;background:#211008}
 #front.dmbook .bpages.board{position:absolute;max-width:none;flex-direction:row;gap:0;padding:0;border:0;background:none;box-shadow:none;margin:0}
 #front.dmbook .lp{display:flex;flex-direction:column;gap:10px;padding:24px 56px 24px 34px}
 #front.dmbook .lp>*{flex:none}
-#front.dmbook .lp>.note{flex:1;min-height:0;overflow:auto}
+
 #front.dmbook .lp .pic{height:140px}
 #front.dmbook .rp{padding:24px 30px 24px 56px;gap:4px}
 #front.dmbook .dscroll .brow{min-height:48px;gap:8px;padding:2px 8px 2px 12px}
@@ -500,7 +475,7 @@ body{margin:0;background:#211008}
 #front .stage{position:static;transform:none;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px}
 #front .bbar,#front .btab,#front .btab.on{position:static;width:auto;height:44px;border-left:2px solid #1f130b;animation:none}
 #front .bwrap{position:static;width:100%;height:auto;order:2;animation:none!important}
-#front .shell,#front .ring,#front .cv{display:none}
+#front .shell{display:none}
 #front .bpages{position:static;flex-direction:column}
 #front.bookstage>.wrap,#front .stage{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #front .bwrap,#front .bpages>section{min-width:0}
@@ -538,7 +513,7 @@ body{margin:0;background:#211008}
 #front.dmbook .dscroll .entry{gap:6px;padding:6px 8px}
 #front.dmbook .dscroll .entry div{flex:1 1 90px}
 #front.dmbook .dscroll .entry button{padding:0 10px}
-#front.dmbook .cv>div>b{box-sizing:border-box;padding:6px 8px;background:rgba(255,250,240,.9);border:1px solid #b9995a;border-radius:6px;color:#6d121d}
+
 
 #front .fx{font-style:normal;font-weight:700;font-size:12px;white-space:nowrap;color:#2f6b2a}
 #front .trait{display:flex;flex-direction:column;gap:4px}
@@ -549,7 +524,7 @@ body{margin:0;background:#211008}
 
 @media (max-width:700px){#front .trait>.custom:first-child{flex-wrap:wrap}#front .trait>.custom:first-child input{order:3;flex:1 0 100%}}
 /* สมุดที่กดลอยมาเป็นปกของหน้าถัดไป */
-#front .cv .held{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;transition:none;filter:none;box-shadow:none}
+
 /* แท็บระบบขึ้นเลเวล */
 #front .rules select.lvpick{flex:none;min-height:44px;font-weight:700}
 #front .rules .adds{flex-wrap:wrap}
