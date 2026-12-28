@@ -3,9 +3,18 @@
 export const eng = (n) => (n.match(/^[\x20-\x7e’]+?(?= \(|$)/)?.[0] ?? n.match(/\(([A-Za-z' ]+)\)/)?.[1] ?? n).trim().toLowerCase();
 const SAME = { drow: 'dark elf' }; // ชื่อที่เรียกต่างกันแต่เป็นอันเดียวกัน
 const KINDS = ['prof', 'class', 'race', 'skill', 'spell', 'item', 'ref']; // ทักษะและคลาสมาก่อน เพราะหมวดอื่นอ้างถึง
-// หยิบทีละเล่มจากชั้น: เอาหมวดที่เล่มนั้นอ้างถึงมาด้วย (เวทต้องรู้จักคลาส คลาสต้องรู้จักทักษะ)
-const NEED = { class: ['prof'], race: ['class', 'prof'], skill: ['class', 'prof'], spell: ['class', 'prof'] };
-export const pick = (pack, kind) => (kind ? Object.fromEntries([...(NEED[kind] || []), kind].map((k) => [k, pack[k]])) : pack);
+// หยิบเฉพาะส่วนที่คั่นไว้ [หมวด, เงื่อนไข]: เอาของที่ส่วนนั้นอ้างถึงมาด้วย (เวทต้องรู้จักคลาส คลาสต้องรู้จักทักษะ เผ่าย่อยต้องมีเผ่าหลัก)
+export function gather(pack, parts) {
+  const got = Object.fromEntries(KINDS.map((k) => [k, new Set()]));
+  const take = (kind, e) => {
+    if (!e || got[kind].has(e)) return;
+    got[kind].add(e);
+    const all = (k, names) => names?.forEach((n) => take(k, pack[k].find((x) => eng(x.name) === eng(n))));
+    all('class', e.data.condClasses); all('prof', e.data.chooseFrom); all('race', e.data.parent && [e.data.parent]); all('class', e.data.traits?.map((t) => t.from).filter(Boolean));
+  };
+  for (const [kind, test] of parts) pack[kind].filter(test).forEach((e) => take(kind, e));
+  return Object.fromEntries(KINDS.filter((k) => got[k].size).map((k) => [k, pack[k].filter((e) => got[k].has(e))]));
+}
 const top = (rows) => Math.max(0, ...(rows || []).map((r) => Number(r.level) || 0));
 
 export function plan(pack, { cats, entries, room, feet = true, refName, newId }) {

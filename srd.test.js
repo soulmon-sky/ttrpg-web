@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { eng, pick, plan } from './srd-plan.js';
+import { eng, gather, plan } from './srd-plan.js';
+import { TIERS, books } from './library.js';
 import { build, missing } from './char.js';
 import { parseRules } from './logic.js';
 const pack = JSON.parse(readFileSync(new URL('./srd.json', import.meta.url)));
@@ -34,10 +35,19 @@ assert.deepEqual(old, frozen);
 assert.deepEqual([b.id, b.visible, b.data.die, b.data.slots.slice(0, 2), b.data.slots.at(-1).level, b.data.ups[0]], ['mine', false, '4', old.data.slots, '15', old.data.ups[0]]);
 assert.ok(b.description.startsWith(old.description) && b.description.includes('Countercharm') && b.description.length <= 4000);
 assert.ok(g.add.find((e) => eng(e.name) === 'vicious mockery').data.condClasses.includes('mine'));
-// หยิบทีละเล่ม: ทุกลิงก์ต้องชี้ไปของที่ใส่มาด้วย
-for (const k of Object.keys(pack)) {
-  const p = plan(pick(pack, k), { ...opt, entries: [] }), ids = new Set(p.add.map((e) => e.id));
-  assert.ok(!JSON.stringify(p.add).includes('null') && p.kinds.at(-1).kind === k, k);
+// ชั้นหนังสือ: ที่คั่นทุกอันรวมกันครบทุกรายการ ไม่ซ้ำ และหยิบอันเดียวลิงก์ก็ไม่ขาด
+const mons = Object.values(JSON.parse(readFileSync(new URL('./guide.json', import.meta.url))).mons).filter((m) => m.data.rows.some((r) => r.k === 'CR'));
+const src = { ...pack, mons }, shelf = books(pack);
+const spines = TIERS.flatMap(([, , bs]) => bs.flatMap((b) => shelf[b].parts));
+for (const list of [spines, shelf.all.parts]) for (const k of Object.keys(src)) {
+  const hit = list.filter(([, kind]) => kind === k).flatMap(([, , test]) => src[k].filter(test));
+  assert.deepEqual([hit.length, new Set(hit).size], [src[k].length, src[k].length], k);
+}
+for (const [name, kind, test] of spines.filter(([, k]) => k !== 'mons')) {
+  const p = plan(gather(pack, [[kind, test]]), { ...opt, entries: [] }), ids = new Set(p.add.map((e) => e.id));
+  assert.ok(p.add.length && !JSON.stringify(p.add).includes('null'), name);
   for (const e of p.add) for (const x of [...(e.data.condClasses || []), ...(e.data.chooseFrom || []), e.data.parent].filter(Boolean)) assert.ok(ids.has(x), e.name);
 }
+const bard = gather(pack, [['class', (e) => eng(e.name) === 'bard']]);
+assert.deepEqual([bard.class.length, bard.spell, bard.race], [1, undefined, undefined]);
 console.log('srd ok');

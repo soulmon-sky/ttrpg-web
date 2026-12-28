@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { build, canAdd, missing, prune } from './char.js';
+import { build, canAdd, missing, openTo, prune } from './char.js';
 import { parseRules } from './logic.js';
 const cats = ['race', 'class', 'prof', 'skill', 'spell'].map((k) => ({ id: k, kind: k }));
 const e = (category_id, id, data = {}, name = id) => ({ category_id, id, data, name });
@@ -72,4 +72,9 @@ console.log('levels ok');
   assert.deepEqual([missing({}, 'x', 'u', b, bare.rules), b.hp], [[], 10]);
   assert.deepEqual(missing({}, 'x', 'u', build({}, { ...bare, entries: [e('race', 'elf')] }), bare.rules), ['เผ่า']);
   assert.equal(build({}, data).hp, 0); // โลกที่มีคลาสแต่ยังไม่เลือก: ยังไม่มีเลือด
+}
+// หมวดที่ปิด: ไม่เห็นตอนเลือก แต่ของที่เลือกไปแล้วยังอยู่
+{
+  const list = [{ id: 'aa', category_id: 'c1' }, { id: 'bb', category_id: 'c1' }, { id: 'cc', category_id: 'c2' }], ids = (r, p) => openTo(list, r, p).map((e) => e.id).join();
+  assert.deepEqual([ids({}), ids({ hideCats: ['c1'] }), ids({ hideCats: ['c1'] }, { spells: ['bb'] })], ['aa,bb,cc', 'cc', 'bb,cc']);
 }

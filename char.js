@@ -9,6 +9,11 @@ export const fxText = (t) => (t.fx && num(t.n) ? `${num(t.n) > 0 ? '+' : ''}${nu
 export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.includes(label))?.value || '';
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));
 // DM ดูมุมมองผู้เล่น: กรองแบบเดียวกับสิทธิ์ในฐานข้อมูล (ซ่อน หรือเห็นเฉพาะคนเสนอ = ไม่เห็น)
+// หมวดที่ DM พับที่คั่นไว้ (rules.hideCats): ผู้เล่นไม่เห็นให้เลือก แต่ของที่ตัวละครเลือกไปแล้วยังอยู่ในสมุด
+export const openTo = (list, rules, picks) => {
+  const off = new Set(rules.hideCats || []), mine = JSON.stringify(picks || {});
+  return off.size ? list.filter((e) => !off.has(e.category_id) || mine.includes(e.id)) : list;
+};
 export const playerSees = (list) => list.filter((e) => e.visible && !e.data?.onlyUser);
 // ชื่อ "อังกฤษ (ไทย)" ขึ้นบรรทัดใหม่ก่อนวงเล็บ (ใส่ชื่อที่ escape แล้ว)
 export const twoLine = (html) => html.replace(/\s*\((?=[^()]*\)$)/, (m, i) => (i ? '<br>(' : m));

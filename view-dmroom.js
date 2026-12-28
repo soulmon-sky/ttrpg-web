@@ -90,6 +90,7 @@ export async function render({ ctx, alive, go, id }) {
     <div class="eb">${asRow ? '' : `<span class="ei ${r.data?.image ? 'pic' : ''}" ${r.data?.image ? `style="background-image:url(${esc(r.data.image)})"` : 'aria-hidden="true"'}>${r.data?.image ? '' : esc(r.name[0] || '')}</span>`}<span><span class="ed">${esc(asRow ? rowHint(r, cat.kind === 'spell') : r.description || '')}</span>${asRow || !chipOf(cat.kind, r) ? '' : `<span class="ch">${esc(chipOf(cat.kind, r))}</span>`}</span></div>
     <div class="ef"><button type="button" data-view="${r.id}">ดูรายละเอียด</button></div>
     <div class="ef"><button type="button" class="${r.visible ? 'see' : 'hid'}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button><a href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="del" data-delentry="${r.id}">ลบ</button></div></article>`;
+  const shut = (c) => !!rules.hideCats?.includes(c.id);
   const dataTab = (cat, rows) => {
     const asRows = ROWS.includes(cat?.kind);
     const shown = cat?.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : cat?.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : cat?.kind === 'item' ? rows.filter(matches(find)) : rows;
@@ -97,11 +98,12 @@ export async function render({ ctx, alive, go, id }) {
     pg = Math.min(pg, n - 1);
     const color = cat ? catColor(cat, cats.indexOf(cat)) : '#921929';
     return `<div class="data">
-      <div class="cl2"><h2>${esc(room.name)}</h2><div class="cl">${cats.map((c, i) => `<button type="button" class="ct" data-cat="${c.id}" aria-pressed="${c.id === cat?.id}"><i aria-hidden="true" style="background:${catColor(c, i)}"></i><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}<button type="button" class="ct" data-beasts><b class="mbk" aria-hidden="true"></b><span>สารานุกรม</span><small>${entries.filter((e) => e.data?.beast).length}</small></button></div>
+      <div class="cl2"><h2>${esc(room.name)}</h2><div class="cl">${cats.map((c, i) => `<div class="ctr ${shut(c) ? 'shut' : ''}"><button type="button" class="rib" data-shut="${c.id}" aria-pressed="${!shut(c)}" title="${shut(c) ? 'ปิดอยู่ กดเพื่อให้ผู้เล่นเห็นหมวดนี้' : 'กดเพื่อปิดหมวดนี้ไม่ให้ผู้เล่นเห็น'}" aria-label="ผู้เล่นเห็นหมวด ${esc(c.name)}"><i aria-hidden="true" style="background:${catColor(c, i)}"></i></button><button type="button" class="ct" data-cat="${c.id}" aria-pressed="${c.id === cat?.id}"><span>${esc(c.name)}</span><small>${shut(c) ? 'ปิด' : entries.filter((e) => e.category_id === c.id).length}</small></button></div>`).join('')}</div>
+        <p class="ribtip">กดที่คั่นหนังสือ เพื่อปิดหรือเปิดหมวดให้ผู้เล่นเลือก</p>
         <button type="button" class="ink" data-newcat>+ เพิ่มหมวดใหม่</button>
         ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
       <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
-        <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button>${cat.kind === 'other' ? '<button type="button" class="ink" data-delcat>ลบหมวดนี้</button>' : ''}<a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
+        <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button><button type="button" class="ink" data-shut="${cat.id}">${shut(cat) ? '○ ปิดจากผู้เล่นอยู่' : '● ผู้เล่นเห็นหมวดนี้'}</button>${cat.kind === 'other' ? '<button type="button" class="ink" data-delcat>ลบหมวดนี้</button>' : ''}<a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
         <div class="dt">${cat.kind === 'race' ? `${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}<a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a>` : cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : cat.kind === 'item' ? searchBox(find, 'ไอเทม') : `<span>${HINT[cat.kind] || HINT.other}</span>`}</div>
         <div class="${asRows ? 'rwl' : 'cg'}" style="--cat:${color};--catink:${inkOn(color)}">${shown.slice(pg * per, (pg + 1) * per).map((r) => card(cat, r, asRows)).join('') || '<p>ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}</div>
         <div class="pg"><button type="button" class="ink" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="ink" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>`}</div></div>`;
@@ -174,7 +176,13 @@ export async function render({ ctx, alive, go, id }) {
       room.name = name; draw();
     });
     on('[data-delworld]', async () => { if (await removeWorld(room)) go('#/'); });
-    on('[data-beasts]', () => openBeasts(root, { done: async () => { entries.splice(0, entries.length, ...await api.entries(id)); draw(); }, roomId: id, name: room.name, stats: loadStats(rules).map((s) => s.name), uid: ctx.user.id, dm: true }));
+    on('[data-beasts]', () => openBeasts(root, { roomId: id, name: room.name, stats: loadStats(rules).map((s) => s.name), uid: ctx.user.id, dm: true }));
+    on('[data-shut]', async (b) => {
+      const x = b.dataset.shut, off = rules.hideCats || [], next = off.includes(x) ? off.filter((y) => y !== x) : [...off, x];
+      await api.patchRules(id, { hideCats: next });
+      rules.hideCats = next; draw();
+      toast(next.includes(x) ? 'ปิดหมวดนี้แล้ว ผู้เล่นไม่เห็นตอนเลือก' : 'เปิดหมวดนี้ให้ผู้เล่นเห็นแล้ว');
+    });
     bindRope(wrap);
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();

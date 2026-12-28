@@ -2,6 +2,7 @@
 import * as api from './api.js';
 import { busy, esc, isSmall, page, toast } from './ui.js';
 import { coins, copper, mayBuy, parseRules } from './logic.js';
+import { openTo } from './char.js';
 import { dress, toBook, worldBook } from './cover.js';
 
 const PER = 8;
@@ -30,6 +31,7 @@ export async function renderPlayer({ ctx, alive, go, id }) {
     let chars;
     [room, cats, entries, chars, people] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id), api.wallets(id)]);
     char = chars.find((c) => c.owner_id === ctx.user.id && !c.is_npc);
+    entries = openTo(entries, parseRules(room.rules), char?.picks);
   };
   // ทำรายการเสร็จ (หรือพลาด) อ่านของจริงจากฐานข้อมูลใหม่เสมอ
   const act = (b, fn) => busy(b, async () => {

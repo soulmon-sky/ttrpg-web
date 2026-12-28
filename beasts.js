@@ -42,27 +42,33 @@ export async function addDnd(roomId, { cat, list }) {
   const add = newMons((await res.json()).mons, list);
   if (!add.length) { toast('มีครบแล้ว'); return null; }
   if (!confirm(`ใส่มอนสเตอร์ D&D 5e ${add.length} ตัวในสารานุกรม? เริ่มแบบซ่อนจากผู้เล่นทุกตัว ชื่อที่มีอยู่แล้วไม่ถูกทับ`)) return null;
+  const got = await saveMons(roomId, { cat, list }, add);
+  toast(`ใส่แล้ว ${got.rows.length} ตัว เปิดสารานุกรมเพื่อใส่รูปและแก้ค่าได้`);
+  return got;
+}
+export async function saveMons(roomId, { cat, list }, add) {
   cat ||= await newShelf(roomId);
   const rows = add.map((m, i) => ({ id: crypto.randomUUID(), room_id: roomId, category_id: cat.id, name: m.name, description: '', visible: false, sort: list.length + i,
     data: { beast: 'mon', ...m.data, rows: [...m.data.rows, { k: 'ที่มา', v: 'D&D 5e SRD 5.2.1 (CC BY 4.0) แปลไทย' }] } }));
   await api.saveEntries(rows);
-  toast(`ใส่แล้ว ${rows.length} ตัว เปิดสารานุกรมเพื่อใส่รูปและแก้ค่าได้`);
   return { cat, rows };
 }
 const newShelf = (roomId) => api.addCategory({ room_id: roomId, name: 'สารานุกรม', kind: 'beast', sort: 99 });
 
-export async function openBeasts(root, { roomId, name, stats, uid, dm = false, seen = (l) => l, done = () => {} }) {
+// ปากกาขนนกวางข้างหน้ากระดาษ
+const QUILL = '<svg class="quill" viewBox="0 0 60 190" aria-hidden="true"><path d="M30 186 27 150C6 118 4 58 40 4c14 44 14 104-7 146z" fill="#efe6d0" stroke="#8a7a5a" stroke-width="1.5"/><path d="M29 182C26 120 28 62 39 8" fill="none" stroke="#8a6f45" stroke-width="2"/><path d="M27 128 13 112M27 108 10 90M28 88 12 68M30 68 18 48M31 128l12-18M31 106l15-20M32 84l15-22M34 62l13-20" stroke="#b9a983" stroke-width="1.4" fill="none"/><path d="M26 150h8l-3 38-2-6z" fill="#3a2417"/></svg>';
+export async function openBeasts(root, { roomId, name, stats, uid, dm = false, seen = (l) => l }) {
   let { cat, list } = await api.beasts(roomId);
   list = seen(list);
   const layer = document.createElement('div'), rest = [...root.children], last = document.activeElement;
-  let ed = null, at = -1, turn = 0, find = '', type = '', edit = null, dirty = false; // at = -1 คือสารบัญ
+  let ed = null, fresh = !still(), at = -1, turn = 0, find = '', type = '', edit = null, dirty = false; // at = -1 คือสารบัญ
   layer.className = 'bst';
   layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'สารานุกรม');
   layer.tabIndex = -1;
   const shown = () => list.filter((e) => (!type || e.data.beast === type) && matches(find)(e));
   const touch = () => { dirty = true; };
   const drop = () => !dirty || confirm('ยังไม่ได้บันทึก ออกเลยไหม');
-  const kill = () => { rest.forEach((x) => { x.inert = false; }); layer.remove(); removeEventListener('beforeunload', warn); if (last?.isConnected) last.focus({ preventScroll: true }); done(); };
+  const kill = () => { rest.forEach((x) => { x.inert = false; }); layer.remove(); removeEventListener('beforeunload', warn); if (last?.isConnected) last.focus({ preventScroll: true }); };
   const warn = (ev) => { if (dirty) ev.preventDefault(); };
   addEventListener('beforeunload', warn);
 
@@ -73,7 +79,7 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
     return `<div class="toc"><div class="th"><h2>สารานุกรม</h2><span>${esc(name)}</span>
       <div class="tf">${[['', 'ทั้งหมด'], ...Object.entries(TYPES)].map(([v, t]) => `<button type="button" data-type="${v}" aria-pressed="${v === type}">${t}</button>`).join('')}${searchBox(find, 'ชื่อ')}</div></div>
       <div class="tl">${rows.map((e) => `<button type="button" class="tc ${e.visible ? '' : 'hid'}" data-open="${e.id}"><span class="tp">${isPic(e.data.image) ? `<img src="${esc(e.data.image)}" alt="" loading="lazy">` : esc(e.name[0])}</span><b>${esc(e.name)}</b><small>${e.visible ? esc(e.data.sub || TYPES[e.data.beast]) : 'ซ่อนจากผู้เล่น'}</small></button>`).join('')
-        || `<p>${list.length ? 'ไม่พบชื่อนี้' : dm ? 'ยังไม่มีใครในเล่ม กด + เพิ่มมอนสเตอร์ หรือ + เพิ่ม NPC ด้านบน' : 'DM ยังไม่ได้ใส่อะไรในเล่มนี้'}</p>`}</div></div>`;
+        || (list.length ? '<p>ไม่พบชื่อนี้</p>' : dm ? '<div class="jot"><p>หน้ากระดาษยังว่าง จดตัวแรกลงเล่มได้เลย</p><button type="button" class="dash" data-new="mon">✎ จดมอนสเตอร์</button><button type="button" class="dash" data-new="npc">✎ จด NPC</button></div>' : '<p>DM ยังไม่ได้ใส่อะไรในเล่มนี้</p>')}</div></div>`;
   };
   const sheet = (e, n) => `<div class="art">${art(e.data)}</div><article class="blk2" tabindex="0">${statBlock(e, stats)}</article><footer>${esc(name)}<b>${n + 1}</b></footer>`;
 
@@ -106,11 +112,11 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
   const draw = (keep) => {
     const tops = keep ? [...layer.querySelectorAll('.fp,.blk2')].map((x) => x.scrollTop) : [];
     const rows = shown(), e = edit || rows[at];
-    layer.innerHTML = `<div class="bk"><nav><button type="button" class="bb" data-off>${edit ? 'ยกเลิก' : 'ปิดหนังสือ'}</button>${!edit && e ? '<button type="button" class="bb" data-toc>สารบัญ</button>' : ''}<span></span>
+    layer.innerHTML = `<div class="bk ${fresh ? 'fresh' : ''}"><nav><button type="button" class="bb" data-off>${edit ? 'ยกเลิก' : 'ปิดหนังสือ'}</button>${!edit && e ? '<button type="button" class="bb" data-toc>สารบัญ</button>' : ''}<span></span>
       ${!dm ? '' : edit ? '<button type="button" class="bb go" data-save>บันทึก</button>' : e ? `${eye(e)}<button type="button" class="bb" data-edit>แก้ไข</button><button type="button" class="bb" data-del>ลบ</button>` : '<button type="button" class="bb" data-dnd>+ ใส่มอนสเตอร์ D&amp;D 5e</button><button type="button" class="bb go" data-new="mon">+ เพิ่มมอนสเตอร์</button><button type="button" class="bb go" data-new="npc">+ เพิ่ม NPC</button>'}</nav>
-      <div class="cov"><div class="pgs" data-paper>${edit ? form() : e ? sheet(e, at) : index()}</div>${turn && !still() ? `<i class="bleaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></i>` : ''}</div>
+      <div class="cov"><div class="pgs" data-paper>${edit ? form() : e ? sheet(e, at) : index()}</div>${turn && !still() ? `<i class="bleaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></i>` : ''}</div>${fresh ? '<div class="flap" aria-hidden="true"><i><b>สารานุกรม</b></i><i></i></div>' : ''}${dm && (edit || !e) ? QUILL : ''}
       ${edit || !rows.length ? '' : `<button type="button" class="ar" data-by="-1" aria-label="หน้าก่อน" ${at >= 0 ? '' : 'disabled'}>◀</button><button type="button" class="ar nx" data-by="1" aria-label="หน้าถัดไป" ${at < rows.length - 1 ? '' : 'disabled'}>▶</button>`}</div>`;
-    turn = 0;
+    turn = 0; fresh = false;
     shrink();
     if (edit) ed = blockEditor(layer.querySelector('.blks'), edit.data.blocks, uid, touch);
     if (keep) layer.querySelectorAll('.fp,.blk2').forEach((x, i) => { x.scrollTop = tops[i]; }); else layer.scrollTop = 0;

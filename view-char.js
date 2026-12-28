@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { isSmall, busy, esc, page, pickImage, toast } from './ui.js';
 import { coins, copper, parseRules, speedText } from './logic.js';
-import { FX, build, twoLine, playerSees, bySlot, canAdd, missing, prune, usable, fxText } from './char.js';
+import { FX, build, twoLine, playerSees, bySlot, canAdd, missing, openTo, prune, usable, fxText } from './char.js';
 import { openScroll } from './suggest.js';
 import { bindSearch, entryCard, matches, openEntry, overlay, rowHint, searchBox, slotTabs } from './book.js';
 import { pastBonus, pastChosen, pastShown } from './past.js';
@@ -45,6 +45,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const data = { cats, entries, rules: parseRules(room.rules) };
   const noSave = () => toast('โหมดดูมุมมองผู้เล่น ไม่บันทึกอะไร');
   let char = preview ? undefined : chars.find((c) => (peek ? c.id === peek : c.owner_id === ctx.user.id && !c.is_npc));
+  if (!peek) entries.splice(0, entries.length, ...openTo(entries, data.rules, char?.picks));
   const lore = lorePages(room.rules, room.name), story = storyPages(room.rules);
   if (peek && !char) { location.hash = `#/room/${id}/books`; return; }
   // อยู่ในตลาดมืด: ออกไปไหนไม่ได้จนกว่าจะซื้อ
@@ -185,7 +186,9 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const stepsOf = (b) => {
     const free = !b.classes.length;
     const has = [b.races.length, b.classes.length, !free || b.profCount || b.autoProfs.length, !free || b.skillCount, b.spellCount || !(b.cls || free), true];
-    return STEPS.map((_, i) => i).filter((i) => has[i]);
+    // หมวดที่ DM ปิดไว้: ไม่ขึ้นขั้นนั้นเลย เว้นแต่ตัวละครเลือกของในหมวดไปแล้ว
+    const none = [0, 0, ...['prof', 'skill', 'spell'].map((k) => !peek && cats.some((c) => c.kind === k && data.rules.hideCats?.includes(c.id)) && !b[`${k}Count`]), 0];
+    return STEPS.map((_, i) => i).filter((i) => has[i] && !none[i]);
   };
   const draw = () => {
     const b = build(p, data);
@@ -378,7 +381,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       toast('บันทึกแล้ว');
       draw();
     }));
-    on('[data-suggest]', 'click', (n) => busy(n, () => preview ? noSave() : openScroll(root, { roomId: id, cats, userId: ctx.user.id, onSent: () => {
+    on('[data-suggest]', 'click', (n) => busy(n, () => preview ? noSave() : openScroll(root, { roomId: id, cats: cats.filter((c) => !data.rules.hideCats?.includes(c.id)), userId: ctx.user.id, onSent: () => {
       const tab = wrap.querySelector('.btab.dm');
       tab.textContent = '✓ ส่งแล้ว';
       tab.classList.add('bump');
