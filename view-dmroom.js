@@ -81,7 +81,7 @@ export async function render({ ctx, alive, go, id }) {
   };
 
   const chipOf = (kind, e) => {
-    if (e.data?.parent) return `เผ่าย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
+    if (e.data?.parent) return `${kind === 'class' ? 'คลาส' : 'เผ่า'}ย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
     if (kind === 'race') return e.data?.speed ? speedText(rules, e.data.speed) : '';
     if (kind === 'class') return `${e.data?.special === true ? 'คลาสพิเศษ · ' : ''}เลือด d${e.data?.die || 8} · AC ${e.data?.ac || 10}`;
     return '';
@@ -93,7 +93,7 @@ export async function render({ ctx, alive, go, id }) {
   const shut = (c) => !!rules.hideCats?.includes(c.id);
   const dataTab = (cat, rows) => {
     const asRows = ROWS.includes(cat?.kind);
-    const shown = cat?.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : cat?.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : cat?.kind === 'item' ? rows.filter(matches(find)) : rows;
+    const shown = cat?.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : ['race', 'class'].includes(cat?.kind) ? rows.filter((e) => !!e.data?.parent === subRaces) : cat?.kind === 'item' ? rows.filter(matches(find)) : rows;
     const per = asRows ? 8 : PER, n = Math.max(1, Math.ceil(shown.length / per));
     pg = Math.min(pg, n - 1);
     const color = cat ? catColor(cat, cats.indexOf(cat)) : '#921929';
@@ -104,7 +104,7 @@ export async function render({ ctx, alive, go, id }) {
         ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
       <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
         <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button><button type="button" class="ink" data-shut="${cat.id}">${shut(cat) ? '○ ปิดจากผู้เล่นอยู่' : '● ผู้เล่นเห็นหมวดนี้'}</button>${cat.kind === 'other' ? '<button type="button" class="ink" data-delcat>ลบหมวดนี้</button>' : ''}<a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
-        <div class="dt">${cat.kind === 'race' ? `${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}<a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a>` : cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : cat.kind === 'item' ? searchBox(find, 'ไอเทม') : `<span>${HINT[cat.kind] || HINT.other}</span>`}</div>
+        <div class="dt">${['race', 'class'].includes(cat.kind) ? `${(cat.kind === 'race' ? [['', 'หน้าแรก'], ['1', 'เพิ่มเติม']] : [['', 'คลาส'], ['1', 'คลาสย่อย']]).map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}<a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ${cat.kind === 'race' ? 'ข้อมูลพิเศษ' : 'เพิ่มคลาสย่อย'}</a>` : cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : cat.kind === 'item' ? searchBox(find, 'ไอเทม') : `<span>${HINT[cat.kind] || HINT.other}</span>`}</div>
         <div class="${asRows ? 'rwl' : 'cg'}" style="--cat:${color};--catink:${inkOn(color)}">${shown.slice(pg * per, (pg + 1) * per).map((r) => card(cat, r, asRows)).join('') || '<p>ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}</div>
         <div class="pg"><button type="button" class="ink" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="ink" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>`}</div></div>`;
   };
@@ -129,6 +129,7 @@ export async function render({ ctx, alive, go, id }) {
       <label class="hpline"><span>เลือด</span>${num('hpBase', rules.hpBase, 'เลือดตั้งต้น')}<b>+ CON อัตโนมัติ</b><small>เว้นว่าง = ตามเต๋าคลาส · โลกไม่มีคลาสต้องใส่เลข</small></label>
       <label><span>หน่วยความเร็ว</span><select name="speedUnit">${['ฟุต', 'ช่อง'].map((u) => `<option ${u === rules.speedUnit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label><span>ช่องสกิลพื้นฐาน</span>${num('skillSlots', rules.skillSlots, 'ช่องสกิล')}</label>
+      <label><span>เลือกคลาสย่อยได้ตอนเลเวล</span>${num('subLevel', rules.subLevel, 'เลเวลที่เลือกคลาสย่อยได้')}</label>
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>
       <button type="submit" class="main">บันทึกกฎ</button>
     </form>`;
@@ -142,6 +143,7 @@ export async function render({ ctx, alive, go, id }) {
     rules.points = int('points');
     rules.hpBase = n('hpBase') && int('hpBase') ? int('hpBase') : '';
     rules.speedUnit = n('speedUnit');
+    rules.subLevel = Math.min(20, int('subLevel')) || 1;
     for (const k of ['skillSlots', 'itemSlots']) rules[k] = int(k);
   };
 
@@ -149,7 +151,7 @@ export async function render({ ctx, alive, go, id }) {
   const stepsChanged = async () => { await save(); draw(); };
   function bind(cat) {
     on('[data-tab]', (b) => { tab = +b.dataset.tab; draw(); });
-    on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; find = ''; draw(); });
+    on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; find = ''; subRaces = false; draw(); });
     on('[data-view]', (b) => {
       const e = entries.find((x) => x.id === b.dataset.view);
       editDetail(root, e, ctx.user.id, async ({ description, image, blocks, guide }) => {
@@ -217,7 +219,7 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-delentry]', async (b) => {
       const e = entries.find((x) => x.id === b.dataset.delentry);
       const subs = entries.filter((x) => x.data?.parent === e.id);
-      if (!confirm(`ลบ "${e.name}"${subs.length ? ` และเผ่าย่อย ${subs.length} อัน` : ''} ถาวร? กู้คืนไม่ได้`)) return;
+      if (!confirm(`ลบ "${e.name}"${subs.length ? ` และ${cats.find((c) => c.id === e.category_id)?.kind === 'class' ? 'คลาส' : 'เผ่า'}ย่อย ${subs.length} อัน` : ''} ถาวร? กู้คืนไม่ได้`)) return;
       for (const x of [...subs, e]) { await api.deleteEntry(x.id); entries.splice(entries.indexOf(x), 1); }
       draw(); toast('ลบแล้ว');
     });

@@ -155,5 +155,6 @@ for k,v in out.items():
     for e in v: e['data'].setdefault('pack','srd52')
 out['class']=out.pop('cls')
 out=json.loads(json.dumps(out).replace(json.dumps('คลื่นเสียงกรวย 3 ช่อง')[1:-1],json.dumps('คลื่นเสียงเป็นก้อนสี่เหลี่ยม 3×3 ช่องติดตัวเรา')[1:-1])) # ในชีตเดิมเขียนผิดทรง
+from subclass import split; split(out)
 json.dump(out,open('/home/claude/ttrpg-web-git/srd.json','w'),ensure_ascii=False,separators=(',',':'))
 print({k:len(v) for k,v in out.items()},sum(map(len,out.values())),os.path.getsize('/home/claude/ttrpg-web-git/srd.json'))

@@ -10,7 +10,7 @@ export function gather(pack, parts) {
     if (!e || got[kind].has(e)) return;
     got[kind].add(e);
     const all = (k, names) => names?.forEach((n) => take(k, pack[k].find((x) => eng(x.name) === eng(n))));
-    all('class', e.data.condClasses); all('prof', e.data.chooseFrom); all('race', e.data.parent && [e.data.parent]); all('class', e.data.traits?.map((t) => t.from).filter(Boolean));
+    all('class', e.data.condClasses); all('prof', e.data.chooseFrom); all(kind, e.data.parent && [e.data.parent]); all('class', e.data.traits?.map((t) => t.from).filter(Boolean));
   };
   for (const [kind, test] of parts) pack[kind].filter(test).forEach((e) => take(kind, e));
   return Object.fromEntries(KINDS.filter((k) => got[k].size).map((k) => [k, pack[k].filter((e) => got[k].has(e))]));
@@ -39,7 +39,7 @@ export function plan(pack, { cats, entries, room, feet = true, refName, newId })
       const d = structuredClone(e.data);
       if (d.condClasses) d.condClasses = d.condClasses.map((c) => ref('class', c));
       if (d.chooseFrom) d.chooseFrom = d.chooseFrom.map((p) => ref('prof', p));
-      if (d.parent) d.parent = ref('race', d.parent);
+      if (d.parent) d.parent = ref(kind, d.parent);
       if (d.speed && !feet) d.speed = String(d.speed / 5);
       d.traits?.forEach((t) => { if (t.from) t.from = ref('class', t.from); });
       const row = { id: newId(), room_id: room, category_id: cat?.id, name: e.name, description: e.description, data: d, visible: true, sort: ++sort };

@@ -20,7 +20,7 @@ export async function render({ alive, go, id }) {
   dress(root, rules.theme, worldBook({ ...room, book: rules.book, theme: rules.theme }));
   const draw = structuredClone(drawRules(rules)), stats = loadStats(parseRules(rules)).map((s) => s.name);
   const of = (kind) => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === kind);
-  const groups = [['เผ่า', of('race').filter((e) => !e.data?.parent)], ['เผ่าย่อย', of('race').filter((e) => e.data?.parent)], ['คลาส', of('class')]].filter(([, l]) => l.length);
+  const groups = [['เผ่า', of('race').filter((e) => !e.data?.parent)], ['เผ่าย่อย', of('race').filter((e) => e.data?.parent)], ['คลาส', of('class').filter((e) => !e.data?.parent)]].filter(([, l]) => l.length);
   const kinds = Object.keys(KINDS).filter((k) => k === 'stats' || of(k).length);
   const nameOf = (k) => (k === 'stats' ? KINDS.stats : cats.find((c) => c.kind === k)?.name || KINDS[k]);
   let grp = 0, pg = 0, waiting = used;

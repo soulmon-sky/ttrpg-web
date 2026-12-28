@@ -18,7 +18,8 @@ export function sample(data) {
   const any = (l) => l[Math.floor(Math.random() * l.length)];
   let p = { level: 1 }, b = build(p, data);
   p.race = any(b.races)?.id; b = build(p, data);
-  p.sub = any(b.subs)?.id; p.cls = any(b.classes.filter((c) => c.data?.special !== true))?.id; b = build(p, data);
+  p.sub = any(b.subs)?.id; p.cls = any(b.classes)?.id; b = build(p, data);
+  p.branch = b.branches.length ? [any(b.branches).id] : [];
   p.special = b.specialOptions.slice(0, b.specialCount).map((e) => e.id); b = build(p, data);
   p.stats = Object.fromEntries(b.stats.map((s) => [s.name, s.base]));
   for (let left = b.left, tries = 0; left > 0 && tries < 999; tries++) { const s = any(b.stats); if (s && p.stats[s.name] < s.max) { p.stats[s.name]++; left--; } }

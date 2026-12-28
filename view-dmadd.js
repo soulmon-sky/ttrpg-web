@@ -31,7 +31,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   const input = (key, label, ph = '') => `<label><span>${label}</span><input data-k="${key}" value="${esc(d[key] ?? '')}" placeholder="${ph}"></label>`;
   const select = (key, label, opts) => `<label><span>${label}</span><select data-k="${key}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(d[key] ?? '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   const checks = (key, label, kind) => {
-    const list = entries.filter((e) => kindOf(e) === kind);
+    const list = entries.filter((e) => kindOf(e) === kind && !(key === 'whoList' && kind === 'class' && e.data?.parent));
     return `<div class="checks"><span>${label}</span><div>${list.map((e) => `<label><input type="checkbox" data-list="${key}" value="${e.id}" ${(d[key] || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<em>ยังไม่มีรายการให้เลือก เพิ่มในหมวดนั้นก่อน</em>'}</div></div>`;
   };
   const stats = [['', 'ไม่มี'], ...loadStats(rules).map((s) => [s.name, s.name])];
@@ -61,15 +61,15 @@ export async function render({ ctx, alive, go, id, qs }) {
     <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็น' : '○ ซ่อนจากผู้เล่น'}</button></fieldset>`;
   const fileHelp = '<fieldset><legend>อัปโหลดไฟล์แม่แบบ</legend><p class="muted">1. กดโหลดไฟล์แม่แบบ (ชีต)<br>2. กรอกเอง หรือให้ AI ช่วยแปลงข้อมูลลงแบบ (หลายข้อในช่องเดียวคั่นด้วย |) แล้วบันทึกเป็น CSV<br>3. อัปโหลด แล้วดูรายการก่อนกดยืนยัน<br>ชื่อซ้ำกับของเดิมจะถูกทับ ช่องที่เว้นว่างจะคงของเดิมไว้</p></fieldset>';
   const fileButtons = '<button type="button" class="small" data-up>อัปโหลดไฟล์แม่แบบ</button><button type="button" class="small" data-down>โหลดไฟล์แม่แบบ</button><input type="file" accept=".csv,text/csv" data-file hidden>';
+  const subBox = (what, more = '') => `<fieldset><legend>${what}</legend>${more}
+        ${(old ? entries.filter((e) => e.data?.parent === old.id) : []).map((s) => `<div class="custom"><span>${esc(s.name)}</span><a class="small" data-leave href="#/room/${id}/add?cat=${catId}&entry=${s.id}">แก้ไข</a></div>`).join('')}
+        <button type="button" class="dash" data-then="sub">+ เพิ่ม${what}</button>
+      </fieldset>`;
   const raceSide = () => {
-    const subs = old ? entries.filter((e) => e.data?.parent === old.id) : [];
     const specials = entries.filter((e) => kindOf(e) === 'class' && e.data?.special);
     const classCat = cats.find((c) => c.kind === 'class');
     return `<div class="side">
-      <fieldset><legend>เผ่าย่อย</legend>
-        ${subs.map((s) => `<div class="custom"><span>${esc(s.name)}</span><a class="small" data-leave href="#/room/${id}/add?cat=${catId}&entry=${s.id}">แก้ไข</a></div>`).join('')}
-        <button type="button" class="dash" data-then="sub">+ เพิ่มเผ่าย่อย</button>
-      </fieldset>
+      ${subBox('เผ่าย่อย')}
       <fieldset><legend>คลาสพิเศษของเผ่านี้</legend>
         ${line('เลือกได้', box('specialPick', 'เลือกคลาสพิเศษได้กี่อัน', '1', 'num') + 'อัน')}
         ${specials.map((e) => `<label class="tick"><input type="checkbox" data-list="special" value="${e.id}" ${(d.special || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<p class="muted">ยังไม่มีคลาสพิเศษ</p>'}
@@ -86,9 +86,9 @@ export async function render({ ctx, alive, go, id, qs }) {
   const gift = () => money('m', 'เงินเริ่มต้น') + checks('gear', 'ของฟรีเมื่อเริ่ม', 'item');
   const FIELDS = {
     race: () => bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + gift() + traits(),
-    class: () => line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', 'AC ตั้งต้นของคลาส', '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
+    class: () => (d.parent || asSub ? bonus(true) + line('ช่องเพิ่ม', slotBoxes()) + checks('profs', 'ทักษะที่ได้เลย', 'prof') + '<p class="muted">เลือดและ AC ใช้ของคลาสหลัก · ของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b> ช่อง "พิเศษ"</p>' : line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', 'AC ตั้งต้นของคลาส', '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
       + line('AC พิเศษ', `<b>บวกอีกค่า</b>${drop('acPlus', 'ค่าพลังที่บวก AC เพิ่ม', plus)}`) + line('ช่องเพิ่ม', slotBoxes())
-      + gift() + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + '<p class="muted">เวทและของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>',
+      + gift() + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + '<p class="muted">เวทและของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>'),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
       + money('p', 'ราคา') + select('dark', 'ขายที่ไหน', [['', 'ร้านปกติ'], ['1', 'ตลาดมืดเท่านั้น']])
@@ -110,12 +110,13 @@ export async function render({ ctx, alive, go, id, qs }) {
   const draw = () => {
     const top = root.scrollTop;
     const cat = cats.find((c) => c.id === catId);
-    if (cat?.kind === 'class') d.die ||= '8';
-    const isRace = cat?.kind === 'race';
-    const isSub = isRace && (asSub || d.parent);
+    const isRace = cat?.kind === 'race', isClass = cat?.kind === 'class';
+    const isSub = (isRace || isClass) && (asSub || d.parent), main = isRace ? 'เผ่า' : 'คลาส';
+    if (isClass && !isSub) d.die ||= '8';
     const parent = entries.find((e) => e.id === d.parent);
-    const mains = entries.filter((e) => e.category_id === catId && !e.data?.parent);
-    const what = isRace ? (isSub ? `เผ่าย่อย${parent ? 'ของ ' + esc(parent.name) : ''}` : 'เผ่า') : d.special === true ? 'คลาสพิเศษ' : '';
+    const mains = entries.filter((e) => e.category_id === catId && !e.data?.parent && e.data?.special !== true);
+    const mother = asSub ? `<label><span>${main}หลัก</span><select data-parent required><option value="">เลือก${main}หลัก</option>${mains.map((e) => `<option value="${e.id}" ${e.id === d.parent ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>` : '';
+    const what = isSub ? `${main}ย่อย${parent ? 'ของ ' + esc(parent.name) : ''}` : isRace ? 'เผ่า' : d.special === true ? 'คลาสพิเศษ' : '';
     wrap.innerHTML = `
       <a class="ghost" href="${back}">← กลับห้อง</a>
       <form class="board wide">
@@ -123,13 +124,13 @@ export async function render({ ctx, alive, go, id, qs }) {
           <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}${old ? '' : fileButtons}${isRace ? '' : `<a class="small" href="${back}">ยกเลิก</a>`}<button type="submit" class="main">บันทึก</button></div></div>
         <div class="cols"><div class="rules">
           ${isRace
-            ? `${asSub ? `<label><span>เผ่าหลัก</span><select data-parent required><option value="">เลือกเผ่าหลัก</option>${mains.map((e) => `<option value="${e.id}" ${e.id === d.parent ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>` : ''}<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
-            : `${line('หมวด / ชื่อ', `<select data-cat aria-label="หมวด" ${old ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อข้อมูล" aria-label="ชื่อข้อมูล">`)}`}
+            ? `${mother}<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
+            : `${isSub ? mother : ''}${line('หมวด / ชื่อ', `<select data-cat aria-label="หมวด" ${old || isSub ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อข้อมูล" aria-label="ชื่อข้อมูล">`)}`}
           ${FIELDS[cat?.kind]?.() || ''}
           ${isRace ? conditions(cat.kind)
             : common() + conditions(cat?.kind)}
         </div>
-        ${isRace ? (isSub ? '' : raceSide()) : `<div class="side"><span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
+        ${isRace ? (isSub ? '' : raceSide()) : `<div class="side">${isClass && !isSub && d.special !== true ? subBox('คลาสย่อย', `<p class="muted">ผู้เล่นเลือกได้ตอนเลเวล ${esc(rules.subLevel)} (ตั้งที่แท็บกฎ)</p>`) : ''}<span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
         </div>
       </form>`;
     root.scrollTop = top;
@@ -174,7 +175,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     }));
     q('[data-delete]')?.addEventListener('click', (e) => busy(e.target, async () => {
       const subs = entries.filter((x) => x.data?.parent === old.id);
-      if (!confirm(`ลบ "${old.name}"${subs.length ? ` และเผ่าย่อย ${subs.length} อัน` : ''} ถาวร?`)) return;
+      if (!confirm(`ลบ "${old.name}"${subs.length ? ` และ${kindOf(old) === 'class' ? 'คลาส' : 'เผ่า'}ย่อย ${subs.length} อัน` : ''} ถาวร?`)) return;
       for (const s of subs) await api.deleteEntry(s.id);
       await api.deleteEntry(old.id); go(back);
     }));
@@ -192,7 +193,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     });
     // เผ่าย่อย/คลาสพิเศษต้องมีเผ่าแม่ก่อน จึงบันทึกเผ่าให้เองแล้วพาไปต่อ
     all('[data-then]', 'click', (b) => {
-      if (!name.trim()) { toast('ใส่ชื่อเผ่าก่อน'); q('[data-name]').focus(); return; }
+      if (!name.trim()) { toast('ใส่ชื่อก่อน'); q('[data-name]').focus(); return; }
       busy(b, async () => {
         const saved = await save();
         const classCat = cats.find((c) => c.kind === 'class');

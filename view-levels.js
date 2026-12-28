@@ -36,7 +36,7 @@ const addsOf = (rules, d, level) => {
 
 // เผ่า/คลาส และของพิเศษ (เผ่าย่อย/คลาสพิเศษ)
 function choices(items) {
-  const list = items[tab].filter((e) => !!(tab === 'race' ? e.data?.parent : e.data?.special) === special);
+  const list = items[tab].filter((e) => !!(e.data?.parent || (tab === 'class' && e.data?.special)) === special);
   const cls = list.find((c) => c.id === picked) || (special ? list[0] : undefined);
   return { list, cls };
 }
@@ -64,12 +64,12 @@ export function levelsTab({ rules, items }) {
   };
   const kind = tab === 'race' ? 'เผ่า' : 'คลาส';
   const nameOf = (c) => {
-    const parent = c.data?.parent && items.race.find((x) => x.id === c.data.parent);
+    const parent = c.data?.parent && items[tab].find((x) => x.id === c.data.parent);
     return parent ? `${parent.name} › ${c.name}` : c.name;
   };
   const tabBtn = (on, attr, label) => `<button type="button" class="${on ? 'on' : ''}" ${attr} aria-pressed="${on}">${label}</button>`;
   const head = `<div class="lvtabs">${tabBtn(tab === 'race', 'data-lvtab="race"', 'เผ่า')}${tabBtn(tab === 'class', 'data-lvtab="class"', 'คลาส')}${tabBtn(special, 'data-lvspecial', 'พิเศษ')}</div>`;
-  if (special && !list.length) return `<div class="rules list">${head}<p class="muted">ยังไม่มี${tab === 'race' ? 'เผ่าย่อย' : 'คลาสพิเศษ'} เพิ่มได้ที่หมวด${kind}</p></div>`;
+  if (special && !list.length) return `<div class="rules list">${head}<p class="muted">ยังไม่มี${tab === 'race' ? 'เผ่าย่อย' : 'คลาสย่อยหรือคลาสพิเศษ'} เพิ่มได้ที่หมวด${kind}</p></div>`;
   const levels = levelsOf(rules, d);
   const next = (levels.at(-1) || 1) + 1;
   return `<div class="rules list">${head}

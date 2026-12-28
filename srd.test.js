@@ -10,7 +10,7 @@ const cats = ['race', 'class', 'prof', 'skill', 'spell', 'item'].map((k) => ({ i
 let n = 0;
 const opt = { cats, room: 'r', refName: 'R', newId: () => `n${++n}` };
 const all = plan(pack, { ...opt, entries: [] });
-assert.equal(all.add.length, 852);
+assert.equal(all.add.length, 864);
 assert.ok(!JSON.stringify(all.add).includes('null'), 'ลิงก์ไปคลาส/ทักษะ/เผ่าต้องครบ');
 assert.equal(plan(pack, { ...opt, entries: all.add }).add.length + plan(pack, { ...opt, entries: all.add }).grow.length, 0); // กดซ้ำไม่เพิ่ม
 assert.deepEqual(plan(pack, { ...opt, cats: cats.slice(0, 5), entries: [] }).lost, ['item', 'ref']);
@@ -18,7 +18,7 @@ assert.deepEqual(plan(pack, { ...opt, cats: cats.slice(0, 5), entries: [] }).los
 const data = { cats, entries: all.add, rules: parseRules({}) };
 const id = (name) => all.add.find((e) => eng(e.name) === name).id;
 const at = (cls, level) => build({ cls: id(cls), race: id('human'), level }, data);
-for (const c of pack.class) for (const level of [1, 8, 15]) {
+for (const c of pack.class.filter((x) => !x.data.parent)) for (const level of [1, 8, 15]) {
   const b = at(eng(c.name), level);
   assert.ok(b.hp > 0 && b.profOptions.length >= b.profCount && b.profCount >= 2, c.name);
   if (c.data.slots) assert.equal(b.spellCount, c.data.slots.filter((r) => r.level <= level).reduce((x, r) => x + +r.pick, 0), `${c.name} ${level}`);
@@ -50,4 +50,14 @@ for (const [name, kind, test] of spines.filter(([, k]) => k !== 'mons')) {
 }
 const bard = gather(pack, [['class', (e) => eng(e.name) === 'bard']]);
 assert.deepEqual([bard.class.length, bard.spell, bard.race], [1, undefined, undefined]);
+// คลาสย่อย: ชี้ไปคลาสแม่ ขึ้นให้เลือกตอนเลเวล 3 และความสามารถไม่ปนในคลาสหลัก
+const kids = all.add.filter((e) => e.category_id === 'class' && e.data.parent), lore = id('college of lore');
+assert.equal(new Set(kids.map((e) => e.data.parent)).size, 12);
+const bardAt = (level, branch = []) => build({ cls: id('bard'), race: id('human'), level, branch }, data);
+assert.deepEqual([bardAt(2, [lore]).branches.length, bardAt(2, [lore]).branch, bardAt(3).branches.length, bardAt(3, [lore]).branch.id], [0, undefined, 1, lore]);
+const cut = (b) => b.levelNotes.filter((t) => t.includes('Cutting Words')).length;
+assert.deepEqual([cut(bardAt(3)), cut(bardAt(3, [lore]))], [0, 1]);
+// คลาสเดิมที่มีความสามารถของคลาสย่อยปนอยู่: ไม่ขึ้นถ้าไม่ได้เลือก และไม่ขึ้นซ้ำ
+const mixed = { ...data, entries: data.entries.map((e) => (e.id === id('bard') ? { ...e, data: { ...e.data, ups: [...e.data.ups, ...kids.find((k) => k.id === lore).data.ups] } } : e)) };
+assert.deepEqual([[], [lore]].map((branch) => cut(build({ cls: id('bard'), race: id('human'), level: 3, branch }, mixed))), [0, 1]);
 console.log('srd ok');
