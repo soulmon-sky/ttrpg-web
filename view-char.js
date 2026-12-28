@@ -2,7 +2,7 @@
 import { W } from './words.js';
 import * as api from './api.js';
 import { isSmall, busy, esc, page, pickImage, toast } from './ui.js';
-import { coins, copper, parseRules, speedText } from './logic.js';
+import { coins, copper, parseRules, speedText, partyOf } from './logic.js';
 import { FX, build, twoLine, playerSees, bySlot, canAdd, missing, openTo, prune, usable, fxText } from './char.js';
 import { openScroll } from './suggest.js';
 import { bindSearch, entryCard, matches, openEntry, overlay, rowHint, searchBox, slotTabs } from './book.js';
@@ -55,7 +55,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const data = { cats, entries, rules: parseRules(room.rules) };
   const db = preview ? demoStore(id, data.rules) : api;
   let char = preview ? structuredClone(demoOf(id)) : chars.find((c) => (peek ? c.id === peek : c.owner_id === ctx.user.id && !c.is_npc));
-  if (!peek) entries.splice(0, entries.length, ...openTo(entries, data.rules, char?.picks));
+  if (!peek) entries.splice(0, entries.length, ...openTo(entries, data.rules, char?.picks, preview ? '' : ctx.user.id));
   const lore = lorePages(room.rules, room.name), story = storyPages(room.rules);
   if (peek && !char) { location.hash = `#/room/${id}/books`; return; }
   // อยู่ในตลาดมืด: ออกไปไหนไม่ได้จนกว่าจะซื้อ
@@ -317,7 +317,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
             </div>
           </section>
           <section class="rp">
-            ${bioOpen ? bioBody() : sl.length ? deckPage(sl, b) : `${sheet ? `<div class="kick">CHARACTER</div><h2>${esc(name)}</h2><div class="help">อยู่ในโลก ${esc(room.name)} · เลเวล ${b.level}</div>${who(b)}`
+            ${bioOpen ? bioBody() : sl.length ? deckPage(sl, b) : `${sheet ? `<div class="kick">CHARACTER</div><h2>${esc(name)}</h2><div class="help">อยู่ในโลก ${esc(room.name)}${partyOf(data.rules, char.owner_id) ? ` · ปาร์ตี้ ${esc(partyOf(data.rules, char.owner_id).name)}` : ''} · เลเวล ${b.level}</div>${who(b)}`
     : `<div class="kick">STEP ${lo + at + 1} / ${lo + tabs.length}</div><h2>${STEPS[step][1]}</h2><div class="help">${STEPS[step][2]}</div>`}
               <div class="brows">${pages[sub].join('')}</div>
               <div class="bnav"><button type="button" data-turn="-1" ${(!sheet && at > 0) || sub ? '' : 'disabled'}>◀ ก่อนหน้า</button><span>หน้า ${sub + 1} / ${pages.length}</span><button type="button" data-turn="1" ${(!sheet && at < tabs.length - 1) || sub < pages.length - 1 ? '' : 'style="visibility:hidden"'}>ถัดไป ▶</button></div>`}

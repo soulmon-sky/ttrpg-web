@@ -21,6 +21,8 @@ export const saveStats = (rows) => {
   return { stats: [...new Set(named.map((s) => s.name))], statStart: pick('start'), statMax: pick('max') };
 };
 export const speedText = (rules, v) => `เดิน ${v} ${rules.speedUnit}`;
+// ปาร์ตี้ของผู้เล่น: rules.parties [{id,name}] + rules.seats {id ผู้เล่น: id ปาร์ตี้}
+export const partyOf = (rules, uid) => (rules?.parties || []).find((p) => p.id === rules.seats?.[uid]);
 // หมวดนี้มี "ข้อมูลพิเศษ" (รายการย่อยใต้รายการหลัก) ไหม: เผ่า/คลาสเปิดไว้ก่อน หมวดอื่น DM เปิดเอง
 export const hasSubs = (rules, c) => rules.subCats?.[c.id] ?? ['race', 'class'].includes(c.kind);
 export const parseRules = (r = {}) => ({

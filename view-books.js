@@ -2,7 +2,7 @@
 import { W } from './words.js';
 import * as api from './api.js';
 import { busy, esc, page, thaiError, toast } from './ui.js';
-import { levelSteps } from './logic.js';
+import { levelSteps, partyOf } from './logic.js';
 import { dress, themeOf, toBook } from './cover.js';
 import { mountBooks } from './shelf.js';
 import { ringSize } from './view-rooms.js';
@@ -14,7 +14,9 @@ export async function render({ alive, go, id }) {
   if (!alive()) return;
   const root = page('shelf party');
   dress(root, room.rules?.theme);
-  const list = chars.filter((c) => !c.is_npc), theme = themeOf(room.rules?.theme);
+  const all = chars.filter((c) => !c.is_npc), groups = (room.rules?.parties || []).filter((p) => all.some((c) => partyOf(room.rules, c.owner_id)?.id === p.id));
+  let list = all, grp = '';
+  const theme = themeOf(room.rules?.theme);
   at = Math.max(0, Math.min(at, list.length - 1));
   const wrap = root.querySelector('.wrap');
   let view = null, opening = false;
@@ -69,19 +71,21 @@ export async function render({ alive, go, id }) {
     const lv = list.map((c) => +c.picks?.level || 1);
     const [lo, hi] = [Math.min(...lv), Math.max(...lv)];
     const toggle = (k, label) => `<button type="button" data-all="${k}" aria-pressed="${allOn(k)}">${allOn(k) ? '✓ ' : ''}${label}</button>`;
-    bar.innerHTML = `<b>ทุกคน</b><span>เลเวล <button type="button" data-lv="-1" aria-label="ลดเลเวลทุกคน" ${hi > 1 ? '' : 'disabled'}>−</button><b>${lo === hi ? lo : `${lo}–${hi}`}</b><button type="button" data-lv="1" aria-label="เพิ่มเลเวลทุกคน" ${lo < 20 ? '' : 'disabled'}>+</button></span>
+    const who = groups.find((p) => p.id === grp)?.name || 'ทุกคน';
+    bar.innerHTML = `${groups.length ? [{ id: '', name: 'ทุกคน' }, ...groups].map((p) => `<button type="button" data-grp="${esc(p.id)}" aria-pressed="${p.id === grp}">${esc(p.name)}</button>`).join('') : '<b>ทุกคน</b>'}<span>เลเวล <button type="button" data-lv="-1" aria-label="ลดเลเวลทุกคน" ${hi > 1 ? '' : 'disabled'}>−</button><b>${lo === hi ? lo : `${lo}–${hi}`}</b><button type="button" data-lv="1" aria-label="เพิ่มเลเวลทุกคน" ${lo < 20 ? '' : 'disabled'}>+</button></span>
       ${toggle('spells', `สลับ${W.spell}`)}${toggle('skills', `ปลดล็อก${W.skill}`)}`;
+    bar.querySelectorAll('[data-grp]').forEach((n) => n.addEventListener('click', () => { grp = n.dataset.grp; list = all.filter((c) => !grp || partyOf(room.rules, c.owner_id)?.id === grp); drawBar(); select(0); }));
     bar.querySelectorAll('[data-lv]').forEach((n) => n.addEventListener('click', () => busy(n, async () => {
       const by = Number(n.dataset.lv);
       const steps = levelSteps(await fresh(), by);
-      if (!steps.length || !confirm(`${by > 0 ? 'เพิ่ม' : 'ลด'}เลเวลทุกคน?\n${steps.map((s) => `${s.c.name}: ${s.from} → ${s.level}`).join('\n')}`)) return;
+      if (!steps.length || !confirm(`${by > 0 ? 'เพิ่ม' : 'ลด'}เลเวล${who}?\n${steps.map((s) => `${s.c.name}: ${s.from} → ${s.level}`).join('\n')}`)) return;
       await writeAll(steps.map(({ c, level }) => ({ c, picks: { ...c.picks, level } })), `เปลี่ยนเลเวลแล้ว ${steps.length} คน`);
     })));
     bar.querySelectorAll('[data-all]').forEach((n) => n.addEventListener('click', () => busy(n, async () => {
       const k = n.dataset.all;
       await fresh();
       const on = !allOn(k);
-      await writeAll(list.map((c) => ({ c, picks: { ...c.picks, unlock: { ...c.picks.unlock, [k]: on } } })), `${on ? 'เปิด' : 'ปิด'}ให้ทุกคนแล้ว`);
+      await writeAll(list.map((c) => ({ c, picks: { ...c.picks, unlock: { ...c.picks.unlock, [k]: on } } })), `${on ? 'เปิด' : 'ปิด'}ให้${who}แล้ว`);
     })));
   };
   drawBar();

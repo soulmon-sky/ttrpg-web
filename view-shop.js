@@ -32,7 +32,7 @@ export async function renderPlayer({ ctx, alive, go, id }) {
     let chars;
     [room, cats, entries, chars, people] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id), api.wallets(id)]);
     char = chars.find((c) => c.owner_id === ctx.user.id && !c.is_npc);
-    entries = openTo(entries, parseRules(room.rules), char?.picks);
+    entries = openTo(entries, parseRules(room.rules), char?.picks, ctx.user.id);
   };
   // ทำรายการเสร็จ (หรือพลาด) อ่านของจริงจากฐานข้อมูลใหม่เสมอ
   const act = (b, fn) => busy(b, async () => {

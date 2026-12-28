@@ -11,7 +11,7 @@ export const coverText = (c) => { const own = !(c?.art && !c.mode); return { sho
 // cover เดิม (ก่อนมีหนังสือ 3 มิติ) ไม่มี mode: รูปเป็นแบบวางพอดีหน้าปก จึงไม่ครอป
 export function toBook(id, name, desc, cover, theme, plain) {
   const c = cover || {}, n = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' && v !== undefined ? +v : d);
-  return { id, name: name || '', desc: desc || '', theme: themeOf(theme), plain, color: coverColor(c.c), art: isUrl(c.art) ? c.art : '',
+  return { id, name: name || '', desc: desc || '', theme: themeOf(theme), plain, color: coverColor(c.c), smooth: !!c.smooth, edge: isHex(c.edge) ? c.edge : '', art: isUrl(c.art) ? c.art : '',
     artMode: c.mode === 'wrap' ? 'wrap' : 'front', fit: c.art && !c.mode ? 'contain' : 'cover', zoom: n(c.zoom, 100), px: n(c.px, 50), py: n(c.py, 50), nx: n(c.nx, 52), ny: n(c.ny, 63), ns: n(c.ns, 100), ...coverText(c) };
 }
 export const worldBook = (r) => toBook(r.id, r.name, r.book?.desc, r.book, r.theme, false);
@@ -23,9 +23,10 @@ export function dress(root, theme, book) {
   if (!book) return;
   const s = document.body.style, half = book.artMode === 'front';
   document.body.dataset.skin = '';
-  s.setProperty('--ck', book.color);
-  for (const k of ['--ca', '--cs', '--cp']) s.removeProperty(k);
-  if (book.art && book.fit !== 'contain') {
+  s.setProperty('--ck', book.edge || book.color);
+  for (const k of ['--ca', '--cs', '--cp', '--cl']) s.removeProperty(k);
+  if (book.smooth) s.setProperty('--cl', 'none');
+  if (book.art && book.fit !== 'contain' && !book.edge) {
     s.setProperty('--ca', `url("${book.art}")`);
     s.setProperty('--cs', half ? '50% 100%' : book.zoom > 100 ? `${book.zoom}% auto` : 'cover');
     s.setProperty('--cp', half ? '100% 50%' : `${book.px}% ${book.py}%`);
@@ -41,5 +42,5 @@ export function undress() {
   const b = document.body;
   b.dataset.th = 'fantasy';
   delete b.dataset.skin; delete b.dataset.intro;
-  for (const k of ['--ck', '--ca', '--cs', '--cp']) b.style.removeProperty(k);
+  for (const k of ['--ck', '--ca', '--cs', '--cp', '--cl']) b.style.removeProperty(k);
 }

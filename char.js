@@ -1,6 +1,6 @@
 // กฎสร้างตัวละคร (ฟังก์ชันล้วน ทดสอบด้วย node ได้)
 import { W } from './words.js';
-import { loadStats } from './logic.js';
+import { loadStats, partyOf } from './logic.js';
 import { pastBonus, pastLack } from './past.js';
 import { capFor } from './draw.js';
 
@@ -12,9 +12,10 @@ export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.include
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));
 // DM ดูมุมมองผู้เล่น: กรองแบบเดียวกับสิทธิ์ในฐานข้อมูล (ซ่อน หรือเห็นเฉพาะคนเสนอ = ไม่เห็น)
 // หมวดที่ DM พับที่คั่นไว้ (rules.hideCats): ผู้เล่นไม่เห็นให้เลือก แต่ของที่ตัวละครเลือกไปแล้วยังอยู่ในสมุด
-export const openTo = (list, rules, picks) => {
-  const off = new Set(rules.hideCats || []), mine = JSON.stringify(picks || {});
-  return off.size ? list.filter((e) => !off.has(e.category_id) || mine.includes(e.id)) : list;
+// uid = ผู้เล่นคนไหน: ของที่ DM ให้เฉพาะปาร์ตี้ เห็นแค่คนในปาร์ตี้นั้น
+export const openTo = (list, rules, picks, uid) => {
+  const off = new Set(rules.hideCats || []), mine = JSON.stringify(picks || {}), party = partyOf(rules, uid)?.id;
+  return list.filter((e) => (!off.has(e.category_id) && (!uid || !e.data?.parties?.length || e.data.parties.includes(party))) || mine.includes(e.id));
 };
 export const playerSees = (list) => list.filter((e) => e.visible && !e.data?.onlyUser);
 // ชื่อ "อังกฤษ (ไทย)" ขึ้นบรรทัดใหม่ก่อนวงเล็บ (ใส่ชื่อที่ escape แล้ว)
@@ -22,7 +23,6 @@ export const twoLine = (html) => html.replace(/\s*\((?=[^()]*\)$)/, (m, i) => (i
 // ปุ่มแยกเวท: ใช้ช่องเวท (ระดับ 1+) กับเวทเล็กที่ไม่ใช้
 export const bySlot = (items, use) => (use ? items.filter((e) => (spellLevel(e) > 0) === (use === 'yes')) : items);
 
-// shortcut: เงื่อนไขปาร์ตี้ยังไม่เช็ก เพราะยังไม่มีระบบจัดผู้เล่นเข้าปาร์ตี้
 export function usable(e, { raceIds, classIds, level }) {
   const d = e.data || {};
   const races = [d.condRace, ...(d.condRaces || [])].filter(Boolean);

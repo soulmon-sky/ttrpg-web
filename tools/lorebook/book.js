@@ -64,17 +64,21 @@ async function paint(b, tex, res) {
     c.save(); c.beginPath(); c.rect(ax, 0, aw, h); c.clip();
     c.drawImage(art, ax + (aw - iw) * (b.px ?? 50) / 100, (h - ih) * (b.py ?? 50) / 100, iw, ih); c.restore();
   }
-  tile(c, tex.mottle, h, 'overlay', art ? 0.14 : 0.3);
-  tile(c, grain, size, 'multiply', b.theme === 'horror' ? 0.5 : 0.22);
+  if (!b.smooth) { tile(c, tex.mottle, h, 'overlay', art ? 0.14 : 0.3); tile(c, grain, size, 'multiply', b.theme === 'horror' ? 0.5 : 0.22); }
   // สีซีดตามขอบและสันที่โดนจับบ่อย
   const worn = canvas(w, h), wx = worn.getContext('2d');
   wx.strokeStyle = b.theme === 'scifi' ? 'rgba(225,238,240,.5)' : 'rgba(214,170,112,.55)'; wx.lineWidth = 0.07 * u; wx.filter = `blur(${0.035 * u}px)`;
   wx.strokeRect(0, 0, sx, h); wx.strokeRect(fx, 0, sx, h); wx.filter = 'none';
   wx.globalCompositeOperation = 'destination-in'; wx.globalAlpha = 1;
   const mm = canvas(256, 256), mx = mm.getContext('2d'); mx.drawImage(tex.mottle, 0, 0, 256, 256); const md = mx.getImageData(0, 0, 256, 256); for (let i = 0; i < md.data.length; i += 4) md.data[i + 3] = Math.max(0, Math.min(255, (md.data[i] - 96) * 3)); mx.putImageData(md, 0, 0); wx.drawImage(mm, 0, 0, w, h);
-  c.drawImage(worn, 0, 0);
+  if (!b.smooth) c.drawImage(worn, 0, 0);
+  if (b.edge) { // ขอบปกสีที่เจ้าของเลือก
+    const m = 0.13 * u, r = b.theme === 'scifi' ? 0.03 * u : 0.07 * u; c.fillStyle = b.edge;
+    for (const [x, hinge] of [[0, 1], [fx, 0]]) { c.beginPath(); c.rect(x, 0, sx, h); c.roundRect(x + (hinge ? m : 0), m, sx - m, h - 2 * m, r); c.fill('evenodd'); }
+    c.fillRect(sx, 0, fx - sx, m); c.fillRect(sx, h - m, fx - sx, m);
+  }
   const g = c.createLinearGradient(sx, 0, fx, 0); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(0.2, 'rgba(0,0,0,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = g; c.fillRect(sx, 0, fx - sx, h);
-  p.fillStyle = '#808080'; p.fillRect(0, 0, w, h); tile(p, grain, size, 'source-over', art ? 0.45 : 0.8);
+  p.fillStyle = '#808080'; p.fillRect(0, 0, w, h); if (!b.smooth) tile(p, grain, size, 'source-over', art ? 0.45 : 0.8);
   o.fillStyle = `rgb(0,${Math.round(L.rough * 255)},${Math.round(L.metal * 255)})`; o.fillRect(0, 0, w, h);
   // ร่องบานพับ
   for (const x of [sx - 0.13 * u, fx + 0.05 * u]) { const q = p.createLinearGradient(x, 0, x + 0.08 * u, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(0.5, 'rgba(0,0,0,.75)'); q.addColorStop(1, 'rgba(0,0,0,0)'); p.fillStyle = q; p.fillRect(x, 0, 0.08 * u, h); }
@@ -203,7 +207,7 @@ export function makeBook(b, tex, res) {
   return self;
 }
 const key = (b) => [b.theme, b.plain].join();
-const face = (b) => [b.color, b.name, b.desc, b.showName, b.showDesc, b.art?.length, b.art?.slice(-40), b.artMode, b.fit, b.nx, b.ny, b.ns, b.zoom, b.px, b.py].join('|');
+const face = (b) => [b.color, b.smooth, b.edge, b.name, b.desc, b.showName, b.showDesc, b.art?.length, b.art?.slice(-40), b.artMode, b.fit, b.nx, b.ny, b.ns, b.zoom, b.px, b.py].join('|');
 
 // mode ring = หมุนเลือกหลายเล่ม, one = ดูเล่มเดียว
 export async function mount(cv, o) {

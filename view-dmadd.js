@@ -18,6 +18,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   let visible = old?.visible ?? true;
   const d = structuredClone(old?.data || {});
   d.fields ||= [];
+  if (d.parties) d.parties = d.parties.filter((x) => rules.parties?.some((p) => p.id === x)); // ปาร์ตี้ที่ลบไปแล้ว
   d.traits ||= [];
   if (!old && qs.get('parent')) d.parent = qs.get('parent');
   const specialFor = !old && entries.find((e) => e.id === qs.get('special'));
