@@ -122,7 +122,7 @@ export async function render({ ctx, alive, go, id }) {
         ${statRows.map((s, i) => `<input name="sn${i}" value="${esc(s.name)}" maxlength="20" aria-label="ชื่อค่าพลัง">${num('ss' + i, s.start, 'ค่าเริ่มต้น')}${num('sm' + i, s.max, 'ค่าสูงสุด')}<button type="button" class="small danger" data-delstat="${i}" aria-label="ลบค่าพลัง">✕</button>`).join('')}</div>
       <button type="button" class="dash" data-addstat>+ เพิ่มค่าพลัง</button>
       <label><span>แต้มให้แจก</span>${num('points', rules.points, 'แต้มให้แจก')}</label>
-      <label class="hpline"><span>เลือด</span>${num('hpBase', rules.hpBase, 'เลือดตั้งต้น')}<b>+ CON อัตโนมัติ</b><small>เว้นว่าง = ตามเต๋าคลาส</small></label>
+      <label class="hpline"><span>เลือด</span>${num('hpBase', rules.hpBase, 'เลือดตั้งต้น')}<b>+ CON อัตโนมัติ</b><small>เว้นว่าง = ตามเต๋าคลาส · โลกไม่มีคลาสต้องใส่เลข</small></label>
       <label><span>หน่วยความเร็ว</span><select name="speedUnit">${['ฟุต', 'ช่อง'].map((u) => `<option ${u === rules.speedUnit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label><span>ช่องสกิลพื้นฐาน</span>${num('skillSlots', rules.skillSlots, 'ช่องสกิล')}</label>
       <label><span>ช่องเก็บไอเทม</span>${num('itemSlots', rules.itemSlots, 'ช่องไอเทม')}</label>

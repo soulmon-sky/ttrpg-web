@@ -64,3 +64,12 @@ assert.deepEqual(['CON', 'STR'].map((n) => build({ race: 'elf', stats: { CON: 12
   assert.equal(three.hp - one.hp, 4 + 2 * (4 + 1 - 1)); // +4 ของคลาส + d8 อีกสองเลเวล CON 8
 }
 console.log('levels ok');
+
+// โลกที่ไม่มีเผ่า/คลาส (สยองขวัญ เอาชีวิตรอด): สร้างได้ เลือดมาจากกฎของโลก
+{
+  const bare = { cats, entries: [], rules: parseRules({ stats: ['CON', 'ใจ'], hpBase: 8 }) };
+  const b = build({ stats: { CON: 14 } }, bare);
+  assert.deepEqual([missing({}, 'x', 'u', b, bare.rules), b.hp], [[], 10]);
+  assert.deepEqual(missing({}, 'x', 'u', build({}, { ...bare, entries: [e('race', 'elf')] }), bare.rules), ['เผ่า']);
+  assert.equal(build({}, data).hp, 0); // โลกที่มีคลาสแต่ยังไม่เลือก: ยังไม่มีเลือด
+}

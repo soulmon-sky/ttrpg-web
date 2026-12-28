@@ -69,7 +69,10 @@ export function build(p, { cats, entries, rules }) {
   const hpBase = num(rules.hpBase) || die;
   // เลเวล 1 ได้ค่าตั้งต้นเต็ม เลเวลถัดไปได้ค่าเฉลี่ยของเต๋า บวก CON ทุกเลเวล
   const mod = modOf('CON');
-  const hp = cls ? Math.max(level, hpBase + mod + (level - 1) * (die / 2 + 1 + mod)) + fx('hp') + fx('hplv') * level + pastBonus(rules, p, 'hp') : 0;
+  // โลกที่ไม่มีคลาส: ไม่มีเต๋าเลือด ใช้เลือดตั้งต้นของโลก + CON (เพิ่มตามเลเวลได้จากตารางเลเวลของ DM)
+  const grown = cls ? Math.max(level, hpBase + mod + (level - 1) * (die / 2 + 1 + mod))
+    : !classes.length && num(rules.hpBase) ? Math.max(1, hpBase + mod) : 0;
+  const hp = grown && grown + fx('hp') + fx('hplv') * level + pastBonus(rules, p, 'hp');
 
   const profAll = of('prof');
   const autoProfs = [...new Set(sources.flatMap((e) => e.data?.profs || []))].map(by).filter(Boolean);
@@ -131,7 +134,7 @@ export function prune(p, data) {
 export function missing(p, name, icon, b, rules) {
   const short = (kind, n) => (p[kind] || []).length < n;
   return [
-    !name.trim() && 'ชื่อตัวละคร', !icon && 'รูปตัวละคร', !b.race && 'เผ่า', b.subs.length && !b.sub && 'เผ่าย่อย', !b.cls && 'คลาส',
+    !name.trim() && 'ชื่อตัวละคร', !icon && 'รูปตัวละคร', b.races.length && !b.race && 'เผ่า', b.subs.length && !b.sub && 'เผ่าย่อย', b.classes.length && !b.cls && 'คลาส',
     short('special', b.specialCount) && 'คลาสพิเศษ', short('profs', b.profCount) && 'ทักษะ',
     short('skills', b.skillCount) && 'สกิล', short('spells', b.spellCount) && 'เวท', ...pastLack(rules, p),
   ].filter(Boolean);
