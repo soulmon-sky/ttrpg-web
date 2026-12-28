@@ -152,9 +152,9 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; find = ''; draw(); });
     on('[data-view]', (b) => {
       const e = entries.find((x) => x.id === b.dataset.view);
-      editDetail(root, e, ctx.user.id, async ({ description, image, blocks }) => {
+      editDetail(root, e, ctx.user.id, async ({ description, image, blocks, guide }) => {
         // อ่านของล่าสุดก่อน จะได้ไม่ทับค่าที่แก้จากหน้าแก้ไข
-        const now = (await api.entries(id)).find((x) => x.id === e.id) || e, data = { ...now.data, image, blocks };
+        const now = (await api.entries(id)).find((x) => x.id === e.id) || e, data = { ...now.data, image, blocks, ...(guide && { guide }) };
         await api.updateEntry(e.id, { description, data });
         Object.assign(e, { description, data }); draw();
       }, cats.find((c) => c.id === e.category_id)?.kind);

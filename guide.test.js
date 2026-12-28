@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 register('data:text/javascript,' + encodeURIComponent(`export async function load(u,c,n){return u.endsWith('/api.js')?{format:'module',shortCircuit:true,source:'export const uploadIcon=0'}:n(u,c)}`));
-const { cells, guideHtml } = await import('./guide.js');
+const { cells, cleanGuide, guideHtml, SHAPES } = await import('./guide.js');
 const { eng } = await import('./srd-plan.js');
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const g = read('./guide.json'), srd = read('./srd.json');
@@ -19,4 +19,11 @@ assert.ok(h.text.includes('โครงกระดูก (Skeleton)') && h.text
 assert.equal(guideHtml(g, 'spell', { name: 'เวทของฉันเอง' }), null);
 assert.equal(guideHtml(g, 'item', { name: 'Web' }), null);
 for (const e of srd.spell) { const x = guideHtml(g, 'spell', e); assert.ok(!x || !/undefined|NaN/.test(x.pic + x.text), e.name); }
+// ภาพที่ DM ทำเอง: ใช้ได้ทุกหมวด ทับของ D&D ได้ และค่าแปลกไม่หลุดเข้าหน้าเว็บ
+const own = (guide, name = 'หอกสายฟ้า', pack = g) => guideHtml(pack, 'skill', { name, data: { guide } });
+assert.ok(own({ r: 6, a: ['c', 3] }).pic.includes('ไกลสุด 6 ช่อง (30 ฟุต)') && own({ r: 6 }, undefined, null).pic);
+assert.ok(own({ r: 9, a: ['s', 2] }, 'Web').pic.includes('2×2') && !own({}, 'Web').pic);
+for (const s of Object.keys(SHAPES)) assert.ok(!/undefined|NaN/.test(own({ r: 'touch', a: [s, 60, 2] }).pic), s);
+assert.deepEqual(cleanGuide({ r: '<img>', a: ['toString', 1] }), { r: 1, a: null });
+assert.deepEqual(cleanGuide({ r: 1e9, a: ['l', '"><b>', 1e9] }), { r: 999, a: ['l', 1, 60] });
 console.log('guide ok');

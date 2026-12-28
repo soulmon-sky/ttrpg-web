@@ -52,9 +52,19 @@ function rangeSvg(txt, touch) {
 }
 const foot = (n) => `<svg class="ft" viewBox="0 0 48 48" role="img" aria-label="กินที่ ${n} คูณ ${n} ช่อง"><rect width="48" height="48" fill="${PAPER}"/><rect width="${n * 16}" height="${n * 16}" fill="#d8a62c"/><path d="M0 0H48V48H0zM16 0V48M32 0V48M0 16H48M0 32H48" fill="none" stroke="${GRID}" stroke-width="1.5"/></svg>`;
 
-const listOf = (g, kind, name) => (kind === 'class' ? (name === 'druid' ? g.druid : null) : kind === 'spell' || kind === 'skill' ? g.spells[name] : null);
+const listOf = (g, kind, name) => (!g ? null : kind === 'class' ? (name === 'druid' ? g.druid : null) : kind === 'spell' || kind === 'skill' ? g.spells[name] : null);
+// ภาพที่ DM ทำเอง (data.guide): รับเฉพาะรูปทรงที่รู้จักและเลข 1-60
+export const SHAPES = { b: ['วงกลมรอบจุดที่เล็ง', 'รัศมีกี่ช่อง'], e: ['วงรอบตัวเรา', 'ออกไปกี่ช่อง'], c: ['กรวยพุ่งจากตัวเรา', 'ยาวกี่ช่อง'], l: ['เส้นตรงจากตัวเรา', 'ยาวกี่ช่อง', 'กว้างกี่ช่อง'], s: ['พื้นสี่เหลี่ยม', 'กว้างกี่ช่อง'], k: ['สี่เหลี่ยมติดตัวเรา', 'กว้างกี่ช่อง'], w: ['กำแพง', 'ยาวกี่ช่อง', 'หนากี่ช่อง'] };
+const count = (v, max) => Math.min(max, Math.max(1, Math.round(+v) || 1));
+export function cleanGuide({ r, a } = {}) {
+  const ok = Array.isArray(a) && Object.hasOwn(SHAPES, a[0]);
+  return { r: r === 'self' || r === 'touch' ? r : r ? count(r, 999) : '', a: ok ? [a[0], count(a[1], 60), ...(SHAPES[a[0]][2] ? [count(a[2], 60)] : [])] : null };
+}
+// ภาพที่เวทนี้ใช้อยู่ ไม่ว่ามาจาก DM หรือคู่มือ D&D
+export const guideOf = async (kind, e) => e.data?.guide || listOf(await load(), kind, eng(e.name)) || {};
 export function guideHtml(g, kind, e) {
-  const x = listOf(g, kind, eng(e.name));
+  const srd = listOf(g, kind, eng(e.name)), own = e.data?.guide;
+  const x = own ? { ...srd, rt: '', h: 0, n: '', ...cleanGuide(own) } : srd;
   if (!x) return null;
   const f = far(x.r, x.rt), pic = `${f ? rangeSvg(f, x.r === 'touch') : ''}${x.a ? `${areaSvg(x.a, say(x.a, x.h))}<p class="gs"><b>${esc(say(x.a, x.h))}</b>${x.n ? `<br>${esc(x.n)}` : ''}</p>` : ''}`;
   const stats = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
@@ -66,9 +76,10 @@ export function guideHtml(g, kind, e) {
 
 // body = ช่องข้อความ; ภาพขึ้นก่อนเพื่อให้ลอยชิดขวาข้างคำอธิบาย (จอเล็กอยู่ต่อจากคำอธิบาย)
 export async function addGuide(box, e, kind, body) {
-  const g = await load(), h = g && box.isConnected && guideHtml(g, kind, e);
-  if (!h) return;
+  const g = await load(), h = box.isConnected && guideHtml(g, kind, e);
   const into = box.querySelector(body);
+  into.querySelectorAll('.gd').forEach((n) => n.remove());
+  if (!h) return;
   if (h.pic) into.insertAdjacentHTML(isSmall() || body === '.txt' ? 'beforeend' : 'afterbegin', h.pic);
   if (h.text) into.insertAdjacentHTML('beforeend', h.text);
 }
