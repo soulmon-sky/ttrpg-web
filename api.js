@@ -44,8 +44,13 @@ export const myRole = async (roomId, uid) =>
   (await q(sb.from('room_members').select('role').eq('room_id', roomId).eq('user_id', uid).maybeSingle()))?.role || null;
 
 // ---- ข้อมูลเกม (DM กด + เพิ่ม) ----
+// สารานุกรม (kind = beast) มีหน้าของตัวเอง ไม่ปนกับหมวดข้อมูลตัวละคร
 export const categories = (roomId) =>
-  q(sb.from('categories').select('*').eq('room_id', roomId).order('sort').order('created_at'));
+  q(sb.from('categories').select('*').eq('room_id', roomId).neq('kind', 'beast').order('sort').order('created_at'));
+export const beasts = async (roomId) => {
+  const cat = (await q(sb.from('categories').select('*').eq('room_id', roomId).eq('kind', 'beast').order('created_at')))[0];
+  return { cat, list: cat ? await q(sb.from('entries').select('*').eq('category_id', cat.id).order('sort').order('created_at').order('id')) : [] };
+};
 export const addCategory = (row) => q(sb.from('categories').insert(row).select().single());
 export const updateCategory = (id, patch) => q(sb.from('categories').update(patch).eq('id', id));
 export const deleteCategory = (id) => q(sb.from('categories').delete().eq('id', id));

@@ -9,6 +9,7 @@ import { pastBonus, pastChosen, pastShown } from './past.js';
 import { MINI, lorePages, openRoll, storyPages } from './scroll.js';
 import { bookIntro } from './shelf.js';
 import { editCover } from './cover-edit.js';
+import { openBeasts } from './beasts.js';
 import { dress, themeOf, toBook } from './cover.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'กดที่การ์ดเพื่อเลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'],
@@ -230,6 +231,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       ${peek ? '' : '<button type="button" class="btab dm" data-suggest>เสนอ DM</button>'}
       <button type="button" class="btab dm hist" data-hist aria-pressed="${bioOpen}">ประวัติ</button>
       ${lore.length ? `<button type="button" class="mini mlore" data-lore>${MINI}คัมภีร์โลก</button>` : ''}${story.length ? `<button type="button" class="mini mstory" data-story>${MINI}เนื้อเรื่อง</button>` : ''}
+      ${entries.some((e) => e.data?.beast) ? '<button type="button" class="mini mbeast" data-beasts><span class="mbk" aria-hidden="true"></span>สารานุกรม</button>' : ''}
     </div>`;
     turn = 0;
     wrap.querySelectorAll('[data-use]').forEach((n) => n.addEventListener('click', () => { spellUse = n.dataset.use; draw(); }));
@@ -339,6 +341,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       past({ picks }); draw(); wrap.querySelector('.past').scrollTop = top;
     });
     on('[data-said]', 'input', (n) => past({ said: { ...p.past?.said, [n.dataset.said]: n.value } }));
+    on('[data-beasts]', 'click', (n) => busy(n, () => openBeasts(root, { roomId: id, name: room.name, stats: b.stats.map((s) => s.name), seen: playerSees })));
     on('[data-lore]', 'click', (n) => { stop = openRoll(root, lore, { from: n }); });
     on('[data-story]', 'click', (n) => { stop = openRoll(root, story, { from: n, label: 'เนื้อเรื่อง' }); });
     on('[data-cover]', 'click', () => coverDialog());

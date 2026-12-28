@@ -9,6 +9,7 @@ import { editDetail } from './blocks.js';
 import { editWorld, removeWorld } from './view-rooms.js';
 import { bindLevels, levelsTab } from './view-levels.js';
 import { openSrd } from './srd.js';
+import { openBeasts } from './beasts.js';
 import { bindSearch, matches, rowHint, searchBox, slotTabs } from './book.js';
 
 const HINT = {
@@ -64,7 +65,7 @@ export async function render({ ctx, alive, go, id }) {
           <div class="inv"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" data-copy>คัดลอก</button></div>
           <div class="ths"><b>ธีม</b>${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-pressed="${k === themeOf(world.theme)}">${t}</button>`).join('')}</div>
         </div>
-        <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}</nav>
+        <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}<button type="button" class="tool" data-beasts>สารานุกรม</button></nav>
         <div class="folk"><div class="fh"><b>ผู้เล่นในห้อง</b><a class="ink" href="#/room/${id}/books">สมุดผู้เล่น</a></div>
           ${people.map(({ who, char }) => `<${char ? `a href="#/room/${id}/sheet?c=${char.id}"` : 'div'} class="fr"><i ${char?.icon_url ? `style="background-image:url(${esc(char.icon_url)})"` : ''}></i><span><b>${esc(who)}</b><small>${esc(char?.name || 'ยังไม่สร้างตัวละคร')}</small></span>${char ? '<em aria-hidden="true">›</em></a>' : '</div>'}`).join('') || '<p>ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</p>'}</div>
       </aside>
@@ -173,6 +174,7 @@ export async function render({ ctx, alive, go, id }) {
       room.name = name; draw();
     });
     on('[data-delworld]', async () => { if (await removeWorld(room)) go('#/'); });
+    on('[data-beasts]', () => openBeasts(root, { roomId: id, name: room.name, stats: loadStats(rules).map((s) => s.name), uid: ctx.user.id, dm: true }));
     on('[data-srd]', () => openSrd(root, { room, cats, entries, rules, done: async () => { cats.splice(0, cats.length, ...await api.categories(id)); entries.splice(0, entries.length, ...await api.entries(id)); if (alive()) draw(); } }));
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
