@@ -602,3 +602,6 @@ body{margin:0;background:#211008}
   #front .dmbar{justify-content:center}
   #front .dmbar button{font-size:13px;padding:0 10px}
 }
+#front .over .srdbox{background:#f3e6c8;color:#2b1d12;border:3px solid #1f130b;padding:22px;width:min(560px,100%);max-height:100%;overflow:auto;box-sizing:border-box;font-size:16px;line-height:1.6}
+#front .srdbox h2{margin:0 0 6px}#front .srdbox p{margin:8px 0}#front .srdt{width:100%;border-collapse:collapse}#front .srdt :is(th,td){padding:5px 8px;border-bottom:1px solid #b9a373;text-align:right}#front .srdt :is(th,td):first-child{text-align:left}
+#front .srdbox .srdc{font-size:12px;line-height:1.5;color:#5a4328;overflow-wrap:anywhere}#front .srdb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}

@@ -1,0 +1,243 @@
+Adamantine Armor|เกราะอดาแมนไทน์|คริติคอลที่ตีเรากลายเป็นตีโดนปกติ
+Ammunition|กระสุนเวท +1 ถึง +3|ทอยตีและดาเมจ +1 (Uncommon) +2 (Rare) +3 (Very Rare) ตีโดนแล้วหมดเวท
+Ammunition of Slaying|กระสุนสังหาร|เจาะจงสิ่งมีชีวิต 1 ชนิด โดนแล้วทอยป้องกัน CON DC 17 ไม่ผ่านโดนเพิ่ม 6d10 Force
+Amulet of Health|จี้สุขภาพ|CON เป็น 19 ตอนสวม
+Amulet of Proof against Detection and Location|จี้กันการตามหา|เวททำนายและเวทส่องหาเราไม่เจอ
+Amulet of the Planes|จี้ข้ามมิติ|ใช้ Plane Shift ได้ ทอย INT (Arcana) DC 15 ไม่ผ่านไปโผล่ที่สุ่ม
+Animated Shield|โล่มีชีวิต|Bonus Action ให้โล่ลอยกันเราเอง 1 นาที มือว่างทั้งสองข้าง
+Apparatus of the Crab|ยานปูกล|ถังเหล็กที่กลายเป็นยานรูปปูยักษ์ นั่งข้างในได้ 2 คน ลงน้ำได้
+Armor|เกราะเวท +1 ถึง +3|AC +1 (Rare) +2 (Very Rare) +3 (Legendary)
+Armor of Invulnerability|เกราะคงกระพัน|ต้านทานกระแทก แทง ฟัน และวันละครั้งภูมิคุ้มกัน 10 นาที
+Armor of Resistance|เกราะต้านทาน|ต้านทานดาเมจ 1 ชนิดที่ DM กำหนด
+Armor of Vulnerability|เกราะจุดอ่อน|ต้านทานกระแทก แทง หรือฟัน 1 ชนิด แต่ต้องสาปให้แพ้อีก 2 ชนิด
+Arrow-Catching Shield|โล่รับลูกธนู|AC +2 ต่อการยิงระยะไกล และใช้ Reaction รับลูกยิงแทนเพื่อนที่อยู่ติดกัน
+Bag of Beans|ถุงถั่ววิเศษ|ปลูกถั่วแล้วเกิดผลสุ่ม เทออกทีเดียวระเบิด 5d4 Force
+Bag of Devouring|ถุงกลืนกิน|เหมือน Bag of Holding แต่เป็นปากของสัตว์ต่างมิติ ของข้างในถูกกิน
+Bag of Holding|ถุงมิติ|ใส่ของได้ 500 ปอนด์ น้ำหนักถุงคงที่ 5 ปอนด์ ใส่ในถุงมิติอื่นแล้วระเบิดไปมิติ Astral
+Bag of Tricks|ถุงสัตว์วิเศษ|ล้วงแล้วปาได้สัตว์สุ่มมาช่วยถึงรุ่งเช้า วันละ 3 ครั้ง
+Bead of Force|ลูกปัดพลังเวท|ปา 12 ช่อง ระเบิดรัศมี 2 ช่อง ทอยป้องกัน DEX DC 15 ไม่ผ่านโดน 5d4 Force และติดในทรงกลม 1 นาที
+Belt of Dwarvenkind|เข็มขัดดวอร์ฟ|CON +2 (ไม่เกิน 20) ต้านทานพิษ มองในความมืด และเข้ากับดวอร์ฟได้ดี
+Belt of Giant Strength|เข็มขัดพลังยักษ์|STR เป็น 21–29 ตามชนิดยักษ์ (Rare ถึง Legendary)
+Berserker Axe|ขวานคลั่ง|ทอยตีและดาเมจ +1 HP สูงสุด +1 ต่อเลเวล ต้องสาป: โดนตีแล้วอาจคลั่งตีคนใกล้สุด
+Boots of Elvenkind|รองเท้าเอลฟ์|เดินไม่มีเสียง ได้เปรียบทอย Stealth
+Boots of Levitation|รองเท้าลอยตัว|ร่าย Levitate ใส่ตัวเองได้
+Boots of Speed|รองเท้าความเร็ว|Bonus Action เดินเร็ว 2 เท่า และคนตีสวนเราเสียเปรียบ รวม 10 นาทีต่อพักยาว
+Boots of Striding and Springing|รองเท้าก้าวกระโดด|ความเร็วอย่างน้อย 30 ฟุต ไม่ช้าลงเพราะของหนัก และกระโดดไกลขึ้น
+Boots of the Winterlands|รองเท้าแดนหนาว|ต้านทานความเย็น เดินบนหิมะและน้ำแข็งสบาย ทนหนาวจัด
+Bowl of Commanding Water Elementals|ชามเรียกธาตุน้ำ|เรียก Water Elemental มารับใช้ 1 ชั่วโมง วันละครั้ง
+Bracers of Archery|ปลอกแขนนักธนู|ใช้ธนูยาวและสั้นเป็น ดาเมจธนู +2
+Bracers of Defense|ปลอกแขนป้องกัน|AC +2 ถ้าไม่ใส่เกราะและไม่ถือโล่
+Brazier of Commanding Fire Elementals|เตาเรียกธาตุไฟ|เรียก Fire Elemental มารับใช้ 1 ชั่วโมง วันละครั้ง
+Brooch of Shielding|เข็มกลัดคุ้มกัน|ต้านทาน Force และ Magic Missile ทำอะไรไม่ได้
+Broom of Flying|ไม้กวาดบิน|บินได้เร็ว 50 ฟุต เรียกมาหาได้ในระยะ 1 ไมล์
+Candle of Invocation|เทียนอัญเชิญ|จุดแล้วคนฝ่ายเดียวกันได้เปรียบทอย d20 และใช้เปิด Gate ได้
+Cape of the Mountebank|ผ้าคลุมนักต้มตุ๋น|ร่าย Dimension Door ได้วันละครั้ง ทิ้งควันไว้
+Carpet of Flying|พรมบิน|พรมลอยได้ ความเร็วและน้ำหนักตามขนาด
+Censer of Controlling Air Elementals|กระถางเรียกธาตุลม|เรียก Air Elemental มารับใช้ 1 ชั่วโมง วันละครั้ง
+Chime of Opening|ระฆังเปิดล็อก|เคาะแล้วเปิดล็อกเหมือน Knock ใช้ได้ 10 ครั้ง
+Circlet of Blasting|รัดเกล้าลำแสง|ร่าย Scorching Ray (ทอยตี +5) ได้วันละครั้ง
+Cloak of Arachnida|ผ้าคลุมแมงมุม|ต้านทานพิษ ปีนผนังได้ ไม่ติดใย และร่าย Web ได้วันละครั้ง
+Cloak of Displacement|ผ้าคลุมภาพเหลื่อม|คนตีเราเสียเปรียบ จนกว่าเราจะโดนดาเมจในเทิร์นนั้น
+Cloak of Elvenkind|ผ้าคลุมเอลฟ์|คนมองหาเราเสียเปรียบ และเราได้เปรียบทอย Stealth
+Cloak of Protection|ผ้าคลุมคุ้มครอง|AC และทอยป้องกัน +1
+Cloak of the Bat|ผ้าคลุมค้างคาว|ได้เปรียบทอย Stealth บินได้ 40 ฟุตในที่มืด และแปลงเป็นค้างคาวได้
+Cloak of the Manta Ray|ผ้าคลุมกระเบน|หายใจใต้น้ำ ว่ายเร็ว 60 ฟุต
+Crystal Ball|ลูกแก้วพยากรณ์|ร่าย Scrying (DC 17) ได้
+Crystal Ball of Mind Reading|ลูกแก้วอ่านใจ|ร่าย Scrying (DC 17) และ Detect Thoughts กับคนที่ส่องอยู่
+Crystal Ball of Telepathy|ลูกแก้วสื่อจิต|ร่าย Scrying (DC 17) คุยทางจิตและใช้ Suggestion กับคนที่ส่องอยู่
+Crystal Ball of True Seeing|ลูกแก้วเห็นจริง|ร่าย Scrying (DC 17) และมี Truesight 24 ช่องที่จุดส่อง
+Cube of Force|ลูกบาศก์พลังเวท|มีประจุ กดแต่ละด้านเพื่อร่ายเวทป้องกันต่างกัน เช่น Shield หรือ Wall of Force
+Cubic Gate|ลูกบาศก์ประตูมิติ|กดด้านเพื่อเปิดประตูไปมิติที่ตั้งไว้
+Dagger of Venom|มีดพิษ|ทอยตีและดาเมจ +1 เคลือบพิษ 1 นาที ตีโดนทอยป้องกัน CON DC 15 ไม่ผ่านโดน 2d10 Poison และติดพิษ
+Dancing Sword|ดาบเริงระบำ|โยนให้ดาบลอยไปตีเองด้วย Bonus Action ได้ 4 ครั้ง
+Decanter of Endless Water|โถน้ำไม่หมด|เทน้ำจืดหรือน้ำเค็มได้ไม่หมด หรือพ่นแรงให้คนล้ม
+Deck of Illusions|สำรับภาพลวง|ปาไพ่แล้วเกิดภาพลวงของสัตว์ประหลาดตามไพ่
+Defender|ดาบผู้พิทักษ์|ทอยตีและดาเมจ +3 ย้ายโบนัสไปเป็น AC ได้ทุกเทิร์น
+Demon Armor|เกราะอสูร|AC +1 หมัดเปล่าทำ 1d8 Slashing ต้องสาป: ถอดไม่ได้ และเสียเปรียบเมื่อสู้กับอสูร
+Dimensional Shackles|ตรวนกันวาร์ป|ใส่แล้วเดินทางข้ามมิติหรือวาร์ปไม่ได้ ดิ้นหลุดทอย Athletics DC 30
+Dragon Orb|ลูกแก้วมังกร|ของวิเศษระดับ Artifact ใช้ร่ายเวทและเรียกมังกร เสี่ยงถูกลูกแก้วครอบงำ
+Dragon Scale Mail|เกราะเกล็ดมังกร|AC +1 ต้านทานธาตุของมังกรนั้น ได้เปรียบทอยป้องกันลมหายใจมังกร
+Dragon Slayer|ดาบพิฆาตมังกร|ทอยตีและดาเมจ +1 ตีมังกรเพิ่ม 3d6
+Dust of Disappearance|ผงล่องหน|โปรยแล้วทุกคนใน 2 ช่องล่องหน 2d4 นาที
+Dust of Dryness|ผงดูดน้ำ|โปรยแล้วดูดน้ำ 3x3 ช่องเป็นเม็ดเล็ก ปาแตกแล้วน้ำออกมา
+Dust of Sneezing and Choking|ผงจาม|ดูเหมือนผงล่องหน โปรยแล้วทุกคนใน 6 ช่องทอยป้องกัน CON DC 15 ไม่ผ่านจามจนทำอะไรไม่ได้
+Dwarven Plate|เกราะดวอร์ฟ|AC +2 และใช้ Reaction ลดระยะที่ถูกผลัก 2 ช่อง
+Dwarven Thrower|ค้อนปาดวอร์ฟ|ทอยตีและดาเมจ +3 ปาแล้วกลับมือ เพิ่ม 1d8 (ยักษ์ 2d8)
+Efficient Quiver|กระบอกธนูมิติ|ใส่ลูกธนู 60 หอกซัด 18 และธนู 6 คัน หนักแค่ 2 ปอนด์
+Efreeti Bottle|ขวดอีฟรีท|เปิดแล้วอีฟรีทออกมา อาจสู้ รับใช้ หรือให้พร ตามที่ทอยได้
+Elemental Gem|อัญมณีธาตุ|ทุบแตกแล้วเรียก Elemental ตามสี
+Elven Chain|เสื้อโซ่เอลฟ์|AC +1 ใส่ได้แม้ไม่ชำนาญเกราะ
+Eversmoking Bottle|ขวดควันไม่หมด|เปิดแล้วควันหนาเต็ม 12 ช่อง
+Eyes of Charming|แว่นเสน่ห์|ร่าย Charm Person (DC 13) ด้วยประจุ 3 ครั้งต่อวัน
+Eyes of Minute Seeing|แว่นเห็นละเอียด|เห็นของในระยะ 1 ฟุตชัด ได้เปรียบทอยตรวจของใกล้
+Eyes of the Eagle|แว่นตาอินทรี|ได้เปรียบทอย Perception ที่ใช้ตา มองไกลได้ชัด
+Feather Token|ขนนกวิเศษ|ใช้ครั้งเดียว กลายเป็นสมอ นก พัด เรือ ต้นไม้ หรือแส้
+Figurine of Wondrous Power|รูปปั้นวิเศษ|ปาแล้วกลายเป็นสัตว์มีชีวิตตามรูป เช่นกริฟฟอน สิงโต หรือช้าง
+Flame Tongue|ดาบลิ้นไฟ|จุดไฟด้วย Bonus Action ตีโดนเพิ่ม 2d6 Fire และส่องสว่าง
+Folding Boat|เรือพับ|กล่องไม้กลายเป็นเรือพายหรือเรือใหญ่ได้
+Frost Brand|ดาบน้ำแข็ง|ตีโดนเพิ่ม 1d6 Cold ต้านทานไฟ และดับไฟรอบตัว
+Gauntlets of Ogre Power|ถุงมือพลังอสูร|STR เป็น 19 ตอนสวม
+Gem of Brightness|อัญมณีแสงจ้า|มี 50 ประจุ ส่องสว่าง หรือยิงแสงให้ตาบอด (CON DC 15)
+Gem of Seeing|อัญมณีมองเห็น|ใช้ 1 ประจุ มี Truesight 24 ช่อง 10 นาที
+Giant Slayer|อาวุธพิฆาตยักษ์|ทอยตีและดาเมจ +1 ตียักษ์เพิ่ม 2d6 และอาจล้ม (STR DC 15)
+Glamoured Studded Leather|เกราะหนังแปลงโฉม|AC +1 เปลี่ยนให้ดูเป็นชุดอื่นได้
+Gloves of Missile Snaring|ถุงมือจับลูกยิง|Reaction ลดดาเมจลูกยิง 1d10 + DEX ลดเหลือ 0 จับไว้ได้
+Gloves of Swimming and Climbing|ถุงมือว่ายและปีน|ปีนและว่ายเท่าความเร็วเดิน ทอย Athletics ปีนหรือว่าย +5
+Goggles of Night|แว่นกลางคืน|มองในความมืด 60 ฟุต หรือเพิ่มอีก 60 ฟุต
+Hammer of Thunderbolts|ค้อนอสนีบาต|ทอยตีและดาเมจ +1 ปาแล้วอาจทำให้คนรอบเป้ามึนงง
+Handy Haversack|เป้มิติ|ใส่ของได้มากแต่หนัก 5 ปอนด์ หยิบของที่ต้องการอยู่บนสุดเสมอ
+Hat of Disguise|หมวกแปลงโฉม|ร่าย Disguise Self ได้ตอนสวม
+Headband of Intellect|รัดเกล้าปัญญา|INT เป็น 19 ตอนสวม
+Helm of Brilliance|หมวกประกายแสง|ฝังอัญมณีหลายชนิด ใช้ร่าย Daylight, Fireball, Prismatic Spray หรือ Wall of Fire
+Helm of Comprehending Languages|หมวกเข้าใจภาษา|ร่าย Comprehend Languages ได้
+Helm of Telepathy|หมวกสื่อจิต|คุยทางจิต 6 ช่อง ร่าย Detect Thoughts หรือ Suggestion (DC 13) ได้
+Helm of Teleportation|หมวกวาร์ป|มี 3 ประจุ ใช้ร่าย Teleport
+Holy Avenger|ดาบล้างแค้นศักดิ์สิทธิ์|ทอยตีและดาเมจ +3 ตี Fiend หรือ Undead เพิ่ม 2d10 Radiant พวกใน 2 ช่องได้เปรียบทอยป้องกันเวท
+Horn of Blasting|แตรระเบิดเสียง|เป่าเป็นกรวย 6 ช่อง ทอยป้องกัน CON DC 15 ไม่ผ่านโดน 5d8 Thunder และหูหนวก แตรมีโอกาสระเบิด 20%
+Horn of Valhalla|แตรวัลฮัลลา|เป่าเรียกวิญญาณนักรบมาช่วย 1 ชั่วโมง ทุก 7 วัน
+Horseshoes of a Zephyr|เกือกม้าสายลม|ม้าเดินลอยเหนือพื้น ไม่ทิ้งรอยและข้ามน้ำได้
+Horseshoes of Speed|เกือกม้าความเร็ว|ม้าเดินเร็วขึ้น 30 ฟุต
+Immovable Rod|แท่งหยุดนิ่ง|กดปุ่มแล้วแท่งค้างกลางอากาศ รับน้ำหนักได้ 8,000 ปอนด์
+Instant Fortress|ป้อมทันใจ|รูปปั้นเล็กขยายเป็นหอคอยอดาแมนไทน์ 2 ชั้น คนที่อยู่ตรงนั้นถูกดันออก ประตูเปิดตามคำสั่งเรา
+Ioun Stone|หินไออุน|หินลอยรอบหัว ให้ผลต่างกันตามชนิด เช่นเพิ่มค่าสถานะ AC หรือเก็บเวท
+Iron Bands|ห่วงเหล็กรัด|ปาใส่ตัวไม่เกิน Huge ตีโดนแล้วรัดจนขยับไม่ได้ ดิ้นหลุด Athletics DC 20
+Iron Flask|ขวดเหล็กขัง|ขังสิ่งมีชีวิตต่างมิติไว้ในขวด (WIS DC 17) ปล่อยแล้วรับใช้ 1 ชั่วโมง
+Javelin of Lightning|หอกสายฟ้า|ทำดาเมจเป็นสายฟ้าได้ ปาแล้วกลายเป็นลำสายฟ้า 4d6 (DEX DC 13) วันละครั้ง
+Lantern of Revealing|โคมเผยตัว|แสงโคมทำให้เห็นของและตัวที่ล่องหน
+Luck Blade|ดาบนำโชค|ทอยตี ดาเมจ และทอยป้องกัน +1 ทอยใหม่ได้วันละครั้ง และมีคำขอ Wish 1–3 ครั้ง
+Mace of Disruption|คทาปราบผี|ตี Fiend หรือ Undead เพิ่ม 2d6 Radiant ถ้า HP เหลือไม่เกิน 25 อาจถูกทำลาย (WIS DC 15)
+Mace of Smiting|คทาทุบทำลาย|ทอยตีและดาเมจ +1 (Construct +3) ทอยได้ 20 เพิ่ม 7 Force
+Mace of Terror|คทาสยองขวัญ|ใช้ประจุให้คนใน 6 ช่องทอยป้องกัน WIS DC 15 ไม่ผ่านกลัว 1 นาที
+Mantle of Spell Resistance|ผ้าคลุมต้านเวท|ได้เปรียบทอยป้องกันเวท
+Manual of Bodily Health|คัมภีร์กายแข็งแรง|อ่าน 48 ชั่วโมงใน 6 วัน CON +2 (ไม่เกิน 30)
+Manual of Gainful Exercise|คัมภีร์ฝึกกาย|อ่าน 48 ชั่วโมงใน 6 วัน STR +2 (ไม่เกิน 30)
+Manual of Golems|คัมภีร์สร้างโกเลม|สอนสร้างโกเลม 1 ชนิด ใช้เวลาและเงินตามชนิด
+Manual of Quickness of Action|คัมภีร์ความไว|อ่าน 48 ชั่วโมงใน 6 วัน DEX +2 (ไม่เกิน 30)
+Marvelous Pigments|สีวิเศษ|วาดแล้วกลายเป็นของจริง ราคาไม่เกิน 25 ทอง
+Medallion of Thoughts|เหรียญอ่านใจ|มี 5 ประจุ ใช้ร่าย Detect Thoughts (DC 13)
+Mirror of Life Trapping|กระจกขังชีวิต|คนที่เห็นเงาตัวเองใน 6 ช่องทอยป้องกัน CHA DC 15 ไม่ผ่านถูกดูดเข้ากระจก
+Mithral Armor|เกราะมิธริล|เกราะเบาซ่อนใต้เสื้อได้ ไม่เสียเปรียบ Stealth และไม่ต้องใช้ STR ขั้นต่ำ
+Mysterious Deck|สำรับลึกลับ|จั่วไพ่แล้วเกิดเรื่องดีหรือร้ายแรงทันที ระวังก่อนใส่ในเกม
+Necklace of Adaptation|สร้อยปรับตัว|หายใจได้ทุกที่ ได้เปรียบทอยป้องกันการติดพิษ
+Necklace of Fireballs|สร้อยลูกไฟ|ดึงลูกปัดปา 12 ช่อง ระเบิดเป็น Fireball (DC 15)
+Necklace of Prayer Beads|สร้อยลูกประคำ|ลูกปัดแต่ละเม็ดร่ายเวทศักดิ์สิทธิ์ได้ เช่น Bless หรือ Cure Wounds
+Nine Lives Stealer|ดาบขโมยเก้าชีวิต|ทอยตีและดาเมจ +2 คริติคอลใส่ตัวที่ HP ต่ำกว่า 100 อาจตายทันที (CON DC 15)
+Oathbow|ธนูคำสาบาน|สาบานใส่ศัตรู 1 ตัว ยิงตัวนั้นได้เปรียบและเพิ่ม 3d6 แต่ใช้อาวุธอื่นเสียเปรียบ
+Oil of Etherealness|น้ำมันเข้ามิติ|ทาตัว 10 นาที แล้วได้ผล Etherealness 1 ชั่วโมง
+Oil of Sharpness|น้ำมันคมกริบ|ทาอาวุธฟันหรือแทง 1 ชั่วโมง ทอยตีและดาเมจ +3
+Oil of Slipperiness|น้ำมันลื่น|ทาตัวได้ผล Freedom of Movement 8 ชั่วโมง หรือราดพื้นเป็น Grease
+Pearl of Power|ไข่มุกพลัง|ฟื้นช่องเวทระดับ 3 หรือต่ำกว่า 1 ช่อง วันละครั้ง
+Periapt of Health|จี้ฟื้นกาย|ฟื้น 2d4 + 2 HP วันละครั้ง และได้เปรียบทอยป้องกันการติดพิษ
+Periapt of Proof against Poison|จี้กันพิษ|พิษทำอะไรไม่ได้และไม่ติดพิษ
+Periapt of Wound Closure|จี้ปิดแผล|ทอยกันตายได้ 9 หรือต่ำกว่านับเป็น 10 และใช้ Hit Dice ฟื้น 2 เท่า
+Philter of Love|ยาเสน่ห์|ดื่มแล้วหลงเสน่ห์คนแรกที่เห็นใน 10 นาที นาน 1 ชั่วโมง
+Pipes of Haunting|ปี่หลอน|เป่าแล้วคนใน 6 ช่องทอยป้องกัน WIS DC 15 ไม่ผ่านกลัว 1 นาที
+Pipes of the Sewers|ปี่เรียกหนู|หนูไม่ทำร้ายเรา และเป่าเรียกฝูงหนูมาช่วยได้
+Plate Armor of Etherealness|เกราะแผ่นข้ามมิติ|ใช้ผล Etherealness ได้วันละครั้ง
+Portable Hole|หลุมพกพา|ผ้าดำกางแล้วเป็นหลุมลึก 10 ฟุต ใส่ในถุงมิติแล้วระเบิดไปมิติ Astral
+Potion of Animal Friendship|ยาเป็นมิตรกับสัตว์|ร่าย Animal Friendship ระดับ 3 (DC 13) ได้
+Potion of Clairvoyance|ยาตาทิพย์|ได้ผลเวท Clairvoyance
+Potion of Climbing|ยาปีนป่าย|ปีนได้เท่าความเร็วเดิน 1 ชั่วโมง ได้เปรียบทอยปีน
+Potion of Diminution|ยาตัวเล็ก|ตัวเล็กลงเหมือน Enlarge/Reduce 1d4 ชั่วโมง
+Potion of Flying|ยาบิน|บินได้เท่าความเร็วเดิน 1 ชั่วโมง
+Potion of Growth|ยาตัวใหญ่|ตัวใหญ่ขึ้นเหมือน Enlarge/Reduce 10 นาที
+Potions of Healing|ยาฟื้นพลังทุกขั้น|ฟื้น 2d4 + 2 (Common) 4d4 + 4 (Greater) 8d4 + 8 (Superior) 10d4 + 20 (Supreme)
+Potion of Gaseous Form|ยากลายเป็นหมอก|ได้ผลเวท Gaseous Form 1 ชั่วโมง
+Potion of Heroism|ยาวีรบุรุษ|ได้ 10 HP ชั่วคราว และได้ผล Bless 1 ชั่วโมง
+Potion of Giant Strength|ยาพลังยักษ์|STR เป็น 21–29 ตามชนิดยักษ์ 1 ชั่วโมง
+Potion of Invisibility|ยาล่องหน|ล่องหน 1 ชั่วโมง หมดเมื่อโจมตี ทำดาเมจ หรือร่ายเวท
+Potion of Mind Reading|ยาอ่านใจ|ได้ผล Detect Thoughts (DC 13) 10 นาที
+Potion of Poison|ยาพิษปลอม|ดูเหมือนยาฟื้นพลัง ดื่มแล้วโดน 4d6 Poison และทอยป้องกัน CON DC 13 ไม่ผ่านติดพิษ
+Potion of Resistance|ยาต้านทาน|ต้านทานดาเมจ 1 ชนิด 1 ชั่วโมง
+Potion of Speed|ยาเร่งความเร็ว|ได้ผล Haste 1 นาที โดยไม่หมดแรงตอนจบ
+Potion of Water Breathing|ยาหายใจใต้น้ำ|หายใจใต้น้ำ 24 ชั่วโมง
+Ring of Animal Influence|แหวนคุมสัตว์|ใช้ประจุร่าย Animal Friendship, Fear (เฉพาะสัตว์) หรือ Speak with Animals (DC 13)
+Ring of Djinni Summoning|แหวนเรียกจินนี่|เรียกจินนี่มารับใช้ 1 ชั่วโมง วันละครั้ง
+Ring of Elemental Command|แหวนคุมธาตุ|ผูกกับมิติธาตุ 1 ธาตุ สู้กับ Elemental ได้ดี และใช้เวทธาตุนั้นได้
+Ring of Evasion|แหวนหลบหลีก|ทอยป้องกัน DEX ไม่ผ่าน ใช้ Reaction เสีย 1 ประจุให้ผ่านแทน
+Ring of Feather Falling|แหวนขนนก|ตกช้าและไม่โดนดาเมจจากการตก
+Ring of Free Action|แหวนอิสระ|พื้นที่เดินยากไม่มีผล เวททำให้ช้า อัมพาต หรือตรึงไม่ได้
+Ring of Invisibility|แหวนล่องหน|Magic Action ล่องหนจนถอดแหวนหรือใช้ Bonus Action กลับมาเห็น
+Ring of Jumping|แหวนกระโดด|ร่าย Jump ใส่ตัวเองได้
+Ring of Mind Shielding|แหวนปิดใจ|อ่านใจหรือจับโกหกเราไม่ได้ ตายแล้ววิญญาณเก็บในแหวนได้
+Ring of Protection|แหวนคุ้มครอง|AC และทอยป้องกัน +1
+Ring of Regeneration|แหวนฟื้นฟู|ฟื้น 1d6 HP ทุก 10 นาที และอวัยวะที่ขาดงอกใหม่
+Ring of Resistance|แหวนต้านทาน|ต้านทานดาเมจ 1 ชนิดตามอัญมณี
+Ring of Shooting Stars|แหวนดาวตก|ร่ายแสงได้ และใช้ประจุร่าย Faerie Fire ลูกสายฟ้า หรือดาวตก
+Ring of Spell Storing|แหวนเก็บเวท|เก็บเวทได้รวม 5 ระดับ ให้คนสวมใช้ทีหลัง
+Ring of Spell Turning|แหวนสะท้อนเวท|ได้เปรียบทอยป้องกันเวท ผ่านแล้วเวทระดับ 7 หรือต่ำกว่าไม่มีผลและอาจสะท้อนกลับ
+Ring of Swimming|แหวนว่ายน้ำ|ว่ายเร็ว 40 ฟุต
+Ring of Telekinesis|แหวนพลังจิต|ร่าย Telekinesis ได้
+Ring of the Ram|แหวนแกะชน|ใช้ 1–3 ประจุยิงหัวแกะ (ทอยตี +7) 2d10 Force ต่อประจุ และผลัก
+Ring of Three Wishes|แหวนสามคำขอ|ร่าย Wish ได้ 3 ครั้ง แล้วหมดเวท
+Ring of Warmth|แหวนอบอุ่น|ลดดาเมจ Cold 2d8 และทนหนาวจัด
+Ring of Water Walking|แหวนเดินบนน้ำ|ร่าย Water Walk ใส่ตัวเองได้
+Ring of X-ray Vision|แหวนมองทะลุ|มองทะลุของแข็ง 6 ช่อง 1 นาที ใช้ซ้ำอาจเหนื่อยล้า
+Robe of Eyes|เสื้อคลุมดวงตา|เห็นรอบทิศ มองในความมืดและเห็นของล่องหน 24 ช่อง แต่แพ้แสงจ้า
+Robe of Scintillating Colors|เสื้อคลุมสีระยับ|ใช้ประจุ คนตีเราเสียเปรียบ และคนมองอาจมึนงง (WIS DC 15)
+Robe of Stars|เสื้อคลุมดวงดาว|ทอยป้องกัน +1 ใช้ดาวยิง Magic Missile ระดับ 5 และเข้ามิติ Astral ได้
+Robe of the Archmagi|เสื้อคลุมมหาจอมเวท|AC 15 + DEX เมื่อไม่ใส่เกราะ ได้เปรียบทอยป้องกันเวท DC และทอยตีเวท +2
+Robe of Useful Items|เสื้อคลุมของใช้|ดึงแผ่นปะออกมาเป็นของจริง เช่นมีด บันได หรือม้า
+Rod of Absorption|คทาดูดเวท|Reaction ดูดเวทที่เล็งเราคนเดียว เก็บพลังไว้ร่ายเวทเอง รวม 50 ระดับ
+Rod of Alertness|คทาตื่นตัว|ได้เปรียบ Perception และ Initiative ปักพื้นให้แสงและเพื่อนได้ AC กับทอยป้องกัน +1
+Rod of Lordly Might|คทาจอมขุนศึก|เป็น Mace +3 กดปุ่มเปลี่ยนเป็นดาบไฟ ขวาน หอก เสาปีน หรือท่อนกระทุ้ง
+Rod of Rulership|คทาปกครอง|คนใน 24 ช่องทอยป้องกัน WIS DC 15 ไม่ผ่านหลงเสน่ห์ 8 ชั่วโมง
+Rod of Security|คทาที่หลบภัย|พาคนสูงสุด 200 คนไปพักในมิติสงบ
+Rope of Climbing|เชือกปีน|เชือก 60 ฟุต สั่งให้เลื้อย ผูก หรือคลายเองได้
+Rope of Entanglement|เชือกรัด|พุ่งรัดเป้าหมายใน 4 ช่อง ทอยป้องกัน DEX DC 15 ไม่ผ่านถูกตรึง
+Scarab of Protection|แมลงปีกแข็งคุ้มครอง|AC +1 ได้เปรียบทอยป้องกันเวท และมีประจุกันเวทแห่งความตาย
+Scimitar of Speed|ดาบโค้งความเร็ว|ทอยตีและดาเมจ +2 ตีด้วย Bonus Action ได้อีก 1 ครั้ง
+Shield|โล่เวท +1 ถึง +3|AC เพิ่มจากโล่ปกติ +1 (Uncommon) +2 (Rare) +3 (Very Rare)
+Shield of Missile Attraction|โล่ดึงดูดลูกยิง|ต้านทานดาเมจอาวุธระยะไกล ต้องสาป: ลูกยิงใกล้เราพุ่งมาหาเราแทน
+Slippers of Spider Climbing|รองเท้าไต่ผนัง|เดินบนผนังและเพดานได้โดยมือว่าง
+Sovereign Glue|กาวครองพิภพ|ติดของ 2 ชิ้นถาวรใน 1 นาที แก้ด้วย Universal Solvent, Oil of Etherealness หรือ Wish
+Spellguard Shield|โล่กันเวท|ได้เปรียบทอยป้องกันเวท และคนทอยตีด้วยเวทใส่เราเสียเปรียบ
+Spell Scroll|ม้วนเวท|ร่ายเวทในม้วนได้ 1 ครั้งถ้าเวทนั้นอยู่ในรายการของคลาสเรา ระดับสูงกว่าที่ร่ายได้ต้องทอย DC 10 + ระดับเวท
+Sphere of Annihilation|ทรงกลมทำลายล้าง|หลุมดำที่ทำลายทุกอย่างที่แตะ โดน 8d10 Force คุมด้วย Arcana DC 25
+Staff of Charming|ไม้เท้าเสน่ห์|มี 10 ประจุ ร่าย Charm Person, Command หรือ Comprehend Languages และสะท้อนเวทสะกดใจได้
+Staff of Fire|ไม้เท้าไฟ|ต้านทานไฟ ใช้ประจุร่าย Burning Hands, Fireball หรือ Wall of Fire
+Staff of Frost|ไม้เท้าน้ำแข็ง|ต้านทานความเย็น ใช้ประจุร่าย Cone of Cold, Fog Cloud, Ice Storm หรือ Wall of Ice
+Staff of Healing|ไม้เท้ารักษา|ใช้ประจุร่าย Cure Wounds, Lesser Restoration หรือ Mass Cure Wounds
+Staff of Power|ไม้เท้าแห่งพลัง|ทอยตี ดาเมจ AC ทอยป้องกัน และทอยตีเวท +2 มี 20 ประจุร่ายเวทหลายบท หักให้ระเบิดได้
+Staff of Striking|ไม้เท้าฟาด|ทอยตีและดาเมจ +3 ใช้ประจุเพิ่ม 1d6 Force ต่อประจุ (สูงสุด 3)
+Staff of Swarming Insects|ไม้เท้าฝูงแมลง|เรียกแมลงบังตา หรือร่าย Giant Insect กับ Insect Plague
+Staff of the Magi|ไม้เท้าจอมเวท|ทอยตี ดาเมจ และทอยตีเวท +2 ดูดเวทเป็นประจุ มี 50 ประจุร่ายเวทหลายบท
+Staff of the Python|ไม้เท้างูหลาม|ปาแล้วกลายเป็นงูยักษ์ที่เราสั่งได้
+Staff of the Woodlands|ไม้เท้าแห่งป่า|ทอยตี ดาเมจ และทอยตีเวท +2 ร่ายเวทธรรมชาติ และปักให้เป็นต้นไม้ได้
+Staff of Thunder and Lightning|ไม้เท้าฟ้าร้องสายฟ้า|ทอยตีและดาเมจ +2 มีท่าสายฟ้า ฟ้าร้อง และทั้งสองรวมกัน วันละครั้งต่อท่า
+Staff of Withering|ไม้เท้าเหี่ยวเฉา|ใช้ประจุตีเพิ่ม 2d10 Necrotic และทอยป้องกัน CON DC 15 ไม่ผ่านอ่อนแรง 1 ชั่วโมง
+Stone of Controlling Earth Elementals|หินเรียกธาตุดิน|เรียก Earth Elemental มารับใช้ 1 ชั่วโมง วันละครั้ง
+Stone of Good Luck (Luckstone)|หินนำโชค|ทอยค่าสถานะและทอยป้องกัน +1
+Sun Blade|ดาบสุริยะ|ด้ามดาบที่มีใบเป็นแสง ทอยตีและดาเมจ +2 ทำ Radiant ตี Undead เพิ่ม 1d8 ส่องแสงแดด
+Sword of Life Stealing|ดาบดูดชีวิต|ทอยได้ 20 เพิ่ม 15 Necrotic และเราได้ HP ชั่วคราวเท่ากัน
+Sword of Sharpness|ดาบคมกริบ|ตีของได้ดาเมจเต็ม ทอยได้ 20 เพิ่ม 14 Slashing และทำให้เหนื่อยล้า 1 ระดับ
+Sword of Wounding|ดาบบาดแผล|ตีโดนเพิ่ม 2d6 Necrotic และทอยป้องกัน CON DC 15 ไม่ผ่านฟื้น HP ไม่ได้ 1 ชั่วโมง
+Talisman of Pure Good|เครื่องรางแห่งความดี|ตัวร้ายแตะแล้วโดน 8d6 Radiant ทอยตีเวท +2 และใช้ประจุเปิดหลุมกลืนศัตรู
+Talisman of the Sphere|เครื่องรางคุมทรงกลม|ได้เปรียบทอยคุม Sphere of Annihilation
+Talisman of Ultimate Evil|เครื่องรางแห่งความชั่ว|คนที่ไม่ใช่ Fiend หรือ Undead แตะแล้วโดน 8d6 Necrotic ทอยตีเวท +2 และใช้ประจุเปิดหลุมกลืนศัตรู
+Tome of Clear Thought|ตำราความคิดกระจ่าง|อ่าน 48 ชั่วโมงใน 6 วัน INT +2 (ไม่เกิน 30)
+Tome of Leadership and Influence|ตำราผู้นำ|อ่าน 48 ชั่วโมงใน 6 วัน CHA +2 (ไม่เกิน 30)
+Tome of Understanding|ตำราความเข้าใจ|อ่าน 48 ชั่วโมงใน 6 วัน WIS +2 (ไม่เกิน 30)
+Trident of Fish Command|ตรีศูลคุมปลา|ใช้ประจุร่าย Dominate Beast (DC 15) กับสัตว์ที่ว่ายน้ำได้
+Universal Solvent|น้ำยาละลายทุกกาว|ละลายกาวทุกชนิดได้ทันที รวม Sovereign Glue
+Vicious Weapon|อาวุธโหดร้าย|ตีโดนเพิ่ม 2d6
+Vorpal Sword|ดาบตัดหัว|ทอยตีและดาเมจ +3 ไม่สนการต้านทานฟัน ทอยได้ 20 ตัดหัวเป้าหมาย
+Wand of Binding|ไม้กายสิทธิ์ตรึง|มี 7 ประจุ ร่าย Hold Monster หรือ Hold Person (DC 17)
+Wand of Enemy Detection|ไม้กายสิทธิ์หาศัตรู|ใช้ 1 ประจุ รู้ทิศศัตรูที่ใกล้สุดใน 12 ช่อง 1 นาที
+Wand of Fear|ไม้กายสิทธิ์ความกลัว|มี 7 ประจุ ร่าย Command (หนีหรือหมอบ) หรือ Fear (DC 15)
+Wand of Fireballs|ไม้กายสิทธิ์ลูกไฟ|มี 7 ประจุ ร่าย Fireball (DC 15) ใช้ 1–3 ประจุให้แรงขึ้น
+Wand of Lightning Bolts|ไม้กายสิทธิ์สายฟ้า|มี 7 ประจุ ร่าย Lightning Bolt (DC 15) ใช้ 1–3 ประจุให้แรงขึ้น
+Wand of Magic Detection|ไม้กายสิทธิ์ตรวจเวท|มี 3 ประจุ ร่าย Detect Magic
+Wand of Magic Missiles|ไม้กายสิทธิ์กระสุนเวท|มี 7 ประจุ ร่าย Magic Missile ใช้ 1–3 ประจุให้แรงขึ้น
+Wand of Paralysis|ไม้กายสิทธิ์อัมพาต|มี 7 ประจุ เป้าหมายใน 12 ช่องทอยป้องกัน CON DC 15 ไม่ผ่านอัมพาต 1 นาที
+Wand of Polymorph|ไม้กายสิทธิ์แปลงร่าง|มี 7 ประจุ ร่าย Polymorph (DC 15)
+Wand of Secrets|ไม้กายสิทธิ์หาความลับ|ใช้ 1 ประจุ ชี้ประตูลับหรือกับดักที่ใกล้สุดใน 12 ช่อง
+Wand of the War Mage|ไม้กายสิทธิ์จอมเวทศึก|ทอยตีเวท +1 (Uncommon) +2 (Rare) +3 (Very Rare) และไม่สนที่กำบังครึ่ง
+Wand of Web|ไม้กายสิทธิ์ใยแมงมุม|มี 7 ประจุ ร่าย Web (DC 13)
+Wand of Wonder|ไม้กายสิทธิ์พิศวง|มี 7 ประจุ ยิงแล้วเกิดผลเวทแบบสุ่ม
+Weapon|อาวุธเวท +1 ถึง +3|ทอยตีและดาเมจ +1 (Uncommon) +2 (Rare) +3 (Very Rare)
+Weapon of Warning|อาวุธเตือนภัย|เรากับพวกใน 6 ช่องได้เปรียบ Initiative และตื่นทันทีเมื่อเริ่มสู้
+Well of Many Worlds|บ่อหลายภพ|ผ้าดำกางแล้วเป็นประตูไปโลกหรือมิติอื่นที่ DM กำหนด
+Wind Fan|พัดลมพายุ|ร่าย Gust of Wind (DC 13) ใช้ซ้ำในวันเดียวเสี่ยงพัดพัง
+Winged Boots|รองเท้ามีปีก|ใช้ 1 ประจุ บินได้ 30 ฟุต 1 ชั่วโมง
+Wings of Flying|ปีกบิน|ผ้าคลุมกลายเป็นปีก บินได้ 60 ฟุต 1 ชั่วโมง

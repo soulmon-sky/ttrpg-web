@@ -8,6 +8,7 @@ import { THEMES, dress, themeOf, worldBook } from './cover.js';
 import { editDetail } from './blocks.js';
 import { editWorld, removeWorld } from './view-rooms.js';
 import { bindLevels, levelsTab } from './view-levels.js';
+import { openSrd } from './srd.js';
 import { bindSearch, matches, rowHint, searchBox, slotTabs } from './book.js';
 
 const HINT = {
@@ -22,7 +23,7 @@ let pg = 0; // หน้าของรายการ (จำไว้ตอน
 const PER = 6;
 const ROWS = ['prof', 'skill', 'spell']; // หมวดที่แสดงเป็นแถว
 let spellUse = '';
-let find = ''; // คำค้นเวท
+let find = ''; // คำค้นเวทหรือไอเทม
 let subRaces = false; // หมวดเผ่า: หน้าแรก = เผ่าหลัก, เพิ่มเติม = เผ่าย่อย
 const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5a6a', '#4a6b45'];
 const catColor = (c, i) => c.color || TAB_COLORS[i % TAB_COLORS.length];
@@ -90,17 +91,17 @@ export async function render({ ctx, alive, go, id }) {
     <div class="ef"><button type="button" class="${r.visible ? 'see' : 'hid'}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button><a href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="del" data-delentry="${r.id}">ลบ</button></div></article>`;
   const dataTab = (cat, rows) => {
     const asRows = ROWS.includes(cat?.kind);
-    const shown = cat?.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : cat?.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : rows;
+    const shown = cat?.kind === 'spell' ? bySlot(rows, spellUse).filter(matches(find)) : cat?.kind === 'race' ? rows.filter((e) => !!e.data?.parent === subRaces) : cat?.kind === 'item' ? rows.filter(matches(find)) : rows;
     const per = asRows ? 8 : PER, n = Math.max(1, Math.ceil(shown.length / per));
     pg = Math.min(pg, n - 1);
     const color = cat ? catColor(cat, cats.indexOf(cat)) : '#921929';
     return `<div class="data">
       <div class="cl2"><h2>${esc(room.name)}</h2><div class="cl">${cats.map((c, i) => `<button type="button" class="ct" data-cat="${c.id}" aria-pressed="${c.id === cat?.id}"><i aria-hidden="true" style="background:${catColor(c, i)}"></i><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}</div>
-        <button type="button" class="ink" data-newcat>+ เพิ่มหมวดใหม่</button>
+        <button type="button" class="ink" data-newcat>+ เพิ่มหมวดใหม่</button><button type="button" class="ink" data-srd>+ ใส่ D&amp;D 5e ทั้งชุด</button>
         ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
       <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
         <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button>${cat.kind === 'other' ? '<button type="button" class="ink" data-delcat>ลบหมวดนี้</button>' : ''}<a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
-        <div class="dt">${cat.kind === 'race' ? `${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}<a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a>` : cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : `<span>${HINT[cat.kind] || HINT.other}</span>`}</div>
+        <div class="dt">${cat.kind === 'race' ? `${[['', 'หน้าแรก'], ['1', 'เพิ่มเติม']].map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}<a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ข้อมูลพิเศษ</a>` : cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : cat.kind === 'item' ? searchBox(find, 'ไอเทม') : `<span>${HINT[cat.kind] || HINT.other}</span>`}</div>
         <div class="${asRows ? 'rwl' : 'cg'}" style="--cat:${color};--catink:${inkOn(color)}">${shown.slice(pg * per, (pg + 1) * per).map((r) => card(cat, r, asRows)).join('') || '<p>ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}</div>
         <div class="pg"><button type="button" class="ink" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="ink" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>`}</div></div>`;
   };
@@ -145,7 +146,7 @@ export async function render({ ctx, alive, go, id }) {
   const stepsChanged = async () => { await save(); draw(); };
   function bind(cat) {
     on('[data-tab]', (b) => { tab = +b.dataset.tab; draw(); });
-    on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; draw(); });
+    on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; find = ''; draw(); });
     on('[data-view]', (b) => {
       const e = entries.find((x) => x.id === b.dataset.view);
       editDetail(root, e, ctx.user.id, async ({ description, image, blocks }) => {
@@ -172,6 +173,7 @@ export async function render({ ctx, alive, go, id }) {
       room.name = name; draw();
     });
     on('[data-delworld]', async () => { if (await removeWorld(room)) go('#/'); });
+    on('[data-srd]', () => openSrd(root, { room, cats, entries, rules, done: async () => { cats.splice(0, cats.length, ...await api.categories(id)); entries.splice(0, entries.length, ...await api.entries(id)); if (alive()) draw(); } }));
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
       if (!name) return;

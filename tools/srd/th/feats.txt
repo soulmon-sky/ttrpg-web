@@ -1,0 +1,119 @@
+Barbarian|3|Frenzy|บ้าคลั่ง|สาย Berserker: ใช้ Reckless Attack ตอน Rage ตีโดนตัวแรกเพิ่ม d6 เท่าโบนัสดาเมจ Rage
+Barbarian|5|Extra Attack|โจมตีเพิ่ม|ใช้ Attack ตีได้ 2 ครั้ง
+Barbarian|5|Fast Movement|เคลื่อนที่ไว|ไม่ใส่เกราะหนัก เดินเพิ่ม 10 ฟุต
+Barbarian|6|Mindless Rage|คลั่งไร้ใจ|สาย Berserker: ตอน Rage ไม่หลงเสน่ห์และไม่กลัว
+Barbarian|7|Feral Instinct|สัญชาตญาณป่า|ได้เปรียบทอยลำดับเทิร์น (Initiative)
+Barbarian|7|Instinctive Pounce|กระโจนตามสัญชาตญาณ|ตอนเริ่ม Rage เดินได้ครึ่งความเร็วทันที
+Barbarian|9|Brutal Strike|ฟาดป่าเถื่อน|ใช้ Reckless Attack แล้วสละความได้เปรียบ 1 ครั้ง ตีโดนเพิ่ม 1d10 และเลือกผลัก 3 ช่อง หรือลดความเร็ว 15 ฟุต
+Barbarian|10|Retaliation|เอาคืน|สาย Berserker: โดนตัวที่อยู่ติดกันทำดาเมจ ใช้ Reaction ตีกลับได้
+Barbarian|11|Relentless Rage|คลั่งไม่ยอมล้ม|HP เหลือ 0 ตอน Rage ทอยป้องกัน CON DC 10 ผ่านแล้ว HP เท่า 2 เท่าของเลเวล ใช้ซ้ำ DC +5 พักแล้วรีเซ็ต
+Barbarian|13|Improved Brutal Strike|ฟาดป่าเถื่อนขั้นสูง|เลือกเพิ่มได้: เป้าหมายเสียเปรียบทอยป้องกันครั้งหน้าและตีสวนไม่ได้ หรือคนถัดไปที่ตีมันได้ +5
+Barbarian|14|Intimidating Presence|ข่มขวัญ|สาย Berserker: Bonus Action ศัตรูในรัศมี 6 ช่องทอยป้องกัน WIS ไม่ผ่านกลัว 1 นาที พักยาวละ 1 ครั้ง หรือเสีย Rage 1 ครั้งเพื่อใช้อีก
+Barbarian|15|Persistent Rage|คลั่งต่อเนื่อง|ตอนทอย Initiative ฟื้น Rage ทั้งหมดได้ (พักยาวละ 1 ครั้ง) และ Rage อยู่ 10 นาทีโดยไม่ต้องต่อเอง
+Bard|3|Bonus Proficiencies|ชำนาญเพิ่ม|สาย Lore: ชำนาญทักษะเพิ่ม 3 อย่าง
+Bard|3|Cutting Words|วาจาเชือดเฉือน|สาย Lore: Reaction เสีย Bardic Inspiration ทอยแล้วหักผลทอยตี ค่าสถานะ หรือดาเมจของตัวที่เห็นใน 12 ช่อง
+Bard|5|Font of Inspiration|บ่อเกิดแรงบันดาลใจ|พักสั้นก็ฟื้น Bardic Inspiration ทั้งหมด และเสียช่องเวท 1 ช่องเพื่อฟื้น 1 ครั้งได้ ลูกเต๋าเป็น D8
+Bard|6|Magical Discoveries|ค้นพบเวท|สาย Lore: เรียนเวท 2 บทจากรายการ Cleric, Druid หรือ Wizard เตรียมไว้เสมอ
+Bard|7|Countercharm|ต้านมนต์|เราหรือเพื่อนใน 6 ช่องทอยป้องกันการหลงเสน่ห์หรือกลัวไม่ผ่าน ใช้ Reaction ให้ทอยใหม่แบบได้เปรียบ
+Bard|9|Expertise II|เชี่ยวชาญเพิ่ม|เลือกทักษะที่ชำนาญอีก 2 อย่าง ได้โบนัสความชำนาญ 2 เท่า
+Bard|10|Magical Secrets|ความลับแห่งเวท|เวทใหม่ที่ได้เลือกจากรายการ Bard, Cleric, Druid หรือ Wizard ก็ได้ Bardic Inspiration เป็น D10
+Bard|14|Peerless Skill|ฝีมือไร้เทียมทาน|สาย Lore: ทอยค่าสถานะหรือทอยตีพลาด เสีย Bardic Inspiration ทอยบวกเพิ่มได้ ถ้ายังพลาดไม่เสีย
+Bard|15|Bardic Inspiration D12|แรงบันดาลใจ D12|ลูกเต๋า Bardic Inspiration เป็น D12
+Cleric|3|Disciple of Life|ศิษย์แห่งชีวิต|สาย Life: เวทรักษาที่ใช้ช่องเวทฟื้น HP เพิ่ม 2 + ระดับช่องเวท
+Cleric|3|Life Domain Spells|เวทสายชีวิต|สาย Life: เตรียมไว้เสมอ Aid, Bless, Cure Wounds, Lesser Restoration · Lv5 Mass Healing Word, Revivify · Lv7 Aura of Life, Death Ward · Lv9 Greater Restoration, Mass Cure Wounds
+Cleric|3|Preserve Life|รักษาชีวิต|สาย Life: ใช้ Channel Divinity แบ่ง HP รวม 5 x เลเวลให้คนที่ HP ไม่ถึงครึ่งใน 6 ช่อง (ฟื้นไม่เกินครึ่ง)
+Cleric|5|Sear Undead|เผาผู้ไม่ตาย|ใช้ Turn Undead แล้วตัวที่ทอยไม่ผ่านโดน d8 Radiant เท่าค่าปรับ WIS (อย่างน้อย 1d8)
+Cleric|6|Blessed Healer|ผู้รักษาได้พร|สาย Life: รักษาคนอื่นด้วยช่องเวท เราฟื้น 2 + ระดับช่องเวทด้วย
+Cleric|7|Blessed Strikes|การโจมตีได้พร|เลือก 1: ตีด้วยอาวุธโดนเทิร์นละครั้งเพิ่ม 1d8 Necrotic หรือ Radiant หรือบวกค่าปรับ WIS ในดาเมจ Cantrip
+Cleric|10|Divine Intervention|เทพช่วยเหลือ|Magic Action ร่ายเวท Cleric ระดับ 5 หรือต่ำกว่าได้ฟรี พักยาวละ 1 ครั้ง
+Cleric|14|Improved Blessed Strikes|การโจมตีได้พรขั้นสูง|อาวุธเพิ่มเป็น 2d8 หรือ Cantrip ที่ทำดาเมจให้ HP ชั่วคราว 2 เท่าของค่าปรับ WIS กับคนใน 12 ช่อง
+Druid|3|Circle of the Land Spells|เวทแห่งผืนดิน|สาย Land: พักยาวแล้วเลือกดินแดน ได้เวทเตรียมไว้ · แห้งแล้ง: Blur, Burning Hands, Fire Bolt, Fireball, Blight, Wall of Stone · ขั้วโลก: Fog Cloud, Hold Person, Ray of Frost, Sleet Storm, Ice Storm, Cone of Cold · อบอุ่น: Misty Step, Shocking Grasp, Sleep, Lightning Bolt, Freedom of Movement, Tree Stride · เขตร้อน: Acid Splash, Ray of Sickness, Web, Stinking Cloud, Polymorph, Insect Plague
+Druid|3|Land's Aid|ผืนดินช่วยเหลือ|สาย Land: เสีย Wild Shape 1 ครั้ง วงรัศมี 2 ช่อง ศัตรูทอยป้องกัน CON ไม่ผ่านโดน 2d6 Necrotic และฟื้นเพื่อน 1 คน 2d6 (Lv10 3d6 · Lv14 4d6)
+Druid|5|Wild Resurgence|พลังป่าหวนคืน|เสียช่องเวทเพื่อฟื้น Wild Shape 1 ครั้ง (เทิร์นละครั้งเมื่อหมด) หรือเสีย Wild Shape เพื่อได้ช่องเวทระดับ 1 (พักยาวละครั้ง)
+Druid|6|Natural Recovery|ฟื้นพลังธรรมชาติ|สาย Land: ร่ายเวทของสายฟรี 1 ครั้งต่อพักยาว และพักสั้นฟื้นช่องเวทรวมไม่เกินครึ่งเลเวล (ไม่เกินระดับ 5) วันละครั้ง
+Druid|7|Elemental Fury|พลังธาตุ|เลือก 1: บวกค่าปรับ WIS ในดาเมจ Cantrip หรือตีโดนเทิร์นละครั้งเพิ่ม 1d8 (เย็น ไฟ สายฟ้า หรือฟ้าร้อง)
+Druid|10|Nature's Ward|เกราะธรรมชาติ|สาย Land: ไม่ติดพิษ และต้านทานตามดินแดน (แห้งแล้ง ไฟ · ขั้วโลก เย็น · อบอุ่น สายฟ้า · เขตร้อน พิษ)
+Druid|14|Nature's Sanctuary|ที่พักพิงธรรมชาติ|สาย Land: เสีย Wild Shape สร้างต้นไม้วิญญาณ 3x3 ช่อง 1 นาที พวกเราได้ที่กำบังครึ่ง และต้านทานเหมือนเรา
+Druid|15|Improved Elemental Fury|พลังธาตุขั้นสูง|Cantrip ระยะไกลเพิ่ม 60 ช่อง หรือดาเมจตีเพิ่มเป็น 2d8
+Fighter|3|Improved Critical|คริติคอลดีขึ้น|สาย Champion: ทอยได้ 19–20 เป็นคริติคอล
+Fighter|3|Remarkable Athlete|นักกีฬายอดเยี่ยม|สาย Champion: ได้เปรียบ Initiative และ Athletics ตีคริติคอลแล้วเดินครึ่งความเร็วโดยไม่โดนตีสวน
+Fighter|5|Extra Attack|โจมตีเพิ่ม|ใช้ Attack ตีได้ 2 ครั้ง
+Fighter|5|Tactical Shift|ขยับเชิงยุทธ์|ใช้ Second Wind แล้วเดินครึ่งความเร็วโดยไม่โดนตีสวน
+Fighter|7|Additional Fighting Style|แบบต่อสู้เพิ่ม|สาย Champion: เลือก Fighting Style เพิ่มอีก 1
+Fighter|9|Indomitable|ไม่ยอมแพ้|ทอยป้องกันไม่ผ่าน ทอยใหม่บวกเลเวล Fighter ได้ พักยาวละ 1 ครั้ง (Lv13 ได้ 2 ครั้ง)
+Fighter|9|Tactical Master|เจ้าแห่งยุทธวิธี|เปลี่ยน Mastery ของอาวุธเป็น Push, Sap หรือ Slow ในการตีครั้งนั้นได้
+Fighter|10|Heroic Warrior|นักรบวีรชน|สาย Champion: ในการต่อสู้ เริ่มเทิร์นโดยไม่มี Heroic Inspiration จะได้ทันที
+Fighter|11|Two Extra Attacks|โจมตีเพิ่ม 2 ครั้ง|ใช้ Attack ตีได้ 3 ครั้ง
+Fighter|13|Studied Attacks|อ่านทางศัตรู|ตีพลาดตัวไหน ครั้งถัดไปที่ตีตัวนั้นได้เปรียบ (ก่อนจบเทิร์นถัดไป)
+Fighter|15|Superior Critical|คริติคอลขั้นสูง|สาย Champion: ทอยได้ 18–20 เป็นคริติคอล
+Monk|3|Open Hand Technique|วิชามือเปล่า|สาย Open Hand: Flurry of Blows ตีโดนแล้วเลือก ตีสวนไม่ได้ / ผลัก 3 ช่อง (STR) / ล้ม (DEX)
+Monk|4|Slow Fall|ตกช้า|ตกจากที่สูง ใช้ Reaction ลดดาเมจ 5 x เลเวล Monk
+Monk|5|Extra Attack|โจมตีเพิ่ม|ใช้ Attack ตีได้ 2 ครั้ง ลูกเต๋า Martial Arts เป็น 1d8
+Monk|5|Stunning Strike|หมัดมึนงง|ตีโดนเทิร์นละครั้ง เสีย 1 Focus เป้าหมายทอยป้องกัน CON ไม่ผ่านมึนงงจนต้นเทิร์นถัดไป ผ่านความเร็วเหลือครึ่งและคนถัดไปตีได้เปรียบ
+Monk|6|Empowered Strikes|หมัดเสริมพลัง|หมัดเปล่าทำดาเมจเป็น Force ได้
+Monk|6|Wholeness of Body|กายสมบูรณ์|สาย Open Hand: Bonus Action ฟื้น HP เท่าลูกเต๋า Martial Arts + ค่าปรับ WIS ใช้ได้เท่าค่าปรับ WIS ต่อพักยาว
+Monk|7|Evasion|หลบฉาก|ทอยป้องกัน DEX ที่ผ่านแล้วโดนครึ่ง: ผ่านไม่โดนเลย ไม่ผ่านโดนครึ่ง
+Monk|9|Acrobatic Movement|เคลื่อนไหวพลิ้ว|ไม่ใส่เกราะและโล่ วิ่งบนกำแพงและผิวน้ำได้ในเทิร์นเรา
+Monk|10|Heightened Focus|สมาธิขั้นสูง|เสีย 1 Focus: Flurry ต่อย 3 หมัด · Patient Defense ได้ HP ชั่วคราว 2 ลูกเต๋า Martial Arts · Step of the Wind พาเพื่อนไปด้วยได้
+Monk|10|Self-Restoration|ฟื้นฟูตนเอง|จบเทิร์นลบการหลงเสน่ห์ กลัว หรือติดพิษได้ 1 อย่าง อดอาหารไม่ทำให้เหนื่อยล้า
+Monk|11|Fleet Step|ก้าวว่องไว|สาย Open Hand: ใช้ Bonus Action อื่นแล้วใช้ Step of the Wind ต่อได้ ลูกเต๋า Martial Arts เป็น 1d10
+Monk|13|Deflect Energy|ปัดพลังงาน|Deflect Attacks ใช้กับดาเมจทุกชนิดได้
+Monk|14|Disciplined Survivor|ผู้รอดด้วยวินัย|ชำนาญทอยป้องกันทุกค่า และเสีย 1 Focus ทอยป้องกันใหม่ได้เมื่อไม่ผ่าน
+Monk|15|Perfect Focus|สมาธิสมบูรณ์|ตอนทอย Initiative ถ้ามี Focus ไม่เกิน 3 ฟื้นจนมี 4
+Paladin|3|Oath of Devotion Spells|เวทคำสาบาน|สาย Devotion: เตรียมไว้เสมอ Protection from Evil and Good, Shield of Faith · Lv5 Aid, Zone of Truth · Lv9 Beacon of Hope, Dispel Magic · Lv13 Freedom of Movement, Guardian of Faith
+Paladin|3|Sacred Weapon|อาวุธศักดิ์สิทธิ์|สาย Devotion: ใช้ Channel Divinity ตอนตี อาวุธประชิดบวกค่าปรับ CHA ในการทอยตี 10 นาที และทำดาเมจ Radiant ได้
+Paladin|5|Extra Attack|โจมตีเพิ่ม|ใช้ Attack ตีได้ 2 ครั้ง
+Paladin|5|Faithful Steed|พาหนะคู่ใจ|เตรียมเวท Find Steed ไว้เสมอ ร่ายฟรีพักยาวละ 1 ครั้ง
+Paladin|6|Aura of Protection|รัศมีคุ้มครอง|เราและพวกในรัศมี 2 ช่องบวกค่าปรับ CHA (อย่างน้อย +1) ในการทอยป้องกัน
+Paladin|7|Aura of Devotion|รัศมีภักดี|สาย Devotion: เราและพวกใน Aura of Protection ไม่หลงเสน่ห์
+Paladin|9|Abjure Foes|ปรามศัตรู|ใช้ Channel Divinity ศัตรูเท่าค่าปรับ CHA ใน 12 ช่องทอยป้องกัน WIS ไม่ผ่านกลัว 1 นาที และทำได้แค่อย่างเดียวต่อเทิร์น
+Paladin|10|Aura of Courage|รัศมีแห่งความกล้า|เราและพวกใน Aura of Protection ไม่กลัว
+Paladin|11|Radiant Strikes|ฟาดแสงศักดิ์สิทธิ์|ตีประชิดหรือหมัดโดนเพิ่ม 1d8 Radiant
+Paladin|14|Restoring Touch|สัมผัสฟื้นฟู|Lay on Hands ลบตาบอด หลงเสน่ห์ หูหนวก กลัว อัมพาต หรือมึนงงได้ เสียแต้มอย่างละ 5
+Paladin|15|Smite of Protection|ฟาดคุ้มกัน|สาย Devotion: ร่าย Divine Smite แล้วพวกใน Aura ได้ที่กำบังครึ่งจนต้นเทิร์นถัดไป
+Ranger|3|Hunter's Lore|ความรู้นักล่า|สาย Hunter: รู้ภูมิคุ้มกัน ต้านทาน และจุดอ่อนของตัวที่โดน Hunter's Mark
+Ranger|3|Hunter's Prey|เหยื่อของนักล่า|สาย Hunter: เลือก 1 (เปลี่ยนได้ตอนพัก) ตีตัวที่เสีย HP แล้วเพิ่ม 1d8 เทิร์นละครั้ง หรือตีอีกตัวที่อยู่ติดกันได้เทิร์นละครั้ง
+Ranger|5|Extra Attack|โจมตีเพิ่ม|ใช้ Attack ตีได้ 2 ครั้ง
+Ranger|6|Roving|พเนจร|ไม่ใส่เกราะหนัก เดินเพิ่ม 10 ฟุต ปีนและว่ายได้เท่าความเร็วเดิน
+Ranger|7|Defensive Tactics|ตั้งรับเชิงยุทธ์|สาย Hunter: เลือก 1 (เปลี่ยนได้ตอนพัก) ศัตรูตีสวนเราเสียเปรียบ หรือตัวที่ตีเราโดนแล้วตีเราซ้ำในเทิร์นนั้นเสียเปรียบ
+Ranger|9|Expertise|เชี่ยวชาญ|เลือกทักษะที่ชำนาญ 2 อย่าง ได้โบนัสความชำนาญ 2 เท่า
+Ranger|10|Tireless|ไม่รู้เหนื่อย|Magic Action ได้ HP ชั่วคราว 1d8 + ค่าปรับ WIS ใช้ได้เท่าค่าปรับ WIS ต่อพักยาว พักสั้นลด Exhaustion 1 ระดับ
+Ranger|11|Superior Hunter's Prey|เหยื่อของนักล่าขั้นสูง|สาย Hunter: ทำดาเมจตัวที่โดน Hunter's Mark แล้วลงดาเมจเพิ่มของเวทนั้นกับอีกตัวใน 6 ช่องได้ เทิร์นละครั้ง
+Ranger|13|Relentless Hunter|นักล่าไม่ลดละ|โดนดาเมจแล้วสมาธิของ Hunter's Mark ไม่หลุด
+Ranger|14|Nature's Veil|ม่านธรรมชาติ|Bonus Action ล่องหนจนจบเทิร์นถัดไป ใช้ได้เท่าค่าปรับ WIS ต่อพักยาว
+Ranger|15|Superior Hunter's Defense|การป้องกันของนักล่า|สาย Hunter: โดนดาเมจ ใช้ Reaction ต้านทานดาเมจชนิดนั้นจนจบเทิร์น
+Rogue|3|Fast Hands|มือเร็ว|สาย Thief: Bonus Action สะเดาะกุญแจ ปลดกับดัก ล้วงกระเป๋า หรือใช้ของและของวิเศษได้
+Rogue|3|Second-Story Work|นักปีนตึก|สาย Thief: ปีนได้เท่าความเร็วเดิน และใช้ DEX คิดระยะกระโดด
+Rogue|5|Cunning Strike|ฟาดเจ้าเล่ห์|สละ 1d6 ของ Sneak Attack เลือก: ติดพิษ (CON) / ล้ม (DEX) / ถอยครึ่งความเร็วโดยไม่โดนตีสวน
+Rogue|5|Uncanny Dodge|หลบพิสดาร|ตัวที่เห็นตีเราโดน ใช้ Reaction ลดดาเมจครึ่งหนึ่ง
+Rogue|6|Expertise II|เชี่ยวชาญเพิ่ม|เลือกทักษะที่ชำนาญอีก 2 อย่าง ได้โบนัสความชำนาญ 2 เท่า
+Rogue|7|Evasion|หลบฉาก|ทอยป้องกัน DEX ที่ผ่านแล้วโดนครึ่ง: ผ่านไม่โดนเลย ไม่ผ่านโดนครึ่ง
+Rogue|7|Reliable Talent|ฝีมือแน่นอน|ทอยทักษะหรือเครื่องมือที่ชำนาญ ได้ 9 หรือต่ำกว่านับเป็น 10
+Rogue|9|Supreme Sneak|ย่องขั้นสุด|สาย Thief: สละ 1d6 ของ Sneak Attack ตีแล้วยังซ่อนอยู่ ถ้าจบเทิร์นหลังที่กำบัง 3 ใน 4 หรือมิด
+Rogue|11|Improved Cunning Strike|ฟาดเจ้าเล่ห์ขั้นสูง|เลือกผล Cunning Strike ได้ 2 อย่างต่อครั้ง
+Rogue|13|Use Magic Device|ใช้ของวิเศษ|สาย Thief: ผูกของวิเศษได้ 4 ชิ้น ใช้ประจุแล้วทอย d6 ได้ 6 ไม่เสียประจุ และใช้ม้วนเวทได้ทุกแบบ
+Rogue|14|Devious Strikes|ฟาดร้ายกาจ|เลือกเพิ่มได้: มึน (2d6) ทำได้อย่างเดียวในเทิร์นหน้า / สลบ (6d6) / ตาบอด (3d6)
+Rogue|15|Slippery Mind|จิตลื่นไหล|ชำนาญทอยป้องกัน WIS และ CHA
+Sorcerer|3|Draconic Resilience|เกล็ดมังกร|สาย Draconic: HP สูงสุด +3 และ +1 ทุกเลเวลหลังจากนั้น ไม่ใส่เกราะ AC = 10 + DEX + CHA
+Sorcerer|3|Draconic Spells|เวทมังกร|สาย Draconic: เตรียมไว้เสมอ Alter Self, Chromatic Orb, Command, Dragon's Breath · Lv5 Fear, Fly · Lv7 Arcane Eye, Charm Monster · Lv9 Legend Lore, Summon Dragon
+Sorcerer|5|Sorcerous Restoration|ฟื้นพลังเวท|พักสั้นฟื้น Sorcery Points ได้ไม่เกินครึ่งเลเวล พักยาวละ 1 ครั้ง
+Sorcerer|6|Elemental Affinity|ผูกพันธาตุ|สาย Draconic: เลือกธาตุ 1 (กรด เย็น ไฟ สายฟ้า พิษ) ต้านทานธาตุนั้น และบวกค่าปรับ CHA ในดาเมจเวทธาตุนั้น 1 ครั้ง
+Sorcerer|7|Sorcery Incarnate|ร่างแห่งเวท|Innate Sorcery หมดแล้วเสีย 2 Sorcery Points เพื่อใช้ได้ และระหว่างใช้ใส่ Metamagic ได้ 2 แบบต่อเวท
+Sorcerer|10|Metamagic II|ดัดแปลงเวทเพิ่ม|เลือก Metamagic เพิ่มอีก 2 แบบ
+Sorcerer|14|Dragon Wings|ปีกมังกร|สาย Draconic: Bonus Action มีปีกบินได้เร็ว 60 ฟุต 1 ชั่วโมง พักยาวละ 1 ครั้ง หรือเสีย 3 Sorcery Points เพื่อใช้อีก
+Warlock|3|Dark One's Blessing|พรจากผู้มืดมิด|สาย Fiend: ทำศัตรู HP เหลือ 0 หรือคนอื่นทำใกล้เรา 2 ช่อง ได้ HP ชั่วคราวเท่าค่าปรับ CHA + เลเวล
+Warlock|3|Fiend Spells|เวทปีศาจ|สาย Fiend: เตรียมไว้เสมอ Burning Hands, Command, Scorching Ray, Suggestion · Lv5 Fireball, Stinking Cloud · Lv7 Fire Shield, Wall of Fire · Lv9 Geas, Insect Plague
+Warlock|5|Eldritch Invocations 5|คำอัญเชิญเพิ่ม|มี Eldritch Invocations รวม 5 แบบ (Lv7 6 · Lv9 7 · Lv12 8 · Lv15 9)
+Warlock|6|Dark One's Own Luck|โชคของผู้มืดมิด|สาย Fiend: ทอยค่าสถานะหรือทอยป้องกันแล้วบวก 1d10 ได้ ใช้ได้เท่าค่าปรับ CHA ต่อพักยาว
+Warlock|9|Contact Patron|ติดต่อผู้อุปถัมภ์|เตรียม Contact Other Plane ไว้เสมอ ร่ายฟรีและทอยผ่านอัตโนมัติ พักยาวละ 1 ครั้ง
+Warlock|10|Fiendish Resilience|ทนทานแบบปีศาจ|สาย Fiend: พักแล้วเลือกดาเมจ 1 ชนิด (ยกเว้น Force) ที่ต้านทาน
+Warlock|11|Mystic Arcanum 6|เวทลับระดับ 6|เลือกเวท Warlock ระดับ 6 ร่ายฟรีพักยาวละ 1 ครั้ง
+Warlock|13|Mystic Arcanum 7|เวทลับระดับ 7|เลือกเวท Warlock ระดับ 7 ร่ายฟรีพักยาวละ 1 ครั้ง
+Warlock|14|Hurl Through Hell|เหวี่ยงผ่านนรก|สาย Fiend: ตีโดนแล้วเป้าหมายทอยป้องกัน CHA ไม่ผ่านหายไปและโดน 8d10 Psychic กลับมาจบเทิร์นถัดไป พักยาวละ 1 ครั้ง หรือเสียช่องเวทเพื่อใช้อีก
+Warlock|15|Mystic Arcanum 8|เวทลับระดับ 8|เลือกเวท Warlock ระดับ 8 ร่ายฟรีพักยาวละ 1 ครั้ง
+Wizard|3|Evocation Savant|ผู้รู้สายปล่อยพลัง|สาย Evoker: ใส่เวท Evocation 2 บทในสมุดฟรี และได้อีก 1 บททุกครั้งที่ได้ช่องเวทระดับใหม่
+Wizard|3|Potent Cantrip|เวทเล็กทรงพลัง|สาย Evoker: Cantrip พลาดหรือศัตรูทอยผ่าน ก็ยังโดนครึ่งดาเมจ
+Wizard|5|Memorize Spell|จดจำเวท|พักสั้นแล้วเปลี่ยนเวทที่เตรียมไว้ได้ 1 บท
+Wizard|6|Sculpt Spells|ปั้นเวท|สาย Evoker: เลือกคน 1 + ระดับเวท ให้ทอยผ่านและไม่โดนดาเมจจากเวท Evocation ของเรา
+Wizard|10|Empowered Evocation|เวทปล่อยพลังเสริม|สาย Evoker: บวกค่าปรับ INT ในดาเมจเวท Evocation 1 ครั้ง
+Wizard|14|Overchannel|เร่งเวทเกินพิกัด|สาย Evoker: เวทระดับ 1–5 ทำดาเมจเต็มสูงสุด ครั้งแรกฟรี ครั้งต่อไปก่อนพักยาวเราโดน 2d12 Necrotic ต่อระดับ และเพิ่ม 1d12 ทุกครั้ง

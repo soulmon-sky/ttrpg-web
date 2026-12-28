@@ -17,7 +17,7 @@ export const slotTabs = (use) => `<div class="stabs">${[['', 'ทั้งหม
   .map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${v === use}">${t}</button>`).join('')}</div>`;
 
 // ช่องพิมพ์หาเวท: วาดใหม่ทุกตัวอักษรแล้วคืนเคอร์เซอร์ไว้ที่เดิม
-export const searchBox = (q) => `<input type="search" class="find" data-find value="${esc(q)}" placeholder="พิมพ์หาเวท" aria-label="พิมพ์หาเวท">`;
+export const searchBox = (q, what = 'เวท') => `<input type="search" class="find" data-find value="${esc(q)}" placeholder="พิมพ์หา${what}" aria-label="พิมพ์หา${what}">`;
 export const matches = (q) => (e) => e.name.toLowerCase().includes(q.trim().toLowerCase());
 export function bindSearch(wrap, redraw) {
   const el = wrap.querySelector('[data-find]');
