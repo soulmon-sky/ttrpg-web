@@ -42,7 +42,7 @@ export function plan(pack, { cats, entries, room, feet = true, refName, newId })
       if (d.parent) d.parent = ref(kind, d.parent);
       if (d.speed && !feet) d.speed = String(d.speed / 5);
       d.traits?.forEach((t) => { if (t.from) t.from = ref('class', t.from); });
-      const row = { id: newId(), room_id: room, category_id: cat?.id, name: e.name, description: e.description, data: d, visible: true, sort: ++sort };
+      const row = { id: newId(), room_id: room, category_id: cat?.id, name: e.name, description: e.description, data: d, visible: d.pack !== 'a5e', sort: ++sort };
       id.set(key, row.id);
       add.push(row);
       n.add++;

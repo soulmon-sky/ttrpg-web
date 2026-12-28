@@ -10,7 +10,7 @@ const cats = ['race', 'class', 'prof', 'skill', 'spell', 'item'].map((k) => ({ i
 let n = 0;
 const opt = { cats, room: 'r', refName: 'R', newId: () => `n${++n}` };
 const all = plan(pack, { ...opt, entries: [] });
-assert.equal(all.add.length, 864);
+assert.equal(all.add.length, 896);
 assert.ok(!JSON.stringify(all.add).includes('null'), 'ลิงก์ไปคลาส/ทักษะ/เผ่าต้องครบ');
 assert.equal(plan(pack, { ...opt, entries: all.add }).add.length + plan(pack, { ...opt, entries: all.add }).grow.length, 0); // กดซ้ำไม่เพิ่ม
 assert.deepEqual(plan(pack, { ...opt, cats: cats.slice(0, 5), entries: [] }).lost, ['item', 'ref']);
@@ -38,7 +38,7 @@ assert.ok(g.add.find((e) => eng(e.name) === 'vicious mockery').data.condClasses.
 // ชั้นหนังสือ: ที่คั่นทุกอันรวมกันครบทุกรายการ ไม่ซ้ำ และหยิบอันเดียวลิงก์ก็ไม่ขาด
 const mons = Object.values(JSON.parse(readFileSync(new URL('./guide.json', import.meta.url))).mons).filter((m) => m.data.rows.some((r) => r.k === 'CR'));
 const src = { ...pack, mons }, shelf = books(pack);
-const spines = TIERS.flatMap(([, , bs]) => bs.flatMap((b) => shelf[b].parts));
+const spines = TIERS.flatMap(([, , bs, solo = []]) => bs.concat(solo).flatMap((b) => shelf[b].parts));
 for (const list of [spines, shelf.all.parts]) for (const k of Object.keys(src)) {
   const hit = list.filter(([, kind]) => kind === k).flatMap(([, , test]) => src[k].filter(test));
   assert.deepEqual([hit.length, new Set(hit).size], [src[k].length, src[k].length], k);
@@ -53,8 +53,14 @@ assert.deepEqual([bard.class.length, bard.spell, bard.race], [1, undefined, unde
 // คลาสย่อย: ชี้ไปคลาสแม่ ขึ้นให้เลือกตอนเลเวล 3 และความสามารถไม่ปนในคลาสหลัก
 const kids = all.add.filter((e) => e.category_id === 'class' && e.data.parent), lore = id('college of lore');
 assert.equal(new Set(kids.map((e) => e.data.parent)).size, 12);
+assert.ok(all.add.every((e) => e.visible === (e.data.pack !== 'a5e'))); // ของเสริมเริ่มแบบซ่อน
+// คลาสย่อยเสริม (A5E): ครบทุกคลาส ไม่เกินเลเวล 15 มีเครดิตในตัว ไม่ติดไปกับเล่มคลาส D&D
+const extra = pack.class.filter((e) => e.data.pack === 'a5e');
+assert.deepEqual([extra.length, new Set(extra.map((e) => e.data.parent)).size], [32, 12]);
+for (const e of extra) assert.ok(e.description.includes('CC-BY 4.0') && e.description.length <= 4000 && e.data.ups[0].level === 3 && e.data.ups.at(-1).level <= 15, e.name);
+assert.ok(!pack.class.filter((e) => shelf.class.parts.some(([, , t]) => t(e))).some((e) => extra.includes(e)));
 const bardAt = (level, branch = []) => build({ cls: id('bard'), race: id('human'), level, branch }, data);
-assert.deepEqual([bardAt(2, [lore]).branches.length, bardAt(2, [lore]).branch, bardAt(3).branches.length, bardAt(3, [lore]).branch.id], [0, undefined, 1, lore]);
+assert.deepEqual([bardAt(2, [lore]).branches.length, bardAt(2, [lore]).branch, bardAt(3).branches.length, bardAt(3, [lore]).branch.id], [0, undefined, 3, lore]);
 const cut = (b) => b.levelNotes.filter((t) => t.includes('Cutting Words')).length;
 assert.deepEqual([cut(bardAt(3)), cut(bardAt(3, [lore]))], [0, 1]);
 // คลาสเดิมที่มีความสามารถของคลาสย่อยปนอยู่: ไม่ขึ้นถ้าไม่ได้เลือก และไม่ขึ้นซ้ำ

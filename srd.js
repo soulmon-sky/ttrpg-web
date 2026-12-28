@@ -6,6 +6,7 @@ import { eng, gather, plan } from './srd-plan.js';
 export const NAMES = { race: 'เผ่าและเผ่าย่อย', class: 'คลาส', prof: 'ทักษะ', skill: 'สกิล (เวทเล็ก)', spell: 'เวท', item: 'ไอเทม', ref: 'ภูมิหลังและ Feat' };
 const NEW = { race: 'เผ่า', class: 'คลาส/อาชีพ', prof: 'ทักษะ', skill: 'สกิล', spell: 'เวท', item: 'ไอเทม', ref: 'ภูมิหลังและ Feat (D&D)' };
 export const CREDIT = 'This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. สรุปและแปลเป็นไทย';
+export const CREDIT_A5E = 'This work includes material taken from the A5E System Reference Document (A5ESRD) by EN Publishing and available at A5ESRD.com, based on Level Up: Advanced 5th Edition, available at www.levelup5e.com. The A5ESRD is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode. สรุป แปลเป็นไทย และปรับให้เข้ากับ D&D 5e';
 
 export async function loadSrd() {
   const res = await fetch('./srd.json');

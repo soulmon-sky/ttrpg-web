@@ -3,7 +3,7 @@ import * as api from './api.js';
 import { busy, esc, page, toast } from './ui.js';
 import { parseRules } from './logic.js';
 import { coverColor, dress, themeOf, toBook, worldBook } from './cover.js';
-import { CREDIT, NAMES, loadSrd, planSrd, runSrd } from './srd.js';
+import { CREDIT, CREDIT_A5E, NAMES, loadSrd, planSrd, runSrd } from './srd.js';
 import { eng } from './srd-plan.js';
 import { newMons, saveMons } from './beasts.js';
 import { TIERS, books } from './library.js';
@@ -40,13 +40,13 @@ export async function render({ alive, id }) {
   const draw = () => {
     const q = find.trim().toLowerCase(), rows = TIERS.map((t, i) => [t, i]).filter(([, i]) => tier < 0 || i === tier);
     let n = 0;
-    const html = rows.map(([[label, face, from], i]) => {
-      const spines = from.flatMap((b) => shelf[b].parts.map((p, at) => ({ b, at, name: p[0] }))).filter((s) => !q || `${s.name} ${shelf[s.b].name}`.toLowerCase().includes(q));
+    const html = rows.map(([[label, face, from, solo], i]) => {
+      const spines = [...from.flatMap((b) => shelf[b].parts.map((p, at) => ({ b, at, name: p[0] }))), ...(solo ? [{ b: solo, name: shelf[solo].name }] : [])].filter((s) => !q || `${s.name} ${shelf[s.b].name}`.toLowerCase().includes(q));
       const f = !q || shelf[face].name.toLowerCase().includes(q);
       n += spines.length + (f ? 1 : 0);
       return `<section class="tier" aria-label="${esc(label)}"><div class="row">${f ? `<button type="button" class="fc" data-vol="${face}" style="--c:${coverColor(shelf[face].c)}"><b>${esc(shelf[face].name)}</b></button>` : ''}${spines.map((s, x) => {
         const j = (x + i * 5) % 13, lean = x === spines.length - 1 && x > 4, long = s.name.length > 12;
-        return `<button type="button" class="sp${lean ? ' lean' : ''}${long ? ' long' : ''}" data-vol="${s.b}" data-at="${s.at}" aria-label="${esc(`${shelf[s.b].name}: ${s.name}`)}" style="--c:${coverColor(SPINES[j])};width:${W[j]}px;height:${long ? 158 : H[j]}px"><span>${esc(s.name)}</span></button>`;
+        return `<button type="button" class="sp${lean ? ' lean' : ''}${long ? ' long' : ''}" data-vol="${s.b}" ${s.at === undefined ? '' : `data-at="${s.at}" `}aria-label="${esc(s.at === undefined ? s.name : `${shelf[s.b].name}: ${s.name}`)}" style="--c:${coverColor(SPINES[j])};width:${W[j]}px;height:${long ? 158 : H[j]}px"><span>${esc(s.name)}</span></button>`;
       }).join('')}</div><h2><span>D&amp;D 5e · ${esc(label)}</span></h2></section>`;
     }).join('');
     wrap.innerHTML = `<div class="stage"><header><a class="ln" href="#/room/${esc(id)}">← กลับห้อง DM</a><h1>ชั้นหนังสือแนะนำ</h1>
@@ -83,7 +83,7 @@ export async function render({ alive, id }) {
         <p role="status">${s.extra.length ? `ใส่ของที่ส่วนนี้อ้างถึงให้ด้วย: ${s.extra.map((k) => `${NAMES[k.kind]} ${k.add}`).join(', ')} · ` : ''}${s.grow ? `คลาสที่มีแล้ว ${s.grow} คลาสจะเติมเฉพาะของที่ขาด · ` : ''}ชื่อที่มีอยู่แล้วไม่ถูกทับ</p>
         <button type="button" class="openit" data-go="on" ${s.n ? '' : 'disabled'}>${s.n ? `ใส่ที่คั่นไว้ ${s.n} รายการ` : on.size ? 'ที่คั่นไว้มีครบแล้ว' : 'ยังไม่ได้คั่นส่วนไหน'}</button>
         ${on.size < b.parts.length ? `<button type="button" class="line" data-go="all" ${all.n ? '' : 'disabled'}>${all.n ? `ใส่ทั้งเล่ม ${all.n} รายการ` : 'ทั้งเล่มมีครบแล้ว'}</button>` : ''}
-        <p class="srdc">${esc(CREDIT)}</p>`;
+        <p class="srdc">${esc(CREDIT)}</p>${['all', 'sub'].includes(key) ? `<p class="srdc">${esc(CREDIT_A5E)}</p>` : ''}`;
       form.scrollTop = top;
       form.querySelectorAll('[data-i]').forEach((n) => n.addEventListener('click', () => { const i = +n.dataset.i; if (!on.delete(i)) on.add(i); show(); form.querySelector(`[data-i="${i}"]`).focus({ preventScroll: true }); }));
       form.querySelector('[data-all]').addEventListener('click', () => { if (on.size === b.parts.length) on.clear(); else b.parts.forEach((_, i) => on.add(i)); show(); hug(); });
@@ -115,7 +115,7 @@ export async function render({ alive, id }) {
     rest.forEach((x) => { x.inert = true; });
     d.querySelector('[data-back]').focus({ preventScroll: true });
     const cv = d.querySelector('canvas'), w = cv.clientWidth, h = cv.clientHeight;
-    mountBooks(cv, { mode: 'one', w, h, far: 11.5 * Math.max(1, 0.8 * h / w), size: 0.92 }).then((m) => { if (!m) return cv.remove(); if (gone) return m.dispose(); view = m; view.update([toBook(key, b.name, 'D&D 5e', { c: b.c }, theme, true)], 0); });
+    mountBooks(cv, { mode: 'one', w, h, far: 11.5 * Math.max(1, 0.8 * h / w), size: 0.92 }).then((m) => { if (!m) return cv.remove(); if (gone) return m.dispose(); view = m; view.update([toBook(key, b.name, key === 'sub' ? 'A5E' : 'D&D 5e', { c: b.c }, theme, true)], 0); });
   };
   count();
   draw();
