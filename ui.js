@@ -62,24 +62,55 @@ export function page(cls = '') {
   return fullScreen(`login desk ${cls}`, `${FIREFLIES}<div class="shade" aria-hidden="true"></div><div class="wrap"></div>`);
 }
 
+const LIMIT = 500000; // ที่เก็บรูปรับไม่เกิน 512 KB
+// ย่อไฟล์ให้พอดีที่เก็บ: Safari ทำ webp ไม่ได้ (คืน png ก้อนใหญ่มาเงียบๆ) จึงใช้ jpeg แทน เว้นแต่รูปมีพื้นใส
+async function shrink(img, max) {
+  for (let size = max; ; size *= 0.75) {
+    const k = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(img.naturalWidth * k)), height: Math.max(1, Math.round(img.naturalHeight * k)) });
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const make = (type, q) => new Promise((ok) => c.toBlob(ok, type, q));
+    let b = null, type = 'image/webp';
+    for (const q of [0.85, 0.7, 0.55, 0.4]) {
+      b = await make(type, q);
+      if (type === 'image/webp' && b?.type !== type) {
+        if (g.getImageData(0, 0, c.width, c.height).data.some((v, n) => n % 4 === 3 && v < 250)) { b = await make('image/png'); break; } // png ลดคุณภาพไม่ได้ ต้องลดขนาดรูปแทน
+        b = await make(type = 'image/jpeg', q);
+      }
+      if (b && b.size <= LIMIT) break;
+    }
+    if (b && b.size <= LIMIT) return b;
+    if (size < 64) throw new Error('เปิดไฟล์รูปนี้ไม่ได้');
+  }
+}
+const within = (ms, job, msg) => { let t; return Promise.race([job, new Promise((_, no) => { t = setTimeout(() => no(new Error(msg)), ms); })]).finally(() => clearTimeout(t)); };
+
 // เลือกรูปจากเครื่อง ย่อให้เล็ก แล้วอัปโหลด (คืน null ถ้ากดยกเลิก)
-export function pickImage(uid, max = 512) {
-  return new Promise((resolve, reject) => {
-    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
-    input.addEventListener('cancel', () => resolve(null));
-    input.addEventListener('change', async () => {
-      try {
-        const img = await createImageBitmap(input.files[0]);
-        const k = Math.min(1, max / Math.max(img.width, img.height));
-        const c = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        // ที่เก็บรูปรับไม่เกิน 512 KB: ลดคุณภาพทีละขั้นจนพอ
-        const blob = async (q) => { const b = await new Promise((ok) => c.toBlob(ok, 'image/webp', q)); return b.size > 500000 && q > 0.35 ? blob(q - 0.15) : b; };
-        resolve(await uploadIcon(await blob(0.85), uid));
-      } catch (e) { reject(e instanceof DOMException || e instanceof TypeError ? new Error('เปิดไฟล์รูปนี้ไม่ได้') : e); }
+export async function pickImage(uid, max = 512) {
+  // ต้องแปะไว้ในหน้าเว็บ: Safari ทิ้งช่องเลือกไฟล์ที่ลอยอยู่ แล้วไม่บอกว่าเลือกเสร็จ ปุ่มเลยค้าง
+  const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', tabIndex: -1 });
+  input.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  input.setAttribute('aria-hidden', 'true');
+  document.body.append(input);
+  const off = new AbortController();
+  let url;
+  try {
+    const file = await new Promise((ok) => {
+      input.addEventListener('change', () => ok(input.files[0]));
+      input.addEventListener('cancel', () => ok(null));
+      // iPad รุ่นเก่าไม่บอกตอนกดยกเลิก: แตะหน้าเว็บอีกครั้ง = ยกเลิกไปแล้ว
+      if (!('oncancel' in input)) addEventListener('pointerdown', () => ok(null), { capture: true, signal: off.signal });
+      input.click();
     });
-    input.click();
-  });
+    if (!file) return null;
+    toast('กำลังใส่รูป…');
+    url = URL.createObjectURL(file);
+    // ใช้ <img> ไม่ใช้ createImageBitmap: รูปกล้องไอแพดใหญ่มาก และ Safari หมุนรูปให้ถูกเฉพาะทางนี้
+    const img = new Image();
+    await within(20000, new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('เปิดไฟล์รูปนี้ไม่ได้')); img.src = url; }), 'เปิดไฟล์รูปนี้ไม่ได้');
+    return await within(45000, uploadIcon(await shrink(img, max), uid), 'ส่งรูปไม่สำเร็จ เน็ตอาจช้า ลองใหม่อีกครั้ง');
+  } finally { off.abort(); input.remove(); if (url) URL.revokeObjectURL(url); }
 }
 
 // ปุ่มที่กดแล้วทำงานช้า: ล็อกปุ่มระหว่างทำ กันกดซ้ำ
