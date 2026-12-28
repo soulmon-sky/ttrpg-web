@@ -9,7 +9,7 @@
 @keyframes inkIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){[data-paper]>*{animation:none}}
 body *{font-synthesis-weight:none}
-[data-page] .bwrap,[data-page] .btab{transition:opacity .4s}[data-page][data-intro] .bwrap,[data-page][data-intro] .btab{opacity:0}
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.7s}[data-page] .btab{transition:opacity .4s}[data-page][data-intro] .bwrap,[data-page][data-intro] .btab{opacity:0}
 .pet:focus-visible{outline:3px solid #d8b36a}
 
 /* torn paper images derived from @kinetographdev/paper, Copyright (c) 2026 Kinetograph, MIT License */

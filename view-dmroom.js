@@ -1,7 +1,7 @@
 // หน้าห้องของ DM (ตามแบบร่าง): หมวดข้อมูล / ขั้นตอนสร้างตัวละคร / กฎของโลก
 import { W, setWords } from './words.js';
 import * as api from './api.js';
-import { busy, esc, page, pickImage, thaiError, toast } from './ui.js';
+import { busy, esc, melt, page, pickImage, thaiError, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { bySlot, twoLine } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules, speedText, hasSubs, partyOf } from './logic.js';
@@ -35,8 +35,10 @@ const catColor = (c, i) => c.color || TAB_COLORS[i % TAB_COLORS.length];
 const inkOn = (hex) => ([1, 3, 5].reduce((n, at, k) => n + parseInt(hex.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][k], 0) > 150 ? '#2b1d12' : '#fff6e0');
 
 export async function render({ ctx, alive, go, id }) {
+  const opened = !!document.body.dataset.book;
   delete document.body.dataset.book;
   const [room, members, cats, entries, asks, chars] = await Promise.all([api.getRoom(id), api.members(id), api.categories(id), api.entries(id), api.proposals(id), api.characters(id)]);
+  if (opened) await melt();
   if (!alive()) return;
   const root = page('dmbook dmroom');
   const rules = parseRules(room.rules);

@@ -57,6 +57,12 @@ export function closeFullScreen() {
   undress();
 }
 
+// หนังสือกางค้างอยู่แล้วหน้าจริงค่อย ๆ ซึมขึ้นมาแทน (เบราว์เซอร์ที่ไม่มี View Transition เปลี่ยนหน้าทันทีแบบเดิม)
+export const melt = () => new Promise((ok) => {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return ok();
+  document.startViewTransition(() => { ok(); return new Promise((drawn) => setTimeout(drawn, 60)); }).finished.catch(() => {});
+});
+
 // หน้าบนโต๊ะไม้ (หิ่งห้อย + เงา + พื้นที่เนื้อหา)
 export function page(cls = '') {
   return fullScreen(`login desk ${cls}`, `${FIREFLIES}<div class="shade" aria-hidden="true"></div><div class="wrap"></div>`);

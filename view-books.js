@@ -4,7 +4,7 @@ import * as api from './api.js';
 import { busy, esc, page, thaiError, toast } from './ui.js';
 import { levelSteps, partyOf } from './logic.js';
 import { dress, themeOf, toBook } from './cover.js';
-import { mountBooks } from './shelf.js';
+import { landing, mountBooks } from './shelf.js';
 import { ringSize } from './view-rooms.js';
 
 let at = 0;
@@ -43,7 +43,7 @@ export async function render({ alive, go, id }) {
     opening = true;
     wrap.firstChild.classList.add('opening');
     const to = () => { if (!alive()) return; document.body.dataset.book = id; go(`#/room/${id}/sheet?c=${list[at].id}`); };
-    view ? view.open(to) : to();
+    view ? view.open(to, null, landing(true)) : to();
   };
   info();
 

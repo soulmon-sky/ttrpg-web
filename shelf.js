@@ -2,6 +2,9 @@
 import { isSmall } from './ui.js';
 import { still } from './scroll.js';
 
+// กรอบกระดาษของสมุดตัวละคร (.bwrap ใน front.css) มือถือเห็นหน้าเดียว หน้าซ้ายจึงขยายเต็มกรอบ
+export const landing = (made) => { const y = made ? 205 : 254; return isSmall() ? { x: 26, y, w: 2 * (innerWidth - 52), h: Math.max(320, innerHeight - y - 22) } : { x: 110, y: 96, w: 1000, h: 620 }; };
+
 let tool;
 const load = () => { tool ||= import('./lorebook.js').catch((e) => { tool = null; throw e; }); return tool; };
 export async function mountBooks(canvas, options) {
@@ -9,7 +12,7 @@ export async function mountBooks(canvas, options) {
 }
 
 // เข้าหน้าสมุดจากลิงก์ตรง: หนังสือปิดวางอยู่ → before (คัมภีร์โลก) → เปิดเล่ม → หน้าสมุดจริง; กดเพื่อข้ามได้
-export function bookIntro(root, book, before, after = () => {}) {
+export function bookIntro(root, book, before, after = () => {}, made = true) {
   let stopBefore, view, over = false, ready = false;
   const first = (next) => { stopBefore = before(() => { ready = true; if (!over) next(); }); };
   if (still()) { first(after); return () => stopBefore?.(); }
@@ -23,12 +26,12 @@ export function bookIntro(root, book, before, after = () => {}) {
   root.append(cv);
   cv.addEventListener('click', () => { if (ready) end(); });
   (async () => {
-    const m = await Promise.race([mountBooks(cv, { mode: 'one', w, h, far: small ? 22 : 13, size: 0.8, shift: small ? 0 : 0.19 }), new Promise((ok) => setTimeout(ok, 8000))]);
+    const m = await Promise.race([mountBooks(cv, { mode: 'one', w, h, far: small ? 22 : 13, size: 0.8 }), new Promise((ok) => setTimeout(ok, 8000))]);
     if (over) return m?.dispose();
     if (!m) return first(end);
     view = m;
     await view.update([book], 0);
-    setTimeout(() => { if (view && !over) first(() => { view.open(end); setTimeout(end, 9000); }); }, 700);
+    setTimeout(() => { if (view && !over) first(() => { view.open(end, null, landing(made)); setTimeout(end, 9000); }); }, 700);
   })().catch(() => (over ? 0 : ready ? end() : first(end)));
   return kill;
 }

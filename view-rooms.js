@@ -4,7 +4,7 @@ import { busy, esc, isSmall, page, toast } from './ui.js';
 import { formatInvite } from './logic.js';
 import { THEMES, themeOf, toBook, worldBook } from './cover.js';
 import { editCover } from './cover-edit.js';
-import { bindRope, mountBooks, rope } from './shelf.js';
+import { bindRope, landing, mountBooks, rope } from './shelf.js';
 import { lorePages, openRoll } from './scroll.js';
 import { startPet } from './pet.js';
 import { demoOf, demoStore } from './demo.js';
@@ -90,7 +90,7 @@ export async function render({ ctx, alive, go, qs }) {
       if (!x || opening) return;
       opening = true;
       const to = () => { opening = false; if (!alive()) return; document.body.dataset.book = x.room.id; go(`#/room/${x.room.id}${x.fake ? '/player' : ''}`); };
-      const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm ? (isSmall() ? { x: 10, y: 10, w: innerWidth - 20, h: innerHeight - 20 } : { x: 340, y: 36, w: 900, h: 748 }) : undefined) : to(); };
+      const lift = () => { if (!alive()) return; wrap.firstChild.classList.add('opening'); view ? view.open(to, dm ? (isSmall() ? { x: 10, y: 10, w: innerWidth - 20, h: innerHeight - 20 } : { x: 340, y: 36, w: 900, h: 748 }) : undefined, dm ? null : landing(!!x.char)) : to(); };
       if (dm) return lift();
       // ผู้เล่น: คัมภีร์โลกคลี่ก่อน ปิดแล้วหนังสือค่อยเปิด
       api.getRoom(x.room.id).then((r) => { if (alive()) stopLore = openRoll(root, lorePages(r.rules, r.name), { done: lift }); }, () => { if (alive()) lift(); });

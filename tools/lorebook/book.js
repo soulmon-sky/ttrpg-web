@@ -285,8 +285,8 @@ export async function mount(cv, o) {
   // เปิดเล่ม: ลอยเข้ากลางจอ ปกเปิด แล้วกระดาษพลิกทีละแผ่น
   function stepOpen(dt) {
     const q = open, it = items[at].book, ez = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }; q.t += dt;
-    const go = ez(q.t / 0.75), g = it.root, to = new T.Vector3(W / 2 + (q.mid || 0), q.y, q.z);
-    g.position.lerpVectors(q.p, to, go); g.quaternion.slerpQuaternions(q.q, q.flat, go); g.scale.setScalar(size + (1 - size) * go); g.updateMatrixWorld();
+    const go = ez(q.t / 0.75), g = it.root, to = new T.Vector3((W / 2) * q.sx + (q.mid || 0), q.y, q.z);
+    g.position.lerpVectors(q.p, to, go); g.quaternion.slerpQuaternions(q.q, q.flat, go); g.scale.setScalar(size + (1 - size) * go); g.scale.x *= 1 + (q.sx - 1) * go; g.updateMatrixWorld();
     items.forEach((x, i) => { if (i !== at) x.book.root.position.z -= go * 14; });
     it.lay(ez((q.t - 0.5) / 0.95)); if (q.off) cam.setViewOffset(o.w, o.h, q.off.x * (1 - go), q.off.y * (1 - go), o.w, o.h);
     q.leaves.forEach((l, i) => {
@@ -295,8 +295,8 @@ export async function mount(cv, o) {
       p.needsUpdate = true; l.geometry.computeVertexNormals(); l.position.z = D / 2 + 0.012 + (a > 0.5 ? i : q.leaves.length - i) * 0.007 + (q.sheet && a <= 0.5 ? 0.035 : 0);
     });
     if (q.sheet) stepSheet(q, it, ez);
-    else if (q.t > 0.95 + q.leaves.length * 0.17 + 0.5 && !q.sent) { q.sent = true; q.done(); }
-    if (q.t > 6) { q.leaves.forEach((l) => { l.geometry.dispose(); l.removeFromParent(); }); if (q.sheet) { q.sheet.geometry.dispose(); q.sheet.material.dispose(); q.sheet.flat.material.dispose(); q.sheet.removeFromParent(); } it.lay(0); open = null; Object.assign(spinGoal, rest()); wake(); }
+    else if (q.t > 0.95 + q.leaves.length * 0.17 + (q.land ? 0.72 : 0.5) && !q.sent) { q.sent = true; q.done(); }
+    if (q.t > 20) { q.leaves.forEach((l) => { l.geometry.dispose(); l.removeFromParent(); }); if (q.sheet) { q.sheet.geometry.dispose(); q.sheet.material.dispose(); q.sheet.flat.material.dispose(); q.sheet.removeFromParent(); } it.lay(0); open = null; Object.assign(spinGoal, rest()); wake(); }
   }
   let job = Promise.resolve();
   const update = (books, i) => {
@@ -331,7 +331,8 @@ export async function mount(cv, o) {
   return {
     update, spinBy(x, y) { spinGoal.x += x; spinGoal.y += y; wake(); },
     step(d) { if (items.length < 2) return; goal = Math.round(goal) + d; upd(); },
-    open(done, pull) {
+    // land = กรอบกระดาษสองหน้าของหน้าถัดไป (px บนผืนภาพ) เล่มที่กางแล้วไปวางทับพอดี เปลี่ยนหน้าแล้วไม่กระโดด
+    open(done, pull, land) {
       const it = items[at]?.book; if (!it || open || still()) return done(); if (it.root.visible === false) return done();
       let off = null;
       if (o.full) { // มือถือ: ขยายผืนภาพเต็มจอโดยเล่มอยู่ที่เดิม กระดาษที่พลิกจะได้ไม่โดนตัด
@@ -341,7 +342,7 @@ export async function mount(cv, o) {
         o.w = w; o.h = h; gl.setSize(w, h, false); gl.render(scene, cam);
       }
       const fits = 7.2 / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.4; // ระยะที่เห็นหนังสือกางครบทั้งเล่ม
-      // มุมที่หมุนค้างอยู่ให้กลับทางสั้นที่สุด
+      const far = TALL * o.h / (land?.h || 1) / (2 * Math.tan(cam.fov * Math.PI / 360)), k = land && TALL / land.h;
       const leaves = Array.from({ length: pull ? 5 : 9 }, (x, i) => { const lw = FOLD, g = new T.PlaneGeometry(lw, TALL, 22, 6); g.translate(lw / 2, 0, 0); const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: it.paper, color: it.lining.color, roughness: 0.95, side: T.DoubleSide })); m.position.x = -W / 2 + 0.02; m.receiveShadow = i % 3 === 0 || (!!pull && i === 4); it.root.add(m); return Object.assign(m, { base: g.attributes.position.array.slice(), w: lw }); });
       let sheet = null;
       if (pull) {
@@ -351,7 +352,7 @@ export async function mount(cv, o) {
         // สีจริงของกระดาษหน้าเว็บค่อย ๆ ทับ จะได้ไม่กระพริบตอนเปลี่ยนหน้า
         sheet.flat = new T.Mesh(g, new T.MeshBasicMaterial({ map, alphaTest: 0.01, side: T.DoubleSide, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sheet.add(sheet.flat); scene.add(sheet);
       }
-      open = { off, sheet, pull, t0: 1.95, y: pull ? -0.85 : 0, t: 0, p: it.root.position.clone(), q: it.root.quaternion.clone(), flat: new T.Quaternion().setFromEuler(new T.Euler(-0.06, 0, 0)), z: (o.far || 17) - Math.max(pull ? 14 : 11.2, fits), mid: -(o.shift || 0), leaves, done }; wake();
+      open = { off, sheet, pull, land, sx: land ? land.w * k / (2 * FOLD) : 1, t0: 1.95, y: land ? (o.h / 2 - land.y - land.h / 2) * k : pull ? -0.85 : 0, t: 0, p: it.root.position.clone(), q: it.root.quaternion.clone(), flat: new T.Quaternion().setFromEuler(new T.Euler(land ? 0 : -0.06, 0, 0)), z: land ? cam.position.z - far - D / 2 - 0.05 : (o.far || 17) - Math.max(pull ? 14 : 11.2, fits), mid: land ? (land.x + land.w / 2 - o.w / 2) * k : 0, leaves, done }; wake();
     },
     dispose() { dead = true; cancelAnimationFrame(raf); items.forEach((x) => x.book.dispose()); gl.dispose(); }
   };

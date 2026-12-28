@@ -1,7 +1,7 @@
 // หน้าสร้างตัวละคร + สมุดตัวละครของผู้เล่น (ตามแบบร่างหน้า 8, 15, 18)
 import { W } from './words.js';
 import * as api from './api.js';
-import { isSmall, busy, esc, page, pickImage, toast } from './ui.js';
+import { isSmall, busy, esc, melt, page, pickImage, toast } from './ui.js';
 import { coins, copper, parseRules, speedText, partyOf } from './logic.js';
 import { FX, build, twoLine, playerSees, bySlot, canAdd, missing, openTo, prune, usable, fxText } from './char.js';
 import { openScroll } from './suggest.js';
@@ -50,7 +50,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   if (!alive()) return;
   const opened = !!document.body.dataset.book; // หนังสือเปิดมาจากหน้าเลือกเล่มแล้ว
   delete document.body.dataset.book;
-  const root = page('story bookstage'), STEPS = stepNames();
+  const STEPS = stepNames();
   if (preview) entries.splice(0, entries.length, ...playerSees(entries));
   const data = { cats, entries, rules: parseRules(room.rules) };
   const db = preview ? demoStore(id, data.rules) : api;
@@ -62,7 +62,9 @@ export async function render({ ctx, alive, id, preview, peek }) {
   if (!preview && !peek && char?.picks.market) { location.hash = `#/room/${id}/shop`; return; }
   let p = structuredClone(char?.picks || { level: 1 });
   let drawn = !char && !peek && Object.keys(KINDS).some((k) => modeOf(data.rules, k)) ? await db.myDraws(id, ctx.user.id) : { used: 0, got: {} };
+  if (opened) await melt();
   if (!alive()) return;
+  const root = page('story bookstage');
   const rolled = {}; // เลข d20 ที่ทอยได้รอบล่าสุดของแต่ละหมวด {rows, val} (ไม่ได้เก็บลงฐานข้อมูล โหลดหน้าใหม่แล้วเห็นเป็นไพ่แทน)
   let fall = null; // ปิดไพ่/ลูกเต๋าที่ตกค้างอยู่บนสมุด
   let name = char?.name || '';
@@ -528,6 +530,6 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const greet = preview || !greeted.has(id); // DM ดูตัวอย่าง: เห็นหนังสือปิด คัมภีร์ แล้วเปิดเล่ม เหมือนผู้เล่นเข้าครั้งแรกทุกครั้ง
   if (!preview) greeted.add(id);
   const begin = () => { if (!root.isConnected) return; if (root.querySelector('.lover')) return setTimeout(begin, 300); ready = true; drop(); };
-  if (!opened && greet && !peek) stop = bookIntro(root, book(), (next) => openRoll(root, lore, { done: next }), begin);
+  if (!opened && greet && !peek) stop = bookIntro(root, book(), (next) => openRoll(root, lore, { done: next }), begin, !!char);
   else if (!peek) setTimeout(begin, opened ? 900 : 300);
 }
