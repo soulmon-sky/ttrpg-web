@@ -360,7 +360,8 @@ export async function render({ ctx, alive, id, preview, peek }) {
     const o = openEntry(root, e, st ? `<button type="button" class="go" data-take ${st.off || st.on ? 'disabled' : ''}>${st.on ? 'เลือกแล้ว' : st.off ? '🔒 ล็อก' : 'เลือก'}</button>` : '', { full: true });
     addGuide(o, e, cats.find((c) => c.id === e.category_id)?.kind, '.ibody');
     const kin = entries.filter((x) => x.data?.parent === e.id && cats.find((c) => c.id === x.category_id)?.kind === 'class');
-    if (kin.length) o.querySelector('.ibody').insertAdjacentHTML('beforeend', `<h4>${W.class}ย่อย · เลือกได้ตอนเลเวล ${esc(data.rules.subLevel)}</h4><ul class="abil">${kin.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>`);
+    if (kin.length) o.querySelector('.ibody').insertAdjacentHTML('beforeend', `<h4>${W.class}ย่อย · เลือกได้ตอนเลเวล ${esc(data.rules.subLevel)}</h4><ul class="abil">${kin.map((x) => `<li><button type="button" class="kin" data-kin="${esc(x.id)}">${esc(x.name)}</button></li>`).join('')}</ul>`);
+    o.querySelectorAll('[data-kin]').forEach((n) => n.addEventListener('click', () => info('view', byId(n.dataset.kin), b)));
     o.querySelector('[data-take]')?.addEventListener('click', () => { o.remove(); pick(kind, e.id); });
   };
 

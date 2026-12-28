@@ -3,7 +3,7 @@ import { W, setWords } from './words.js';
 import * as api from './api.js';
 import { busy, esc, page, pickImage, thaiError, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
-import { bySlot } from './char.js';
+import { bySlot, twoLine } from './char.js';
 import { formatInvite, loadStats, saveStats, parseRules, speedText, hasSubs, partyOf } from './logic.js';
 import { THEMES, dress, themeOf, worldBook } from './cover.js';
 import { editDetail } from './blocks.js';
@@ -27,7 +27,9 @@ const ROWS = ['prof', 'skill', 'spell']; // หมวดที่แสดงเ
 let spellUse = '';
 let find = ''; // คำค้นเวทหรือไอเทม
 let subRaces = false; // หมวดเผ่า: หน้าแรก = เผ่าหลัก, เพิ่มเติม = เผ่าย่อย
+let mom = ''; // เพิ่มเติม: '' = หัวข้อรายการหลักทั้งหมด, id = เปิดดูของย่อยในหัวข้อนั้น
 const TAB_COLORS = ['#c9a24a', '#921929', '#4f7a8a', '#7a5a8a', '#a06a3a', '#5a5a6a', '#4a6b45'];
+const bare = (name) => name.replace(/\s*\([^()]*\)$/, ''); // ตัดวงเล็บท้ายชื่อ
 const catColor = (c, i) => c.color || TAB_COLORS[i % TAB_COLORS.length];
 // พื้นสีอ่อนใช้ตัวหนังสือเข้ม จะได้อ่านออกทุกสีที่เลือก
 const inkOn = (hex) => ([1, 3, 5].reduce((n, at, k) => n + parseInt(hex.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][k], 0) > 150 ? '#2b1d12' : '#fff6e0');
@@ -83,19 +85,27 @@ export async function render({ ctx, alive, go, id }) {
   };
 
   const chipOf = (kind, e) => {
-    if (e.data?.parent) return `${{ race: W.race, class: W.class }[kind] || ''}ย่อยของ ${entries.find((x) => x.id === e.data.parent)?.name || '?'}`;
+    if (e.data?.parent) return `${{ race: W.race, class: W.class }[kind] || ''}ย่อยของ ${bare(entries.find((x) => x.id === e.data.parent)?.name || '?')}`;
     if (kind === 'race') return e.data?.speed ? speedText(rules, e.data.speed) : '';
     if (kind === 'class') return `${e.data?.special === true ? `${W.class}พิเศษ · ` : ''}เลือด d${e.data?.die || 8} · AC ${e.data?.ac || 10}`;
     return '';
   };
-  const card = (cat, r, asRow) => `<article class="ec ${r.visible ? '' : 'off'}"><b title="${esc(r.name)}">${esc(r.name)}</b>
-    <div class="eb">${asRow ? '' : `<span class="ei ${r.data?.image ? 'pic' : ''}" ${r.data?.image ? `style="background-image:url(${esc(r.data.image)})"` : 'aria-hidden="true"'}>${r.data?.image ? '' : esc(r.name[0] || '')}</span>`}<span><span class="ed">${esc(asRow ? rowHint(r, cat.kind === 'spell') : r.description || '')}</span>${asRow || !chipOf(cat.kind, r) ? '' : `<span class="ch">${esc(chipOf(cat.kind, r))}</span>`}</span></div>
-    <div class="ef"><button type="button" data-view="${r.id}">ดูรายละเอียด</button></div>
+  const kids = (e) => entries.filter((x) => x.data?.parent === e.id);
+  const card = (cat, r, asRow) => `<article class="ec ${r.visible ? '' : 'off'} ${r.data?.parent ? 'sub' : ''}"><b title="${esc(r.name)}">${r.data?.parent ? twoLine(esc(r.name)) : esc(r.name)}</b>
+    <div class="eb">${asRow ? '' : `<span class="ei ${r.data?.image ? 'pic' : ''}" ${r.data?.image ? `style="background-image:url(${esc(r.data.image)})"` : 'aria-hidden="true"'}>${r.data?.image ? '' : esc(r.name[0] || '')}</span>`}<span><span class="ed">${esc(asRow ? rowHint(r, cat.kind === 'spell') : r.description || '')}</span>${asRow || mom || !chipOf(cat.kind, r) ? '' : `<span class="ch">${esc(chipOf(cat.kind, r))}</span>`}</span></div>
+    <div class="ef"><button type="button" data-view="${r.id}">ดูรายละเอียด</button>${!r.data?.parent && (kids(r).length || hasSubs(rules, cat)) ? `<button type="button" data-mom="${r.id}">${subWord(cat)} ${kids(r).length} ▸</button>` : ''}</div>
     <div class="ef"><button type="button" class="${r.visible ? 'see' : 'hid'}" data-vis="${r.id}">${r.visible ? '● เห็น' : '○ ซ่อน'}</button><a href="#/room/${id}/add?cat=${cat.id}&entry=${r.id}">แก้ไข</a><button type="button" class="del" data-delentry="${r.id}">ลบ</button></div></article>`;
+  const subWord = (cat) => (cat.kind === 'class' ? `${W.class}ย่อย` : cat.kind === 'race' ? `${W.race}ย่อย` : 'ข้อมูลพิเศษ');
   const shut = (c) => !!rules.hideCats?.includes(c.id);
   const dataTab = (cat, rows) => {
     const asRows = ROWS.includes(cat?.kind), subs = cat && hasSubs(rules, cat), split = subs || rows.some((e) => e.data?.parent), at = cats.indexOf(cat), gone = Object.keys(W).filter((k) => !cats.some((c) => c.kind === k));
-    const shown = (cat?.kind === 'spell' ? bySlot(rows, spellUse) : rows).filter((e) => !split || !!e.data?.parent === subRaces).filter(['spell', 'item'].includes(cat?.kind) ? matches(find) : () => true);
+    let shown = (cat?.kind === 'spell' ? bySlot(rows, spellUse) : rows).filter((e) => !split || !!e.data?.parent === subRaces).filter(['spell', 'item'].includes(cat?.kind) ? matches(find) : () => true);
+    // หัวข้อของรายการหลัก กดแล้วเห็นของย่อยในหัวข้อนั้น; ของที่รายการหลักหายไปรวมไว้ท้ายสุด
+    const topics = split && subRaces, heads = topics ? rows.filter((e) => !e.data?.parent && (['race', 'class'].includes(cat.kind) ? e.data?.special !== true : kids(e).length)) : [], lost = topics ? rows.filter((e) => e.data?.parent && !rows.some((x) => x.id === e.data.parent)) : [];
+    if (topics && mom && mom !== '?' && !heads.some((e) => e.id === mom)) mom = '';
+    const head = heads.find((e) => e.id === mom), index = topics && !mom && !find;
+    if (topics && mom) shown = mom === '?' ? lost : shown.filter((e) => e.data.parent === mom);
+    const topic = (key, name, list) => `<button type="button" class="tp" data-mom="${key}"><b>${esc(name)}</b><em>${list.length}</em><small>${esc(list.map((x) => bare(x.name)).join(' · ') || `ยังไม่มี${subWord(cat)}`)}</small></button>`;
     const per = asRows ? (split && cat.kind === 'spell' ? 7 : 8) : PER, n = Math.max(1, Math.ceil(shown.length / per));
     pg = Math.min(pg, n - 1);
     const color = cat ? catColor(cat, cats.indexOf(cat)) : '#921929';
@@ -107,9 +117,10 @@ export async function render({ ctx, alive, go, id }) {
         ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
       <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
         <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button><button type="button" class="ink" data-shut="${cat.id}">${shut(cat) ? '○ ปิดจากผู้เล่นอยู่' : '● ผู้เล่นเห็นหมวดนี้'}</button><button type="button" class="ink" data-subs aria-pressed="${subs}" title="รายการย่อยใต้รายการหลักของหมวดนี้">${subs ? '● มีข้อมูลพิเศษ' : '○ ไม่มีข้อมูลพิเศษ'}</button><a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
-        <div class="dt">${split ? `${(cat.kind === 'class' ? [['', W.class], ['1', `${W.class}ย่อย`]] : [['', 'หน้าแรก'], ['1', 'เพิ่มเติม']]).map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}` : ''}${cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : cat.kind === 'item' ? searchBox(find, W.item) : split ? '' : `<span>${HINT()[cat.kind] || HINT().other}</span>`}${subs ? `<a class="special" href="#/room/${id}/add?cat=${cat.id}&sub=1">+ ${cat.kind === 'class' ? `เพิ่ม${W.class}ย่อย` : 'ข้อมูลพิเศษ'}</a>` : ''}</div>
-        <div class="${asRows ? 'rwl' : 'cg'}" style="--cat:${color};--catink:${inkOn(color)}">${shown.slice(pg * per, (pg + 1) * per).map((r) => card(cat, r, asRows)).join('') || '<p>ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>'}</div>
-        <div class="pg"><button type="button" class="ink" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="ink" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>`}</div></div>`;
+        <div class="dt">${split ? `${(cat.kind === 'class' ? [['', W.class], ['1', `${W.class}ย่อย`]] : [['', 'หน้าแรก'], ['1', 'เพิ่มเติม']]).map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}` : ''}${cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : cat.kind === 'item' ? searchBox(find, W.item) : split ? '' : `<span>${HINT()[cat.kind] || HINT().other}</span>`}${subs ? `<a class="special" href="#/room/${id}/add?cat=${cat.id}&${head ? `parent=${head.id}` : 'sub=1'}">+ ${cat.kind === 'class' ? `เพิ่ม${W.class}ย่อย` : 'ข้อมูลพิเศษ'}</a>` : ''}</div>
+        ${topics && mom ? `<div class="tph"><button type="button" class="ink" data-mom="">← หัวข้อทั้งหมด</button><h3>${esc(head?.name || 'รายการหลักถูกลบไปแล้ว')}</h3><span>${subWord(cat)} ${shown.length} อัน</span></div>` : ''}${index ? `<div class="tps" style="--cat:${color}">${heads.map((e) => topic(e.id, e.name, kids(e))).join('')}${lost.length ? topic('?', 'รายการหลักถูกลบไปแล้ว', lost) : ''}${heads.length || lost.length ? '' : `<p>ยังไม่มีรายการหลักในหมวดนี้</p>`}</div>` : `
+        <div class="${asRows ? 'rwl' : 'cg'}" style="--cat:${color};--catink:${inkOn(color)}">${shown.slice(pg * per, (pg + 1) * per).map((r) => card(cat, r, asRows)).join('') || (topics && mom ? `<p>ยังไม่มี${subWord(cat)}ในหัวข้อนี้ กดปุ่มเขียวด้านบนเพื่อเพิ่ม</p>` : '<p>ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>')}</div>
+        <div class="pg"><button type="button" class="ink" data-pg="-1" aria-label="หน้าก่อน" ${pg ? '' : 'disabled'}>◀</button><span>หน้า ${pg + 1} / ${n}</span><button type="button" class="ink" data-pg="1" aria-label="หน้าถัดไป" ${pg < n - 1 ? '' : 'disabled'}>▶</button></div>`}`}</div></div>`;
   };
 
   const stepsTab = () => `
@@ -154,7 +165,7 @@ export async function render({ ctx, alive, go, id }) {
   const stepsChanged = async () => { await save(); draw(); };
   function bind(cat) {
     on('[data-tab]', (b) => { tab = +b.dataset.tab; draw(); });
-    on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; find = ''; subRaces = false; draw(); });
+    on('[data-cat]', (b) => { tab = 0; sel = b.dataset.cat; pg = 0; find = ''; subRaces = false; mom = ''; draw(); });
     on('[data-view]', (b) => {
       const e = entries.find((x) => x.id === b.dataset.view);
       editDetail(root, e, ctx.user.id, async ({ description, image, blocks, guide }) => {
@@ -167,7 +178,8 @@ export async function render({ ctx, alive, go, id }) {
     on('[data-theme]', async (b) => { await api.patchRules(id, { theme: b.dataset.theme }); world.theme = rules.theme = b.dataset.theme; dress(root, world.theme, worldBook(world)); draw(); });
     on('[data-book]', () => { editWorld(root, Object.assign(world, { name: room.name }), ctx.user.id, () => { Object.assign(rules, { book: world.book, theme: world.theme }); room.name = world.name; dress(root, world.theme, worldBook(world)); draw(); }); });
     on('[data-pg]', (b) => { pg += +b.dataset.pg; draw(); });
-    on('[data-grp]', (b) => { subRaces = !!b.dataset.grp; pg = 0; draw(); });
+    on('[data-grp]', (b) => { subRaces = !!b.dataset.grp; mom = ''; pg = 0; draw(); });
+    on('[data-mom]', (b) => { subRaces = true; mom = b.dataset.mom; pg = 0; draw(); });
     on('[data-use]', (b) => { spellUse = b.dataset.use; pg = 0; draw(); });
     on('[data-copy]', async () => { await navigator.clipboard.writeText(formatInvite(room.invite_code)); toast('คัดลอกแล้ว'); });
     on('[data-pic]', async () => {
