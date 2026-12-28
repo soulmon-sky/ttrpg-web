@@ -10,6 +10,7 @@ import { MINI, lorePages, openRoll, storyPages } from './scroll.js';
 import { bookIntro } from './shelf.js';
 import { editCover } from './cover-edit.js';
 import { openBeasts } from './beasts.js';
+import { addGuide } from './guide.js';
 import { dress, themeOf, toBook } from './cover.js';
 
 const STEPS = [['เผ่า', 'เลือกเผ่า', 'กดที่การ์ดเพื่อเลือก'], ['คลาส', 'เลือกคลาส', 'คลาสกำหนดเลือดและช่องเวท'],
@@ -258,6 +259,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const info = (kind, e, b) => {
     const st = kind === 'view' ? null : stateOf(kind, e, b);
     const o = openEntry(root, e, st ? `<button type="button" class="go" data-take ${st.off || st.on ? 'disabled' : ''}>${st.on ? 'เลือกแล้ว' : st.off ? '🔒 ล็อก' : 'เลือก'}</button>` : '', { full: true });
+    addGuide(o, e, cats.find((c) => c.id === e.category_id)?.kind, '.el', '.ibody');
     o.querySelector('[data-take]')?.addEventListener('click', () => { o.remove(); pick(kind, e.id); });
   };
 

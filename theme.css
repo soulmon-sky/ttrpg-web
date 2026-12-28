@@ -434,11 +434,11 @@ input[type=checkbox]{accent-color:#8c1c2c}
 .bst .art img{display:block;width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}.bst .art img.all{object-fit:contain;box-sizing:border-box;padding:24px 24px 44px 90px;-webkit-mask:none;mask:none}
 .bst .ap{position:absolute;right:20px;bottom:20px;display:flex;gap:8px;flex-wrap:wrap}
 .bst .blk2{position:absolute;left:34px;top:26px;width:468px;max-height:650px;box-sizing:border-box;overflow:auto;padding:14px 20px 16px;background:linear-gradient(rgba(255,250,230,.5),rgba(255,250,230,.5)),#f3e3b8;border-block:7px solid #b07f35;box-shadow:0 6px 18px rgba(40,22,8,.45);line-height:1.45;scrollbar-width:thin}
-.bst .blk2 h2{margin:0;text-align:center;font:400 1.75em/1.4 'Chonburi',serif;color:var(--head);overflow-wrap:anywhere}.bst .hd em{display:block;text-align:center}
-.bst .blk2 h3{margin:.7em 0 .35em;font:400 1.2em/1.5 'Chonburi',serif;color:var(--head);border-bottom:1.5px solid var(--head)}
-.bst .blk2 p{margin:0 0 .55em;white-space:pre-wrap;overflow-wrap:anywhere}.bst .blk2 .kv{margin:0;padding-left:1em;text-indent:-1em}.bst .blk2 .kv b{color:var(--head)}.bst .blk2 .tale{font-style:italic}
-.bst .cut{display:block;height:5px;margin:.55em 0;background:var(--head);clip-path:polygon(0 0,100% 40%,100% 60%,0 100%)}
-.bst .bs{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px 2px;margin:0;text-align:center}.bst .bs dt{font-weight:700;color:var(--head)}.bst .bs dd{margin:0;white-space:nowrap}
+:is(.bst,.gd) .blk2 h2{margin:0;text-align:center;font:400 1.75em/1.4 'Chonburi',serif;color:var(--head);overflow-wrap:anywhere}:is(.bst,.gd) .hd em{display:block;text-align:center}
+:is(.bst,.gd) .blk2 h3{margin:.7em 0 .35em;font:400 1.2em/1.5 'Chonburi',serif;color:var(--head);border-bottom:1.5px solid var(--head)}
+:is(.bst,.gd) .blk2 p{margin:0 0 .55em;white-space:pre-wrap;overflow-wrap:anywhere}:is(.bst,.gd) .blk2 .kv{margin:0;padding-left:1em;text-indent:-1em}:is(.bst,.gd) .blk2 .kv b{color:var(--head)}:is(.bst,.gd) .blk2 .tale{font-style:italic}
+:is(.bst,.gd) .cut{display:block;height:5px;margin:.55em 0;background:var(--head);clip-path:polygon(0 0,100% 40%,100% 60%,0 100%)}
+:is(.bst,.gd) .bs{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px 2px;margin:0;text-align:center}:is(.bst,.gd) .bs dt{font-weight:700;color:var(--head)}:is(.bst,.gd) .bs dd{margin:0;white-space:nowrap}
 .bst .pgs>footer{position:absolute;right:24px;bottom:10px;display:flex;gap:12px;align-items:baseline;padding:2px 12px;background:rgba(246,232,196,.86);color:#5a3a16;font-size:14px}.bst .pgs>footer b{font-size:17px}
 .bst .ar{position:absolute;left:8px;top:410px;width:52px;height:60px;border:1.5px solid #d8b36a;background:#3a2417;color:#f6ecd2;font-size:20px;cursor:pointer}.bst .ar.nx{left:auto;right:8px}.bst .ar:disabled{opacity:.3;cursor:default}
 .bst .toc{height:100%;box-sizing:border-box;padding:26px 38px;display:flex;flex-direction:column;gap:14px}.bst .th{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-bottom:12px;border-bottom:3px solid var(--head)}
@@ -451,7 +451,7 @@ input[type=checkbox]{accent-color:#8c1c2c}
 .bst .ed :is(input,textarea,select){display:block;width:100%;min-width:0;min-height:42px;box-sizing:border-box;margin:0;padding:6px 10px;border:1px solid #a98a55;background:#fffaf0;color:#2b1d12;font:16px/1.5 'Taviraj','Noto Sans Thai',sans-serif}.bst .ed textarea{resize:vertical;field-sizing:content;min-height:64px}.bst .ed .nm{font:400 21px 'Chonburi',serif;color:var(--head)}.bst .ed .st{font-weight:700;color:var(--head);border-width:0 0 2px;border-color:var(--head);background:none}
 .bst .ed label{font-weight:600;font-size:14px}.bst .r2{display:grid;grid-template-columns:130px 1fr;gap:8px}.bst .r3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bst .r6{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}.bst .r6 input{padding:4px;text-align:center}.bst .rk{display:grid;grid-template-columns:150px 1fr;gap:8px}
 .bst .sec,.bst .it{display:grid;gap:8px}.bst .it{padding-left:10px;border-left:3px solid #b07f35}.bst .it>div{display:flex;gap:6px}.bst .dash{min-height:42px;border:1.5px dashed #8a6f45;background:none;color:#5a3a16;font:600 15px 'Taviraj','Noto Sans Thai',sans-serif;cursor:pointer}
-.bst :is(h2,h3){color:var(--head)!important}.bst :is(h2,h3)::after,.bst :is(h2,h3)::before{content:none!important}
+.bst :is(h2,h3),.gd :is(h2,h3,h4){color:var(--head)!important}:is(.bst,.gd) :is(h2,h3)::after,:is(.bst,.gd) :is(h2,h3)::before{content:none!important}
 @media (prefers-reduced-motion:reduce){.bst .bleaf{display:none}}
 @media (max-width:800px),(max-height:500px){
 .bst{overflow:auto}.bst .bk{position:static;width:auto;height:auto;transform:none;padding:0 8px 76px}.bst nav{position:sticky;top:0;z-index:3;left:auto;right:auto;height:auto;flex-wrap:wrap;gap:6px;margin:0 -8px 8px;padding:8px;background:#22150d}.bst nav span{flex:1 1 0}.bst nav{gap:5px}.bst .bb{padding:0 8px;min-height:44px;font-size:14px}
@@ -460,3 +460,12 @@ input[type=checkbox]{accent-color:#8c1c2c}
 .bst .blk2,.bst .ed{position:relative;left:auto;top:auto;width:auto;height:auto;max-height:none;margin:8px;padding:12px 14px}.bst .art:not(:empty)+article.blk2{margin-top:-28px}.bst .pgs>footer{position:static;justify-content:flex-end;background:none}
 .bst .ar{position:fixed;z-index:3;top:auto;bottom:10px;left:10px}.bst .ar.nx{right:10px}.bst .toc{padding:14px 12px}.bst .tf{margin-left:0;width:100%}#front .bst .tf input{flex:1 1 100%;width:auto}.bst .tl{grid-template-columns:1fr 1fr;gap:10px;overflow:visible}.bst .tp,.bst .tp img{height:130px}
 .bst .rk{grid-template-columns:1fr 1.4fr}.bst .r2{grid-template-columns:120px 1fr}}
+/* คู่มือเวท (guide.js) */
+.gd{color:#2b1d12;font:16px/1.6 'Taviraj','Noto Sans Thai',sans-serif;margin-top:16px}.gd h4{margin:14px 0 6px;font:400 19px/1.5 'Chonburi',serif}.gd ul{margin:0;padding-left:20px}.gd li{margin:0 0 6px;overflow-wrap:anywhere}
+.gp{display:grid;justify-items:center;gap:8px;text-align:center;width:100%}.gp svg{display:block;width:100%;height:auto;max-height:340px}.gd .gk{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin:0;font-size:14px}.gk i{display:inline-block;width:13px;height:13px;margin-right:5px;border:1px solid #3a2417;vertical-align:-1px}.gd .gs{margin:0;font-size:16px;max-width:36em}.gd .gc{margin:14px 0 0;font-size:13px;color:#5a4328}
+.gd details{margin:0 0 8px;border:1.5px solid #b07f35;background:#f9efd2}.gd summary{display:flex;align-items:center;gap:12px;min-height:60px;box-sizing:border-box;padding:6px 12px;cursor:pointer;list-style:none}.gd summary::-webkit-details-marker{display:none}.gd summary::after{content:'▾';margin-left:auto;color:var(--head);font-size:20px}.gd details[open] summary::after{content:'▴'}.gd summary:focus-visible{outline:3px solid var(--head);outline-offset:2px}
+.gd summary span{min-width:0}.gd summary :is(b,small){display:block;line-height:1.4}.gd summary b{color:var(--head);font-size:17px}.gd summary small{font-size:14px}.gd .ft{flex:none;width:42px;height:42px}
+.gd .hd h2{display:none}.gd .blk2{padding:6px 16px 14px;border-top:1.5px solid #b07f35;line-height:1.5;font-size:16px}
+#front .ebook .el.hasgd{overflow:auto;justify-content:safe center}.none.hasgd{width:100%;overflow:auto;max-height:600px}.none .gd{margin:0}
+@media (max-width:800px),(max-height:500px){#front .ebook .el.hasgd{height:auto;padding:16px 12px}.none.hasgd{max-height:none}.gp svg{max-height:300px}}
+#front .gd .blk2 h3{padding:0;font:400 19px/1.5 'Chonburi',serif}

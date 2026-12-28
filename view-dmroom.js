@@ -155,7 +155,7 @@ export async function render({ ctx, alive, go, id }) {
         const now = (await api.entries(id)).find((x) => x.id === e.id) || e, data = { ...now.data, image, blocks };
         await api.updateEntry(e.id, { description, data });
         Object.assign(e, { description, data }); draw();
-      });
+      }, cats.find((c) => c.id === e.category_id)?.kind);
     });
     on('[data-theme]', async (b) => { await api.patchRules(id, { theme: b.dataset.theme }); world.theme = rules.theme = b.dataset.theme; dress(root, world.theme, worldBook(world)); draw(); });
     on('[data-book]', () => { editWorld(root, Object.assign(world, { name: room.name }), ctx.user.id, () => { Object.assign(rules, { book: world.book, theme: world.theme }); room.name = world.name; dress(root, world.theme, worldBook(world)); draw(); }); });

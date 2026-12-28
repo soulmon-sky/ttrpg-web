@@ -1,6 +1,7 @@
 // ตัวแก้ข้อความสลับรูป (คัมภีร์โลก และรายละเอียดข้อมูล) + หน้าต่างให้ DM เขียนรายละเอียดของเผ่า คลาส ฯลฯ
 import { busy, esc, pickImage, toast } from './ui.js';
 import { isPic } from './scroll.js';
+import { addGuide } from './guide.js';
 
 // วาดช่องแก้ลงใน host; blocks ถูกแก้ในที่เดิม เรียก changed ทุกครั้งที่เปลี่ยน
 export function blockEditor(host, blocks, uid, changed) {
@@ -26,7 +27,7 @@ export function blockEditor(host, blocks, uid, changed) {
 }
 
 // DM: รูปใหญ่ คำอธิบาย และรายละเอียดข้างใน; save(patch) บันทึกลงฐานข้อมูล
-export function editDetail(root, e, uid, save) {
+export function editDetail(root, e, uid, save, kind) {
   const d = document.createElement('div'), rest = [...root.children];
   let image = e.data?.image || '', dirty = false;
   const blocks = structuredClone(e.data?.blocks || []);
@@ -54,6 +55,7 @@ export function editDetail(root, e, uid, save) {
   d.addEventListener('click', (ev) => { if (ev.target === d || ev.target === d.firstChild) close(); });
   d.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } });
   root.append(d);
+  addGuide(d, e, kind, '.none', '.txt');
   rest.forEach((x) => { x.inert = true; });
   $('[data-x]').focus({ preventScroll: true });
 }
