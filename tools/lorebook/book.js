@@ -104,7 +104,12 @@ async function paint(b, tex, res) {
       font(s * k); lines.forEach((l, i) => x.fillText(l, cx, mid + (i - (lines.length - 1) / 2) * s * 1.45 * k));
       if (desc) { x.font = `400 ${0.145 * u * k}px Taviraj,serif`; x.fillText(desc, cx, mid + up + 0.12 * u * k, sx * 0.74 * k); }
       b.box = { x: (cx - fx) / sx, y: mid / h, l: (cx - half - fx) / sx, r: (cx + half - fx) / sx, t: (mid - up) / h, b: (mid - up + tall) / h };
-      if (name) { x.save(); x.translate(sx + D * u / 2, h * 0.405); x.rotate(Math.PI / 2); font(0.19 * u); x.fillText(name, 0, 0, h * 0.15); x.restore(); }
+    }
+    if (b.spine) { // ชื่อบนสัน: sy = ตำแหน่งบนลงล่าง ss = ขนาด (%) ย่อเองไม่ให้ล้นสัน
+      const s = Math.min(0.155 * u * b.ss / 100, D * u * 0.62);
+      x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${s}px Chonburi,serif`;
+      const long = x.measureText(b.spine).width, k = Math.min(1, h * 0.92 / long), half = long * k / 2 + h * 0.03;
+      x.translate(sx + D * u / 2, Math.max(half, Math.min(h - half, h * b.sy / 100))); x.rotate(Math.PI / 2); x.font = `400 ${s * k}px Chonburi,serif`; x.fillText(b.spine, 0, 0); x.restore();
     }
     x.restore();
   };
@@ -207,7 +212,7 @@ export function makeBook(b, tex, res) {
   return self;
 }
 const key = (b) => [b.theme, b.plain].join();
-const face = (b) => [b.color, b.smooth, b.edge, b.name, b.desc, b.showName, b.showDesc, b.art?.length, b.art?.slice(-40), b.artMode, b.fit, b.nx, b.ny, b.ns, b.zoom, b.px, b.py].join('|');
+const face = (b) => [b.color, b.smooth, b.edge, b.name, b.desc, b.showName, b.showDesc, b.art?.length, b.art?.slice(-40), b.artMode, b.fit, b.nx, b.ny, b.ns, b.zoom, b.px, b.py, b.spine, b.sy, b.ss].join('|');
 
 // mode ring = หมุนเลือกหลายเล่ม, one = ดูเล่มเดียว
 export async function mount(cv, o) {

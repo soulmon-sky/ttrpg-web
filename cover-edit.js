@@ -5,7 +5,7 @@ import { mountBooks } from './shelf.js';
 
 // o = { uid, name, desc, cover, theme, dm, save(cover, {name, theme}) } ; DM แก้ชื่อโลก คำอธิบาย และธีมได้ด้วย
 export function editCover(root, o) {
-  let c = { mode: 'front', zoom: 100, px: 50, py: 50, nx: 52, ny: 63, ns: 100, ...coverText(o.cover), ...(o.cover || {}) }, name = o.name, theme = o.theme, view = null, gone = false;
+  let c = { mode: 'front', zoom: 100, px: 50, py: 50, nx: 52, ny: 63, ns: 100, sy: 40, ss: 100, ...coverText(o.cover), ...(o.cover || {}) }, name = o.name, theme = o.theme, view = null, gone = false;
   if (o.cover?.art && !o.cover.mode) c.mode = ''; // รูปเดิมที่วางพอดีหน้าปก: คงไว้จนกว่าจะเปลี่ยนเอง
   if (o.dm) c.desc = o.cover?.desc || '';
   const d = document.createElement('div'), rest = [...root.children];
@@ -19,6 +19,7 @@ export function editCover(root, o) {
   const show = () => { if (job) { again = true; return; } job = Promise.resolve(view?.update([book()], 0)).finally(() => { job = null; if (again && !gone) { again = false; show(); } }); };
   const close = () => { gone = true; view?.dispose(); rest.forEach((x) => { x.inert = false; }); d.remove(); };
   const tog = (k, t) => `<button type="button" class="ln" data-tog="${k}" aria-pressed="${c[k] !== false}">${t}</button>`;
+  c.showSpine = !!c.showSpine;
   const slide = (k, t, lo, hi) => `<label class="sl"><span>${t}</span><input type="range" data-n="${k}" min="${lo}" max="${hi}" value="${c[k]}"></label>`;
   const tpl = () => (c.mode === 'wrap' ? 'wrap' : 'front');
   let how = false; // เปิดคู่มือแม่แบบค้างไว้ตอนวาดฟอร์มใหม่
@@ -26,8 +27,9 @@ export function editCover(root, o) {
     d.querySelector('form').innerHTML = `
       ${o.dm ? `<label>ชื่อโลก<input type="text" data-name maxlength="60" value="${esc(name)}"></label><label>คำอธิบาย<input type="text" data-desc maxlength="80" value="${esc(c.desc)}" placeholder="สั้น ๆ ไม่ใส่ก็ได้"></label>`
     : `<h2>${esc(name)}</h2><div class="gold">${esc(o.desc)}</div>`}
-      <div class="ops">${tog('showName', 'ชื่อบนปก')}${tog('showDesc', o.dm ? 'คำอธิบายบนปก' : 'ชื่อโลกบนปก')}</div>
+      <div class="ops">${tog('showName', 'ชื่อบนปก')}${tog('showDesc', o.dm ? 'คำอธิบายบนปก' : 'ชื่อโลกบนปก')}${tog('showSpine', 'ชื่อบนสัน')}</div>
       ${c.showName !== false || c.showDesc !== false ? `<div class="place"><p>ลากชื่อบนปกไปวางตรงไหนก็ได้ หรือเลื่อนแถบข้างล่าง</p>${slide('ns', 'ขนาดชื่อ', 40, 250) + slide('nx', 'ซ้าย ขวา', 0, 100) + slide('ny', 'ขึ้น ลง', 0, 100)}<button type="button" class="ln" data-center>กลับที่เดิม</button></div>` : ''}
+      ${c.showSpine ? `<div class="place"><label>ข้อความบนสัน<input type="text" data-spine maxlength="40" value="${esc(c.spine || '')}" placeholder="${esc(name)}"></label>${slide('ss', 'ขนาดบนสัน', 40, 200) + slide('sy', 'ขึ้น ลง', 0, 100)}</div>` : ''}
       ${o.dm ? `<div class="ops"><span>ธีม</span>${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="ln" data-theme="${k}" aria-pressed="${k === theme}">${t}</button>`).join('')}</div>` : `<div class="gold">ธีม${THEMES[theme]} (DM เลือก)</div>`}
       <div class="ops"><span>สีปก</span>${Object.entries(COVERS).map(([k, [hex, t]]) => `<button type="button" class="sw" data-c="${k}" style="background:${hex}" aria-label="${t}" title="${t}" aria-pressed="${coverColor(c.c) === hex}"></button>`).join('')}<input type="color" value="${coverColor(c.c)}" aria-label="เลือกสีเอง" title="เลือกสีเอง" data-hex="c"></div>
       <div class="ops"><span>สีขอบ</span><button type="button" class="ln" data-edge="" aria-pressed="${!c.edge}">เหมือนปก</button>${Object.entries({ ...COVERS, gold: ['#b98d46', 'ทอง'] }).map(([, [hex, t]]) => `<button type="button" class="sw" data-edge="${hex}" style="background:${hex}" aria-label="ขอบ${t}" title="${t}" aria-pressed="${c.edge === hex}"></button>`).join('')}<input type="color" value="${c.edge || coverColor(c.c)}" aria-label="เลือกสีขอบเอง" title="เลือกสีขอบเอง" data-hex="edge"></div>
@@ -45,6 +47,7 @@ export function editCover(root, o) {
     const set = (p) => { c = { ...c, ...p }; form(); show(); };
     $('[data-name]', 'input', (n) => { name = n.value; show(); });
     $('[data-desc]', 'input', (n) => { c.desc = n.value; show(); });
+    $('[data-spine]', 'input', (n) => { c.spine = n.value; show(); });
     $('[data-tog]', 'click', (n) => set({ [n.dataset.tog]: c[n.dataset.tog] === false }));
     $('[data-theme]', 'click', (n) => { theme = n.dataset.theme; set({}); });
     $('[data-c]', 'click', (n) => set({ c: n.dataset.c }));
