@@ -4,7 +4,7 @@ import { busy, esc, isSmall, page, toast } from './ui.js';
 import { formatInvite } from './logic.js';
 import { THEMES, themeOf, toBook, worldBook } from './cover.js';
 import { editCover } from './cover-edit.js';
-import { mountBooks } from './shelf.js';
+import { bindRope, mountBooks, rope } from './shelf.js';
 import { lorePages, openRoll } from './scroll.js';
 import { startPet } from './pet.js';
 
@@ -68,6 +68,8 @@ export async function render({ ctx, alive, go, qs }) {
         <a class="openit" href="#/room/${esc(x.room.id)}">${dm ? 'เปิดห้อง' : x.char ? 'เปิดสมุด' : 'สร้างตัวละคร'}</a>
         <div class="row">${dm || x.char ? '<button type="button" class="ln" data-edit>แต่งหนังสือ</button>' : ''}${dm ? '<button type="button" class="ln" data-del>ลบโลกนี้</button>' : ''}</div>`;
       $('.flat').innerHTML = list.map((y, i) => `<button type="button" data-i="${i}" aria-pressed="${i === at}" style="background:${y.book().color}">${esc(y.book().name)}</button>`).join('');
+      $('[data-rope]')?.remove();
+      if (dm && x) { $('.info').insertAdjacentHTML('afterend', rope(esc(x.room.id))); bindRope(wrap); }
       $('[data-copy]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(formatInvite(x.room.invite_code)); toast('คัดลอกแล้ว'); });
       $('.info .openit')?.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(); });
       $('[data-del]')?.addEventListener('click', (e) => busy(e.target, async () => { if (await removeWorld(x.room)) { rows = rows.filter((r) => r.rooms !== x.room); draw(); } }));

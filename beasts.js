@@ -35,6 +35,22 @@ export function statBlock(e, statNames = []) {
 // มอนสเตอร์ D&D ที่เล่มนี้ยังไม่มี (guide.json มีตัวที่เวทเสกด้วย ตัวพวกนั้นไม่มีค่า CR จึงไม่เอา)
 export const newMons = (mons, list) => { const have = new Set(list.map((e) => eng(e.name))); return Object.values(mons).filter((m) => m.data.rows.some((r) => r.k === 'CR') && !have.has(eng(m.name))); };
 
+// ใส่ชุดมอนสเตอร์ D&D (จากในเล่ม หรือจากชั้นหนังสือ); คืน null ถ้าไม่ได้ใส่
+export async function addDnd(roomId, { cat, list }) {
+  const res = await fetch('./guide.json');
+  if (!res.ok) throw new Error('โหลดชุดมอนสเตอร์ไม่สำเร็จ ลองใหม่อีกครั้ง');
+  const add = newMons((await res.json()).mons, list);
+  if (!add.length) { toast('มีครบแล้ว'); return null; }
+  if (!confirm(`ใส่มอนสเตอร์ D&D 5e ${add.length} ตัวในสารานุกรม? เริ่มแบบซ่อนจากผู้เล่นทุกตัว ชื่อที่มีอยู่แล้วไม่ถูกทับ`)) return null;
+  cat ||= await newShelf(roomId);
+  const rows = add.map((m, i) => ({ id: crypto.randomUUID(), room_id: roomId, category_id: cat.id, name: m.name, description: '', visible: false, sort: list.length + i,
+    data: { beast: 'mon', ...m.data, rows: [...m.data.rows, { k: 'ที่มา', v: 'D&D 5e SRD 5.2.1 (CC BY 4.0) แปลไทย' }] } }));
+  await api.saveEntries(rows);
+  toast(`ใส่แล้ว ${rows.length} ตัว เปิดสารานุกรมเพื่อใส่รูปและแก้ค่าได้`);
+  return { cat, rows };
+}
+const newShelf = (roomId) => api.addCategory({ room_id: roomId, name: 'สารานุกรม', kind: 'beast', sort: 99 });
+
 export async function openBeasts(root, { roomId, name, stats, uid, dm = false, seen = (l) => l, done = () => {} }) {
   let { cat, list } = await api.beasts(roomId);
   list = seen(list);
@@ -104,14 +120,13 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
   };
   const to = (n) => { if (n === at) return; turn = n > at ? 1 : -1; at = n; draw(); layer.focus({ preventScroll: true }); };
   const start = (e) => { edit = structuredClone(e); const b = blank(), d = edit.data; edit.data = { ...b, ...d, blocks: d.blocks || [], rows: [...(d.rows || []), ...b.rows.filter((r) => !d.rows?.some((x) => x.k === r.k))], secs: [...(d.secs || []), ...b.secs.filter((s) => !d.secs?.some((x) => x.t === s.t))] }; dirty = false; draw(); };
-  const shelf = async () => { cat ||= await api.addCategory({ room_id: roomId, name: 'สารานุกรม', kind: 'beast', sort: 99 }); };
   const save = async () => {
     const row = { name: edit.name.trim(), description: edit.description.trim(), data: tidy(edit.data) };
     if (!row.name) { layer.querySelector('.nm').focus(); return toast('ใส่ชื่อก่อน', true); }
     let e = list.find((x) => x.id === edit.id);
     if (e) { await api.updateEntry(e.id, row); Object.assign(e, row); }
     else {
-      await shelf();
+      cat ||= await newShelf(roomId);
       // เริ่มแบบซ่อนไว้ก่อน DM กดเปิดให้ผู้เล่นเห็นเอง
       e = await api.addEntry({ room_id: roomId, category_id: cat.id, visible: false, sort: list.length, ...row });
       list.push(e);
@@ -148,16 +163,9 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
     row: () => { edit.data.rows.push({ k: '', v: '' }); draw(true); }, sec: () => { edit.data.secs.push({ t: '', items: [{ n: '', x: '' }] }); draw(true); },
     addtext: () => ed.addText(), addpic: () => ed.addPic(),
     dnd: async () => {
-      const res = await fetch('./guide.json');
-      if (!res.ok) throw new Error('โหลดชุดมอนสเตอร์ไม่สำเร็จ ลองใหม่อีกครั้ง');
-      const add = newMons((await res.json()).mons, list);
-      if (!add.length) return toast('มีครบแล้ว');
-      if (!confirm(`ใส่มอนสเตอร์ D&D 5e ${add.length} ตัว? เริ่มแบบซ่อนจากผู้เล่นทุกตัว ชื่อที่มีอยู่แล้วไม่ถูกทับ`)) return;
-      await shelf();
-      const rows = add.map((m, i) => ({ id: crypto.randomUUID(), room_id: roomId, category_id: cat.id, name: m.name, description: '', visible: false, sort: list.length + i,
-        data: { beast: 'mon', ...m.data, rows: [...m.data.rows, { k: 'ที่มา', v: 'D&D 5e SRD 5.2.1 (CC BY 4.0) แปลไทย' }] } }));
-      await api.saveEntries(rows);
-      list.push(...rows); draw(); toast(`ใส่แล้ว ${rows.length} ตัว กดเข้าไปใส่รูปและแก้ค่าได้`);
+      const got = await addDnd(roomId, { cat, list });
+      if (!got) return;
+      cat = got.cat; list.push(...got.rows); draw();
     },
     item: (v) => { edit.data.secs[v].items.push({ n: '', x: '' }); draw(true); },
     rm: (v) => { const [i, j] = v.split('.'); edit.data.secs[i].items.splice(j, 1); touch(); draw(true); },

@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { eng, plan } from './srd-plan.js';
+import { eng, pick, plan } from './srd-plan.js';
 import { build, missing } from './char.js';
 import { parseRules } from './logic.js';
 const pack = JSON.parse(readFileSync(new URL('./srd.json', import.meta.url)));
@@ -34,4 +34,10 @@ assert.deepEqual(old, frozen);
 assert.deepEqual([b.id, b.visible, b.data.die, b.data.slots.slice(0, 2), b.data.slots.at(-1).level, b.data.ups[0]], ['mine', false, '4', old.data.slots, '15', old.data.ups[0]]);
 assert.ok(b.description.startsWith(old.description) && b.description.includes('Countercharm') && b.description.length <= 4000);
 assert.ok(g.add.find((e) => eng(e.name) === 'vicious mockery').data.condClasses.includes('mine'));
+// หยิบทีละเล่ม: ทุกลิงก์ต้องชี้ไปของที่ใส่มาด้วย
+for (const k of Object.keys(pack)) {
+  const p = plan(pick(pack, k), { ...opt, entries: [] }), ids = new Set(p.add.map((e) => e.id));
+  assert.ok(!JSON.stringify(p.add).includes('null') && p.kinds.at(-1).kind === k, k);
+  for (const e of p.add) for (const x of [...(e.data.condClasses || []), ...(e.data.chooseFrom || []), e.data.parent].filter(Boolean)) assert.ok(ids.has(x), e.name);
+}
 console.log('srd ok');

@@ -8,7 +8,7 @@ import { THEMES, dress, themeOf, worldBook } from './cover.js';
 import { editDetail } from './blocks.js';
 import { editWorld, removeWorld } from './view-rooms.js';
 import { bindLevels, levelsTab } from './view-levels.js';
-import { openSrd } from './srd.js';
+import { bindRope, rope } from './shelf.js';
 import { openBeasts } from './beasts.js';
 import { bindSearch, matches, rowHint, searchBox, slotTabs } from './book.js';
 
@@ -68,7 +68,7 @@ export async function render({ ctx, alive, go, id }) {
         <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}<button type="button" class="tome" data-beasts><span>สารานุกรม</span></button></nav>
         <div class="folk"><div class="fh"><b>ผู้เล่นในห้อง</b><a class="ink" href="#/room/${id}/books">สมุดผู้เล่น</a></div>
           ${people.map(({ who, char }) => `<${char ? `a href="#/room/${id}/sheet?c=${char.id}"` : 'div'} class="fr"><i ${char?.icon_url ? `style="background-image:url(${esc(char.icon_url)})"` : ''}></i><span><b>${esc(who)}</b><small>${esc(char?.name || 'ยังไม่สร้างตัวละคร')}</small></span>${char ? '<em aria-hidden="true">›</em></a>' : '</div>'}`).join('') || '<p>ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</p>'}</div>
-      </aside>
+      </aside>${rope(id)}
       <div class="bd"><div aria-hidden="true" class="under" style="transform:rotate(1.2deg)"></div><div aria-hidden="true" class="under two" style="transform:rotate(-.6deg)"></div>
       <div class="sheetpaper board" data-paper>
         <nav class="strip" aria-label="ส่วนของห้อง">${[0, 1, 2, 4, 3].map((i) => `<button type="button" data-tab="${i}" aria-pressed="${i === tab}">${TABS[i]}${i === 3 && waiting ? ` (${waiting})` : ''}</button>`).join('')}</nav>
@@ -98,7 +98,7 @@ export async function render({ ctx, alive, go, id }) {
     const color = cat ? catColor(cat, cats.indexOf(cat)) : '#921929';
     return `<div class="data">
       <div class="cl2"><h2>${esc(room.name)}</h2><div class="cl">${cats.map((c, i) => `<button type="button" class="ct" data-cat="${c.id}" aria-pressed="${c.id === cat?.id}"><i aria-hidden="true" style="background:${catColor(c, i)}"></i><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}<button type="button" class="ct" data-beasts><b class="mbk" aria-hidden="true"></b><span>สารานุกรม</span><small>${entries.filter((e) => e.data?.beast).length}</small></button></div>
-        <button type="button" class="ink" data-newcat>+ เพิ่มหมวดใหม่</button><button type="button" class="ink" data-srd>+ ใส่ D&amp;D 5e ทั้งชุด</button>
+        <button type="button" class="ink" data-newcat>+ เพิ่มหมวดใหม่</button>
         ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
       <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
         <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button>${cat.kind === 'other' ? '<button type="button" class="ink" data-delcat>ลบหมวดนี้</button>' : ''}<a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
@@ -175,7 +175,7 @@ export async function render({ ctx, alive, go, id }) {
     });
     on('[data-delworld]', async () => { if (await removeWorld(room)) go('#/'); });
     on('[data-beasts]', () => openBeasts(root, { done: async () => { entries.splice(0, entries.length, ...await api.entries(id)); draw(); }, roomId: id, name: room.name, stats: loadStats(rules).map((s) => s.name), uid: ctx.user.id, dm: true }));
-    on('[data-srd]', () => openSrd(root, { room, cats, entries, rules, done: async () => { cats.splice(0, cats.length, ...await api.categories(id)); entries.splice(0, entries.length, ...await api.entries(id)); if (alive()) draw(); } }));
+    bindRope(wrap);
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();
       if (!name) return;

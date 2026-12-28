@@ -32,3 +32,14 @@ export function bookIntro(root, book, before) {
   })().catch(() => (over ? 0 : ready ? end() : first(end)));
   return kill;
 }
+
+// เชือกดึงข้างจอ พาไปชั้นหนังสือแนะนำของโลกนั้น (มือถือเป็นปุ่มธรรมดา)
+export const rope = (roomId) => `<a class="rope" data-rope href="#/room/${roomId}/library"><i aria-hidden="true"></i><span>ชั้นหนังสือแนะนำ</span></a>`;
+export function bindRope(wrap) {
+  wrap.querySelector('[data-rope]')?.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || still() || isSmall()) return;
+    e.preventDefault();
+    const a = e.currentTarget;
+    a.animate([{ translate: '0 0' }, { translate: '0 34px', offset: 0.45 }, { translate: '0 -6px', offset: 0.8 }, { translate: '0 0' }], { duration: 480, easing: 'ease-in-out' }).onfinish = () => { if (a.isConnected) location.hash = a.hash; };
+  });
+}

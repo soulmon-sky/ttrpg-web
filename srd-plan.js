@@ -3,13 +3,16 @@
 export const eng = (n) => (n.match(/^[\x20-\x7e’]+?(?= \(|$)/)?.[0] ?? n.match(/\(([A-Za-z' ]+)\)/)?.[1] ?? n).trim().toLowerCase();
 const SAME = { drow: 'dark elf' }; // ชื่อที่เรียกต่างกันแต่เป็นอันเดียวกัน
 const KINDS = ['prof', 'class', 'race', 'skill', 'spell', 'item', 'ref']; // ทักษะและคลาสมาก่อน เพราะหมวดอื่นอ้างถึง
+// หยิบทีละเล่มจากชั้น: เอาหมวดที่เล่มนั้นอ้างถึงมาด้วย (เวทต้องรู้จักคลาส คลาสต้องรู้จักทักษะ)
+const NEED = { class: ['prof'], race: ['class', 'prof'], skill: ['class', 'prof'], spell: ['class', 'prof'] };
+export const pick = (pack, kind) => (kind ? Object.fromEntries([...(NEED[kind] || []), kind].map((k) => [k, pack[k]])) : pack);
 const top = (rows) => Math.max(0, ...(rows || []).map((r) => Number(r.level) || 0));
 
 export function plan(pack, { cats, entries, room, feet = true, refName, newId }) {
   const catOf = (kind) => cats.find((c) => (kind === 'ref' ? c.name === refName : c.kind === kind));
   const add = [], grow = [], kinds = [], lost = [], ids = {};
   let sort = Math.max(0, ...entries.map((e) => e.sort || 0));
-  for (const kind of KINDS) {
+  for (const kind of KINDS.filter((k) => pack[k])) {
     const cat = catOf(kind), mine = cat ? entries.filter((e) => e.category_id === cat.id) : [];
     const have = new Map(mine.map((e) => [eng(e.name), e]));
     const id = (ids[kind] = new Map());
