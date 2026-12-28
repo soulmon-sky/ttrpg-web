@@ -2,7 +2,9 @@
 // เก็บเป็นรายการในหมวด kind = beast; ผู้เล่นได้เฉพาะรายการที่ visible (ฐานข้อมูลกรองให้)
 import * as api from './api.js';
 import { busy, esc, pickImage, toast } from './ui.js';
-import { isPic, still } from './scroll.js';
+import { blocksHtml, isPic, still } from './scroll.js';
+import { blockEditor } from './blocks.js';
+import { eng } from './srd-plan.js';
 import { bindSearch, matches, searchBox } from './book.js';
 
 const TYPES = { mon: 'มอนสเตอร์', npc: 'NPC' };
@@ -13,7 +15,8 @@ export const blank = () => ({ beast: 'mon', sub: '', ac: '', hp: '', speed: '', 
 const full = (...v) => v.some((x) => String(x ?? '').trim());
 export function tidy(d) {
   return { ...d, stats: Object.fromEntries(Object.entries(d.stats || {}).filter(([, v]) => full(v))), rows: (d.rows || []).filter((r) => full(r.v)),
-    secs: (d.secs || []).map((s) => ({ ...s, items: s.items.filter((i) => full(i.n, i.x)) })).filter((s) => s.items.length) };
+    secs: (d.secs || []).map((s) => ({ ...s, items: s.items.filter((i) => full(i.n, i.x)) })).filter((s) => s.items.length),
+    blocks: (d.blocks || []).filter((b) => (b.pic ? isPic(b.img) : full(b.text))) };
 }
 const mod = (v) => { const n = Math.floor((Number(v) - 10) / 2); return Number.isFinite(n) ? ` (${n < 0 ? '−' + -n : '+' + n})` : ''; };
 
@@ -27,20 +30,23 @@ export function statBlock(e, statNames = []) {
     kv(d.rows.map((r) => [r.k, r.v]))].filter(Boolean);
   return `<div class="hd"><h2>${esc(e.name)}</h2>${d.sub ? `<em>${esc(d.sub)}</em>` : ''}</div>${parts.map((x) => `<i class="cut" aria-hidden="true"></i>${x}`).join('')}<i class="cut" aria-hidden="true"></i>
     ${e.description?.trim() ? `<p class="tale">${esc(e.description)}</p>` : ''}
-    ${d.secs.map((s) => `${full(s.t) ? `<h3>${esc(s.t)}</h3>` : ''}${s.items.map((i) => `<p>${full(i.n) ? `<b><i>${esc(i.n)}</i></b> ` : ''}${esc(i.x)}</p>`).join('')}`).join('')}`;
+    ${d.secs.map((s) => `${full(s.t) ? `<h3>${esc(s.t)}</h3>` : ''}${s.items.map((i) => `<p>${full(i.n) ? `<b><i>${esc(i.n)}</i></b> ` : ''}${esc(i.x)}</p>`).join('')}`).join('')}${blocksHtml(d.blocks)}`;
 }
+// มอนสเตอร์ D&D ที่เล่มนี้ยังไม่มี (guide.json มีตัวที่เวทเสกด้วย ตัวพวกนั้นไม่มีค่า CR จึงไม่เอา)
+export const newMons = (mons, list) => { const have = new Set(list.map((e) => eng(e.name))); return Object.values(mons).filter((m) => m.data.rows.some((r) => r.k === 'CR') && !have.has(eng(m.name))); };
 
-export async function openBeasts(root, { roomId, name, stats, uid, dm = false, seen = (l) => l }) {
+export async function openBeasts(root, { roomId, name, stats, uid, dm = false, seen = (l) => l, done = () => {} }) {
   let { cat, list } = await api.beasts(roomId);
   list = seen(list);
   const layer = document.createElement('div'), rest = [...root.children], last = document.activeElement;
-  let at = -1, turn = 0, find = '', type = '', edit = null, dirty = false; // at = -1 คือสารบัญ
+  let ed = null, at = -1, turn = 0, find = '', type = '', edit = null, dirty = false; // at = -1 คือสารบัญ
   layer.className = 'bst';
   layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'สารานุกรม');
   layer.tabIndex = -1;
   const shown = () => list.filter((e) => (!type || e.data.beast === type) && matches(find)(e));
+  const touch = () => { dirty = true; };
   const drop = () => !dirty || confirm('ยังไม่ได้บันทึก ออกเลยไหม');
-  const kill = () => { rest.forEach((x) => { x.inert = false; }); layer.remove(); removeEventListener('beforeunload', warn); if (last?.isConnected) last.focus({ preventScroll: true }); };
+  const kill = () => { rest.forEach((x) => { x.inert = false; }); layer.remove(); removeEventListener('beforeunload', warn); if (last?.isConnected) last.focus({ preventScroll: true }); done(); };
   const warn = (ev) => { if (dirty) ev.preventDefault(); };
   addEventListener('beforeunload', warn);
 
@@ -57,20 +63,22 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
 
   const inp = (p, v, label, ph = '', cls = '') => `<input type="text" class="${cls}" data-p="${p}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(label)}">`;
   const area = (p, v, label, ph) => `<textarea rows="2" maxlength="4000" data-p="${p}" placeholder="${esc(ph)}" aria-label="${esc(label)}">${esc(v)}</textarea>`;
+  // กางสองหน้า: ซ้ายรูปกับค่า ขวาเรื่องราว ท่า และข้อความกับรูปเพิ่มเติม
   const form = () => {
-    const d = edit.data;
-    return `<div class="art">${art(d)}<div class="ap"><button type="button" class="bb" data-pic>${isPic(d.image) ? 'เปลี่ยนรูป' : '+ ใส่รูป'}</button>${isPic(d.image) ? `<button type="button" class="bb" data-fit>${d.fit === 'all' ? 'ขยายเต็มหน้า' : 'ให้เห็นทั้งรูป'}</button><button type="button" class="bb" data-nopic>เอารูปออก</button>` : ''}</div></div>
-      <form class="blk2 ed" data-form><p class="hint">กรอกเท่าที่มี ช่องที่เว้นว่างจะไม่แสดงในเล่ม</p>
+    const d = edit.data, pic = isPic(d.image);
+    return `<form class="ed" data-form><section class="fp"><p class="hint">กรอกเท่าที่มี ช่องที่เว้นว่างจะไม่แสดงในเล่ม</p>
+      <div class="fpic">${pic ? `<img src="${esc(d.image)}" alt="">` : '<span>ยังไม่มีรูป</span>'}<div><button type="button" class="bb" data-pic>${pic ? 'เปลี่ยนรูป' : '+ ใส่รูป'}</button>${pic ? `<button type="button" class="bb" data-fit>${d.fit === 'all' ? 'ขยายเต็มหน้า' : 'ให้เห็นทั้งรูป'}</button><button type="button" class="bb" data-nopic>เอารูปออก</button>` : ''}</div></div>
       <input type="text" class="nm" data-p="name" maxlength="80" value="${esc(edit.name)}" placeholder="ชื่อ (ต้องมี)" aria-label="ชื่อ">
       <div class="r2"><select data-p="data.beast" aria-label="ประเภท">${Object.entries(TYPES).map(([v, t]) => `<option value="${v}" ${v === d.beast ? 'selected' : ''}>${t}</option>`).join('')}</select>${inp('data.sub', d.sub, 'บรรทัดใต้ชื่อ', 'ขนาด ชนิด ฝ่าย เช่น ขนาดกลาง ผีดิบ')}</div>
       <div class="r3">${[['ac', 'AC'], ['hp', 'เลือด (HP)'], ['speed', 'ความเร็ว']].map(([k, t]) => `<label>${t}${inp(`data.${k}`, d[k], t)}</label>`).join('')}</div>
       <div class="r6">${[...new Set([...stats, ...Object.keys(d.stats)])].map((n) => `<label>${esc(n)}${inp(`data.stats.${n}`, d.stats[n] ?? '', n)}</label>`).join('')}</div>
       ${d.rows.map((r, i) => `<div class="rk">${inp(`data.rows.${i}.k`, r.k, 'หัวข้อ', 'หัวข้อ')}${inp(`data.rows.${i}.v`, r.v, r.k || 'ข้อมูล')}</div>`).join('')}
-      <button type="button" class="dash" data-row>+ เพิ่มหัวข้อ</button>
-      <b>เรื่องราว / คำอธิบาย</b>${area('description', edit.description, 'คำอธิบาย', 'เล่าว่าเป็นใคร เจอที่ไหน')}
+      <button type="button" class="dash" data-row>+ เพิ่มหัวข้อ</button></section>
+      <section class="fp"><b>เรื่องราว / คำอธิบาย</b>${area('description', edit.description, 'คำอธิบาย', 'เล่าว่าเป็นใคร เจอที่ไหน')}
       ${d.secs.map((s, i) => `<div class="sec">${inp(`data.secs.${i}.t`, s.t, 'ชื่อส่วน', 'ชื่อส่วน', 'st')}${s.items.map((x, j) => `<div class="it"><div>${inp(`data.secs.${i}.items.${j}.n`, x.n, 'ชื่อ', 'ชื่อท่าหรือความสามารถ')}<button type="button" class="bb" data-rm="${i}.${j}" aria-label="ลบข้อนี้">✕</button></div>${area(`data.secs.${i}.items.${j}.x`, x.x, 'รายละเอียด', 'ทำอะไรได้')}</div>`).join('')}
         <button type="button" class="dash" data-item="${i}">+ เพิ่มใน${esc(s.t || 'ส่วนนี้')}</button></div>`).join('')}
-      <button type="button" class="dash" data-sec>+ เพิ่มส่วนใหม่</button></form>`;
+      <button type="button" class="dash" data-sec>+ เพิ่มส่วนใหม่</button>
+      <b>ข้อความและรูปเพิ่มเติม</b><div class="blks"></div><div class="r2 two"><button type="button" class="dash" data-addtext>+ ข้อความ</button><button type="button" class="dash" data-addpic>+ รูป</button></div></section></form>`;
   };
 
   // ย่อตัวหนังสือทีละขั้นให้พอดีหน้า ถ้ายังยาวเกินจึงเลื่อนอ่าน
@@ -80,29 +88,30 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
     for (let s = 16; s >= 13; s -= 0.5) { b.style.fontSize = `${s}px`; if (b.scrollHeight <= b.clientHeight + 1) return; }
   };
   const draw = (keep) => {
-    const top = keep ? layer.querySelector('.blk2')?.scrollTop : 0;
+    const tops = keep ? [...layer.querySelectorAll('.fp,.blk2')].map((x) => x.scrollTop) : [];
     const rows = shown(), e = edit || rows[at];
     layer.innerHTML = `<div class="bk"><nav><button type="button" class="bb" data-off>${edit ? 'ยกเลิก' : 'ปิดหนังสือ'}</button>${!edit && e ? '<button type="button" class="bb" data-toc>สารบัญ</button>' : ''}<span></span>
-      ${!dm ? '' : edit ? '<button type="button" class="bb go" data-save>บันทึก</button>' : e ? `${eye(e)}<button type="button" class="bb" data-edit>แก้ไข</button><button type="button" class="bb" data-del>ลบ</button>` : '<button type="button" class="bb go" data-new="mon">+ เพิ่มมอนสเตอร์</button><button type="button" class="bb go" data-new="npc">+ เพิ่ม NPC</button>'}</nav>
+      ${!dm ? '' : edit ? '<button type="button" class="bb go" data-save>บันทึก</button>' : e ? `${eye(e)}<button type="button" class="bb" data-edit>แก้ไข</button><button type="button" class="bb" data-del>ลบ</button>` : '<button type="button" class="bb" data-dnd>+ ใส่มอนสเตอร์ D&amp;D 5e</button><button type="button" class="bb go" data-new="mon">+ เพิ่มมอนสเตอร์</button><button type="button" class="bb go" data-new="npc">+ เพิ่ม NPC</button>'}</nav>
       <div class="cov"><div class="pgs" data-paper>${edit ? form() : e ? sheet(e, at) : index()}</div>${turn && !still() ? `<i class="bleaf ${turn < 0 ? 'back' : ''}" aria-hidden="true"></i>` : ''}</div>
       ${edit || !rows.length ? '' : `<button type="button" class="ar" data-by="-1" aria-label="หน้าก่อน" ${at >= 0 ? '' : 'disabled'}>◀</button><button type="button" class="ar nx" data-by="1" aria-label="หน้าถัดไป" ${at < rows.length - 1 ? '' : 'disabled'}>▶</button>`}</div>`;
     turn = 0;
     shrink();
-    if (keep) layer.querySelector('.blk2').scrollTop = top; else layer.scrollTop = 0;
+    if (edit) ed = blockEditor(layer.querySelector('.blks'), edit.data.blocks, uid, touch);
+    if (keep) layer.querySelectorAll('.fp,.blk2').forEach((x, i) => { x.scrollTop = tops[i]; }); else layer.scrollTop = 0;
     // ปุ่มที่เพิ่งกดหายไปตอนวาดใหม่ ดึงโฟกัสกลับมาให้ Esc กับลูกศรยังใช้ได้
     if (layer.isConnected && !layer.contains(document.activeElement)) layer.focus({ preventScroll: true });
     if (!edit && !e) bindSearch(layer, (v) => { find = v; draw(); });
   };
   const to = (n) => { if (n === at) return; turn = n > at ? 1 : -1; at = n; draw(); layer.focus({ preventScroll: true }); };
-  const start = (e) => { edit = structuredClone(e); const b = blank(), d = edit.data; edit.data = { ...b, ...d, rows: [...(d.rows || []), ...b.rows.filter((r) => !d.rows?.some((x) => x.k === r.k))], secs: [...(d.secs || []), ...b.secs.filter((s) => !d.secs?.some((x) => x.t === s.t))] }; dirty = false; draw(); };
-  const touch = () => { dirty = true; };
+  const start = (e) => { edit = structuredClone(e); const b = blank(), d = edit.data; edit.data = { ...b, ...d, blocks: d.blocks || [], rows: [...(d.rows || []), ...b.rows.filter((r) => !d.rows?.some((x) => x.k === r.k))], secs: [...(d.secs || []), ...b.secs.filter((s) => !d.secs?.some((x) => x.t === s.t))] }; dirty = false; draw(); };
+  const shelf = async () => { cat ||= await api.addCategory({ room_id: roomId, name: 'สารานุกรม', kind: 'beast', sort: 99 }); };
   const save = async () => {
     const row = { name: edit.name.trim(), description: edit.description.trim(), data: tidy(edit.data) };
     if (!row.name) { layer.querySelector('.nm').focus(); return toast('ใส่ชื่อก่อน', true); }
     let e = list.find((x) => x.id === edit.id);
     if (e) { await api.updateEntry(e.id, row); Object.assign(e, row); }
     else {
-      cat ||= await api.addCategory({ room_id: roomId, name: 'สารานุกรม', kind: 'beast', sort: 99 });
+      await shelf();
       // เริ่มแบบซ่อนไว้ก่อน DM กดเปิดให้ผู้เล่นเห็นเอง
       e = await api.addEntry({ room_id: roomId, category_id: cat.id, visible: false, sort: list.length, ...row });
       list.push(e);
@@ -137,11 +146,25 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
     fit: () => { edit.data.fit = edit.data.fit === 'all' ? '' : 'all'; touch(); draw(true); },
     nopic: () => { delete edit.data.image; touch(); draw(true); },
     row: () => { edit.data.rows.push({ k: '', v: '' }); draw(true); }, sec: () => { edit.data.secs.push({ t: '', items: [{ n: '', x: '' }] }); draw(true); },
+    addtext: () => ed.addText(), addpic: () => ed.addPic(),
+    dnd: async () => {
+      const res = await fetch('./guide.json');
+      if (!res.ok) throw new Error('โหลดชุดมอนสเตอร์ไม่สำเร็จ ลองใหม่อีกครั้ง');
+      const add = newMons((await res.json()).mons, list);
+      if (!add.length) return toast('มีครบแล้ว');
+      if (!confirm(`ใส่มอนสเตอร์ D&D 5e ${add.length} ตัว? เริ่มแบบซ่อนจากผู้เล่นทุกตัว ชื่อที่มีอยู่แล้วไม่ถูกทับ`)) return;
+      await shelf();
+      const rows = add.map((m, i) => ({ id: crypto.randomUUID(), room_id: roomId, category_id: cat.id, name: m.name, description: '', visible: false, sort: list.length + i,
+        data: { beast: 'mon', ...m.data, rows: [...m.data.rows, { k: 'ที่มา', v: 'D&D 5e SRD 5.2.1 (CC BY 4.0) แปลไทย' }] } }));
+      await api.saveEntries(rows);
+      list.push(...rows); draw(); toast(`ใส่แล้ว ${rows.length} ตัว กดเข้าไปใส่รูปและแก้ค่าได้`);
+    },
     item: (v) => { edit.data.secs[v].items.push({ n: '', x: '' }); draw(true); },
     rm: (v) => { const [i, j] = v.split('.'); edit.data.secs[i].items.splice(j, 1); touch(); draw(true); },
   };
   layer.addEventListener('click', (ev) => {
     ev.stopPropagation();
+    if (ev.composedPath().some((n) => n.classList?.contains('blks'))) return; // ตัวแก้ข้อความสลับรูปจัดการปุ่มของตัวเอง
     const b = ev.target.closest('button');
     const k = b && !b.disabled && Object.keys(b.dataset).find((x) => acts[x]);
     if (k) busy(b, () => acts[k](b.dataset[k]));

@@ -65,7 +65,7 @@ export async function render({ ctx, alive, go, id }) {
           <div class="inv"><span>รหัสเชิญ: <b>${esc(formatInvite(room.invite_code))}</b></span><button type="button" data-copy>คัดลอก</button></div>
           <div class="ths"><b>ธีม</b>${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-pressed="${k === themeOf(world.theme)}">${t}</button>`).join('')}</div>
         </div>
-        <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}<button type="button" class="tool" data-beasts>สารานุกรม</button></nav>
+        <nav class="tools" aria-label="เครื่องมือ DM">${[['lore', 'คัมภีร์โลก'], ['past', 'ประวัติ'], ['story', 'เนื้อเรื่อง'], ['shop', 'ร้านค้า'], ['player', 'มุมมองผู้เล่น']].map(([k, t]) => `<a class="tool" href="#/room/${id}/${k}">${t}</a>`).join('')}<button type="button" class="tome" data-beasts><span>สารานุกรม</span></button></nav>
         <div class="folk"><div class="fh"><b>ผู้เล่นในห้อง</b><a class="ink" href="#/room/${id}/books">สมุดผู้เล่น</a></div>
           ${people.map(({ who, char }) => `<${char ? `a href="#/room/${id}/sheet?c=${char.id}"` : 'div'} class="fr"><i ${char?.icon_url ? `style="background-image:url(${esc(char.icon_url)})"` : ''}></i><span><b>${esc(who)}</b><small>${esc(char?.name || 'ยังไม่สร้างตัวละคร')}</small></span>${char ? '<em aria-hidden="true">›</em></a>' : '</div>'}`).join('') || '<p>ยังไม่มีผู้เล่น ส่งรหัสเชิญให้เพื่อน</p>'}</div>
       </aside>
@@ -97,7 +97,7 @@ export async function render({ ctx, alive, go, id }) {
     pg = Math.min(pg, n - 1);
     const color = cat ? catColor(cat, cats.indexOf(cat)) : '#921929';
     return `<div class="data">
-      <div class="cl2"><h2>${esc(room.name)}</h2><div class="cl">${cats.map((c, i) => `<button type="button" class="ct" data-cat="${c.id}" aria-pressed="${c.id === cat?.id}"><i aria-hidden="true" style="background:${catColor(c, i)}"></i><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}</div>
+      <div class="cl2"><h2>${esc(room.name)}</h2><div class="cl">${cats.map((c, i) => `<button type="button" class="ct" data-cat="${c.id}" aria-pressed="${c.id === cat?.id}"><i aria-hidden="true" style="background:${catColor(c, i)}"></i><span>${esc(c.name)}</span><small>${entries.filter((e) => e.category_id === c.id).length}</small></button>`).join('')}<button type="button" class="ct" data-beasts><b class="mbk" aria-hidden="true"></b><span>สารานุกรม</span><small>${entries.filter((e) => e.data?.beast).length}</small></button></div>
         <button type="button" class="ink" data-newcat>+ เพิ่มหมวดใหม่</button><button type="button" class="ink" data-srd>+ ใส่ D&amp;D 5e ทั้งชุด</button>
         ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
       <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
@@ -174,7 +174,7 @@ export async function render({ ctx, alive, go, id }) {
       room.name = name; draw();
     });
     on('[data-delworld]', async () => { if (await removeWorld(room)) go('#/'); });
-    on('[data-beasts]', () => openBeasts(root, { roomId: id, name: room.name, stats: loadStats(rules).map((s) => s.name), uid: ctx.user.id, dm: true }));
+    on('[data-beasts]', () => openBeasts(root, { done: async () => { entries.splice(0, entries.length, ...await api.entries(id)); draw(); }, roomId: id, name: room.name, stats: loadStats(rules).map((s) => s.name), uid: ctx.user.id, dm: true }));
     on('[data-srd]', () => openSrd(root, { room, cats, entries, rules, done: async () => { cats.splice(0, cats.length, ...await api.categories(id)); entries.splice(0, entries.length, ...await api.entries(id)); if (alive()) draw(); } }));
     on('[data-newcat]', async () => {
       const name = prompt('ชื่อหมวดใหม่')?.trim();

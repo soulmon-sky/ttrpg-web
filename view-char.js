@@ -33,7 +33,7 @@ function paginate(blocks, room = ROOM_PX) {
   return pages;
 }
 
-// preview = DM ดูมุมมองผู้เล่นใหม่: ลองเลือกได้ แต่ไม่บันทึกและไม่อัปโหลดอะไร
+// preview = DM ดูมุมมองผู้เล่นใหม่: ลองเลือกและแต่งปกได้ แต่ไม่บันทึกอะไร
 // peek = DM เปิดสมุดของผู้เล่น (id ตัวละคร): อ่านอย่างเดียว
 export async function render({ ctx, alive, id, preview, peek }) {
   const [room, cats, entries, chars] = await Promise.all([api.getRoom(id), api.categories(id), api.entries(id), api.characters(id)]);
@@ -202,7 +202,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       ${editing ? '' : toggle('spells', 'สลับเวท') + toggle('skills', 'ปลดล็อกสกิล') + (pastShown(data.rules).topics.length ? toggle('past', 'เลือกประวัติใหม่') : '') + '<button type="button" data-purse>เงิน/กระเป๋า</button>'}<button type="button" data-edit>${editing ? '✕ ยกเลิกการแก้' : '✎ แก้ตัวละคร (DM)'}</button></div>` : '';
     const at = tabs.indexOf(step);
     wrap.innerHTML = `<div class="stage ${sheet ? 'sheet' : ''}" data-one="${!bioOpen && facing ? 'l' : 'r'}">
-      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek || preview ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && !preview && char && room.rules?.shopOpen ? `<a class="bbar bshop" href="#/room/${id}/shop">ร้านค้า</a>` : ''}${dmbar}
+      <a class="bbar bback" href="${peek ? `#/room/${id}/books` : preview ? `#/room/${id}` : '#/'}">${peek ? '← กลับสมุดผู้เล่น' : preview ? '← กลับห้อง DM (มุมมองผู้เล่น)' : '← กลับ'}</a>${peek ? '' : '<button type="button" class="bbar bcover" data-cover>แต่งปกสมุด</button>'}${!peek && !preview && char && room.rules?.shopOpen ? `<a class="bbar bshop" href="#/room/${id}/shop">ร้านค้า</a>` : ''}${dmbar}
       <div class="bwrap">
         <div class="shell" aria-hidden="true"></div>
         <div class="bpages">
@@ -411,7 +411,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-rest]', 'click', (n) => cast({}, n));
   }
   draw();
-  const greet = !greeted.has(id);
-  greeted.add(id);
-  if (!opened && greet && !preview && !peek) stop = bookIntro(root, book(), (next) => openRoll(root, lore, { done: next }));
+  const greet = preview || !greeted.has(id); // DM ดูตัวอย่าง: เห็นหนังสือปิด คัมภีร์ แล้วเปิดเล่ม เหมือนผู้เล่นเข้าครั้งแรกทุกครั้ง
+  if (!preview) greeted.add(id);
+  if (!opened && greet && !peek) stop = bookIntro(root, book(), (next) => openRoll(root, lore, { done: next }));
 }
