@@ -1,4 +1,5 @@
 // คุยกับ Supabase ทั้งหมดอยู่ที่ไฟล์นี้
+import { setWords } from './words.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/+esm';
 
@@ -46,7 +47,7 @@ export const myRole = async (roomId, uid) =>
 // ---- ข้อมูลเกม (DM กด + เพิ่ม) ----
 // สารานุกรม (kind = beast) มีหน้าของตัวเอง ไม่ปนกับหมวดข้อมูลตัวละคร
 export const categories = (roomId) =>
-  q(sb.from('categories').select('*').eq('room_id', roomId).neq('kind', 'beast').order('sort').order('created_at'));
+  q(sb.from('categories').select('*').eq('room_id', roomId).neq('kind', 'beast').order('sort').order('created_at')).then(setWords);
 export const beasts = async (roomId) => {
   const cat = (await q(sb.from('categories').select('*').eq('room_id', roomId).eq('kind', 'beast').order('created_at')))[0];
   return { cat, list: cat ? await q(sb.from('entries').select('*').eq('category_id', cat.id).order('sort').order('created_at').order('id')) : [] };

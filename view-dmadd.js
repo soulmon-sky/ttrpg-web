@@ -1,4 +1,5 @@
 // หน้าเพิ่ม/แก้ข้อมูล (ตามแบบร่าง): ช่องกรอกเปลี่ยนตามหมวด
+import { W } from './words.js';
 import { richDesc, FX } from './char.js';
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
@@ -42,20 +43,20 @@ export async function render({ ctx, alive, go, id, qs }) {
   const line = (label, html) => `<div class="line"><span>${label}</span>${html}</div>`;
   const bonus = (two) => line('โบนัสค่าพลัง', drop('bonusStat', 'ค่าพลังที่ได้โบนัส', stats) + box('bonus', 'ค่าโบนัส', '+2', 'num')
       + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : ''));
-  const slotBoxes = () => `<b>ช่องสกิล +</b>${box('skillSlots', 'ช่องสกิลเพิ่ม', '0', 'num')}<b>ช่องเวท +</b>${box('spellSlots', 'ช่องเวทเพิ่ม', '0', 'num')}`;
+  const slotBoxes = () => `<b>ช่อง${W.skill} +</b>${box('skillSlots', `ช่อง${W.skill}เพิ่ม`, '0', 'num')}<b>ช่อง${W.spell} +</b>${box('spellSlots', `ช่อง${W.spell}เพิ่ม`, '0', 'num')}`;
   const COLORS = [['', 'ไม่มีสี'], ['good', 'เขียว (ข้อดี)'], ['bad', 'แดง (ข้อเสีย)']];
   const opt = (list, cur) => list.map(([v, n]) => `<option value="${esc(v)}" ${(cur || '') === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const traits = () => {
-    const classes = [['', 'คลาสตัวเอง'], ...entries.filter((e) => kindOf(e) === 'class').map((e) => [e.id, e.name])];
-    return `<b>ข้อความผลของเผ่า</b>
+    const classes = [['', `${W.class}ตัวเอง`], ...entries.filter((e) => kindOf(e) === 'class').map((e) => [e.id, e.name])];
+    return `<b>ข้อความผลของ${W.race}</b>
     ${d.traits.map((t, i) => `<div class="trait"><div class="custom"><select data-tc="${i}" aria-label="สี">${opt(COLORS, t.color)}</select><i class="dot ${esc(t.color)}" aria-hidden="true"></i><input data-tt="${i}" value="${esc(t.text)}" placeholder="ความสามารถ / ข้อดี / ข้อเสีย" aria-label="ข้อความ"><button type="button" class="small danger" data-trm="${i}" aria-label="ลบข้อ">✕</button></div>
-      <div class="custom tfx"><span>บวกค่า</span><select data-tf="${i}" aria-label="บวกค่าอะไร">${opt(fxList, t.fx)}</select>${t.fx ? `<input class="num" data-tn="${i}" value="${esc(t.n ?? '')}" placeholder="+1" aria-label="บวกเท่าไร">` : ''}${t.fx === 'cantrip' ? `<span>จาก</span><select data-tfrom="${i}" aria-label="เวทเล็กของคลาส">${opt(classes, t.from)}</select>` : ''}</div></div>`).join('')}
+      <div class="custom tfx"><span>บวกค่า</span><select data-tf="${i}" aria-label="บวกค่าอะไร">${opt(fxList, t.fx)}</select>${t.fx ? `<input class="num" data-tn="${i}" value="${esc(t.n ?? '')}" placeholder="+1" aria-label="บวกเท่าไร">` : ''}${t.fx === 'cantrip' ? `<span>จาก</span><select data-tfrom="${i}" aria-label="${W.spell}เล็กของ${W.class}">${opt(classes, t.from)}</select>` : ''}</div></div>`).join('')}
     <button type="button" class="dash" data-tadd>+ เพิ่มข้อ</button>`;
   };
-  const pickOne = (key, label, kind) => drop(key, label, [['', kind === 'race' ? 'ทุกเผ่า' : 'ทุกคลาส'], ...entries.filter((e) => kindOf(e) === kind && e.id !== old?.id).map((e) => [e.id, e.name])]);
+  const pickOne = (key, label, kind) => drop(key, label, [['', kind === 'race' ? `ทุก${W.race}` : `ทุก${W.class}`], ...entries.filter((e) => kindOf(e) === kind && e.id !== old?.id).map((e) => [e.id, e.name])]);
   // ไอเทมมีช่อง "ใครใช้ได้" ของตัวเอง จึงมีแค่ปุ่มการมองเห็น
   const conditions = (kind) => `<fieldset><legend>${kind === 'item' ? 'การมองเห็น' : 'เงื่อนไขและการมองเห็น'}</legend>
-    ${kind === 'item' ? '' : line('ใช้ได้เมื่อ', box('condLevel', 'เลเวลขั้นต่ำ', 'เลเวลขั้นต่ำ') + pickOne('condClass', 'คลาส', 'class') + pickOne('condRace', 'เผ่า', 'race'))}
+    ${kind === 'item' ? '' : line('ใช้ได้เมื่อ', box('condLevel', 'เลเวลขั้นต่ำ', 'เลเวลขั้นต่ำ') + pickOne('condClass', W.class, 'class') + pickOne('condRace', W.race, 'race'))}
     ${line('ปาร์ตี้', (rules.parties || []).map((p) => `<label class="tick"><input type="checkbox" data-list="parties" value="${esc(p.id)}" ${(d.parties || []).includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') + '<button type="button" class="small" data-party>+ ปาร์ตี้</button><em class="muted">ไม่ติ๊ก = ทุกปาร์ตี้</em>')}
     ${d.onlyUser ? '<button type="button" class="small" data-everyone>เห็นเฉพาะคนที่เสนอ (กดเพื่อให้ทุกคนเห็น)</button>' : ''}
     <button type="button" class="vis ${visible ? 'yes' : ''}" data-vis>${visible ? '● ผู้เล่นเห็น' : '○ ซ่อนจากผู้เล่น'}</button></fieldset>`;
@@ -69,11 +70,11 @@ export async function render({ ctx, alive, go, id, qs }) {
     const specials = entries.filter((e) => kindOf(e) === 'class' && e.data?.special);
     const classCat = cats.find((c) => c.kind === 'class');
     return `<div class="side">
-      ${subBox('เผ่าย่อย')}
-      <fieldset><legend>คลาสพิเศษของเผ่านี้</legend>
-        ${line('เลือกได้', box('specialPick', 'เลือกคลาสพิเศษได้กี่อัน', '1', 'num') + 'อัน')}
-        ${specials.map((e) => `<label class="tick"><input type="checkbox" data-list="special" value="${e.id}" ${(d.special || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || '<p class="muted">ยังไม่มีคลาสพิเศษ</p>'}
-        ${classCat ? '<button type="button" class="dash" data-then="special">+ สร้างคลาสพิเศษ</button>' : ''}
+      ${subBox(`${W.race}ย่อย`)}
+      <fieldset><legend>${W.class}พิเศษของ${W.race}นี้</legend>
+        ${line('เลือกได้', box('specialPick', `เลือก${W.class}พิเศษได้กี่อัน`, '1', 'num') + 'อัน')}
+        ${specials.map((e) => `<label class="tick"><input type="checkbox" data-list="special" value="${e.id}" ${(d.special || []).includes(e.id) ? 'checked' : ''}>${esc(e.name)}</label>`).join('') || `<p class="muted">ยังไม่มี${W.class}พิเศษ</p>`}
+        ${classCat ? `<button type="button" class="dash" data-then="special">+ สร้าง${W.class}พิเศษ</button>` : ''}
       </fieldset>
       ${fileHelp}
     </div>`;
@@ -86,16 +87,16 @@ export async function render({ ctx, alive, go, id, qs }) {
   const gift = () => money('m', 'เงินเริ่มต้น') + checks('gear', 'ของฟรีเมื่อเริ่ม', 'item');
   const FIELDS = {
     race: () => bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes()) + gift() + traits(),
-    class: () => (d.parent || asSub ? bonus(true) + line('ช่องเพิ่ม', slotBoxes()) + checks('profs', 'ทักษะที่ได้เลย', 'prof') + '<p class="muted">เลือดและ AC ใช้ของคลาสหลัก · ของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b> ช่อง "พิเศษ"</p>' : line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', 'AC ตั้งต้นของคลาส', '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
+    class: () => (d.parent || asSub ? bonus(true) + line('ช่องเพิ่ม', slotBoxes()) + checks('profs', `${W.prof}ที่ได้เลย`, 'prof') + `<p class="muted">เลือดและ AC ใช้ของ${W.class}หลัก · ของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b> ช่อง "พิเศษ"</p>` : line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', `AC ตั้งต้นของ${W.class}`, '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
       + line('AC พิเศษ', `<b>บวกอีกค่า</b>${drop('acPlus', 'ค่าพลังที่บวก AC เพิ่ม', plus)}`) + line('ช่องเพิ่ม', slotBoxes())
-      + gift() + checks('profs', 'ทักษะที่ได้เลย', 'prof') + input('choose', 'เลือกทักษะเพิ่มได้ (จำนวน)', '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + '<p class="muted">เวทและของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>'),
+      + gift() + checks('profs', `${W.prof}ที่ได้เลย`, 'prof') + input('choose', `เลือก${W.prof}เพิ่มได้ (จำนวน)`, '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + `<p class="muted">${W.spell}และของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>`),
     skill: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย'),
     item: () => input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2')
       + money('p', 'ราคา') + select('dark', 'ขายที่ไหน', [['', 'ร้านปกติ'], ['1', 'ตลาดมืดเท่านั้น']])
       + (d.dark === '1' ? '' : select('ask', 'วิธีซื้อ', [['', 'ซื้อได้เลย'], ['1', 'ต้องรอ DM อนุมัติ']]))
       + select('stack', 'ซ้อนกันได้ไหม', [['', 'ไม่ได้ (ชิ้นละ 1 ช่อง)'], ['1', 'ได้ (1 ช่อง ×จำนวน)']])
-      + select('who', 'ใครใช้ได้', [['', 'ทุกคน'], ['race', 'เฉพาะเผ่า'], ['class', 'เฉพาะคลาส'], ['level', 'ตั้งแต่เลเวล']])
-      + (d.who === 'race' ? checks('whoList', 'เลือกเผ่า', 'race') : d.who === 'class' ? checks('whoList', 'เลือกคลาส', 'class') : d.who === 'level' ? input('whoLevel', 'เลเวลขั้นต่ำ', '3') : '')
+      + select('who', 'ใครใช้ได้', [['', 'ทุกคน'], ['race', `เฉพาะ${W.race}`], ['class', `เฉพาะ${W.class}`], ['level', 'ตั้งแต่เลเวล']])
+      + (d.who === 'race' ? checks('whoList', `เลือก${W.race}`, 'race') : d.who === 'class' ? checks('whoList', `เลือก${W.class}`, 'class') : d.who === 'level' ? input('whoLevel', 'เลเวลขั้นต่ำ', '3') : '')
       + (d.who ? select('lock', 'คนใช้ไม่ได้จะเห็น', [['', 'ล็อก (สีจาง + กุญแจ)'], ['hide', 'ซ่อน (มองไม่เห็นเลย)']]) : ''),
   };
   FIELDS.spell = FIELDS.skill;
@@ -111,12 +112,12 @@ export async function render({ ctx, alive, go, id, qs }) {
     const top = root.scrollTop;
     const cat = cats.find((c) => c.id === catId);
     const isRace = cat?.kind === 'race', isClass = cat?.kind === 'class';
-    const isSub = (isRace || isClass) && (asSub || d.parent), main = isRace ? 'เผ่า' : 'คลาส';
+    const isSub = asSub || d.parent, main = isRace ? W.race : isClass ? W.class : esc(cat?.name || '');
     if (isClass && !isSub) d.die ||= '8';
     const parent = entries.find((e) => e.id === d.parent);
     const mains = entries.filter((e) => e.category_id === catId && !e.data?.parent && e.data?.special !== true);
     const mother = asSub ? `<label><span>${main}หลัก</span><select data-parent required><option value="">เลือก${main}หลัก</option>${mains.map((e) => `<option value="${e.id}" ${e.id === d.parent ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>` : '';
-    const what = isSub ? `${main}ย่อย${parent ? 'ของ ' + esc(parent.name) : ''}` : isRace ? 'เผ่า' : d.special === true ? 'คลาสพิเศษ' : '';
+    const what = isSub ? `${main}ย่อย${parent ? 'ของ ' + esc(parent.name) : ''}` : isRace ? W.race : d.special === true ? `${W.class}พิเศษ` : esc(cat?.name || '');
     wrap.innerHTML = `
       <a class="ghost" href="${back}">← กลับห้อง</a>
       <form class="board wide">
@@ -124,13 +125,13 @@ export async function render({ ctx, alive, go, id, qs }) {
           <div class="tabs">${old ? '<button type="button" class="small danger" data-delete>ลบข้อมูลนี้</button>' : ''}${old ? '' : fileButtons}${isRace ? '' : `<a class="small" href="${back}">ยกเลิก</a>`}<button type="submit" class="main">บันทึก</button></div></div>
         <div class="cols"><div class="rules">
           ${isRace
-            ? `${mother}<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อเผ่า"></label>`
+            ? `${mother}<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อ${W.race}"></label>`
             : `${isSub ? mother : ''}${line('หมวด / ชื่อ', `<select data-cat aria-label="หมวด" ${old || isSub ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อข้อมูล" aria-label="ชื่อข้อมูล">`)}`}
           ${FIELDS[cat?.kind]?.() || ''}
           ${isRace ? conditions(cat.kind)
             : common() + conditions(cat?.kind)}
         </div>
-        ${isRace ? (isSub ? '' : raceSide()) : `<div class="side">${isClass && !isSub && d.special !== true ? subBox('คลาสย่อย', `<p class="muted">ผู้เล่นเลือกได้ตอนเลเวล ${esc(rules.subLevel)} (ตั้งที่แท็บกฎ)</p>`) : ''}<span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
+        ${isRace ? (isSub ? '' : raceSide()) : `<div class="side">${isClass && !isSub && d.special !== true ? subBox(`${W.class}ย่อย`, `<p class="muted">ผู้เล่นเลือกได้ตอนเลเวล ${esc(rules.subLevel)} (ตั้งที่แท็บกฎ)</p>`) : ''}<span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp}</div>`}
         </div>
       </form>`;
     root.scrollTop = top;
@@ -175,7 +176,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     }));
     q('[data-delete]')?.addEventListener('click', (e) => busy(e.target, async () => {
       const subs = entries.filter((x) => x.data?.parent === old.id);
-      if (!confirm(`ลบ "${old.name}"${subs.length ? ` และ${kindOf(old) === 'class' ? 'คลาส' : 'เผ่า'}ย่อย ${subs.length} อัน` : ''} ถาวร?`)) return;
+      if (!confirm(`ลบ "${old.name}"${subs.length ? ` และข้อมูลย่อย ${subs.length} อัน` : ''} ถาวร?`)) return;
       for (const s of subs) await api.deleteEntry(s.id);
       await api.deleteEntry(old.id); go(back);
     }));

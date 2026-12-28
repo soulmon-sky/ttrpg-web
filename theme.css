@@ -593,3 +593,11 @@ input[type=checkbox]{accent-color:#8c1c2c}
 /* โน้ตคลาสพิเศษบนหน้าไพ่ */
 #front.bookstage .rp>.sticky{left:60px;right:60px;top:auto;bottom:88px;width:auto;max-height:60%}
 @media (max-width:800px),(max-height:500px){#front.bookstage .rp>.sticky{left:14px;right:14px;bottom:14px}}
+/* ชื่อหมวดที่ DM ตั้งยาว: ย่อให้พอดีแท็บ ไม่ตกบรรทัด */
+[data-page][data-th] #front.bookstage .btab[data-step]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs)!important;letter-spacing:0;width:var(--wd);padding:0 8px 0 10px!important}[data-page][data-th] #front.bookstage .btab.on[data-step]{width:max(102px,var(--wd))}
+@media (min-width:801px) and (min-height:501px){[data-page][data-th] #front.bookstage .btab[data-step]:has(~.btab.on[data-step]){left:calc(105px - var(--wd))}}
+#front.bookstage .bstats div>span{display:block;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:800px),(max-height:500px){[data-page][data-th] #front.bookstage .stage .btab[data-step]{width:auto;font-size:14px!important;padding:0 11px!important}}
+/* จัดหมวดที่เลือก: เลื่อนและลบ */
+#front.dmroom .mv{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:4px 0 2px}#front.dmroom .mv span{flex:1 0 100%;font-size:13px;color:#5a4328}#front.dmroom .mv .ink:disabled{opacity:.35;cursor:default}#front.dmroom .dh{flex-wrap:wrap;row-gap:2px}
+#front.dmroom .dt{flex-wrap:wrap}#front.dmroom .dt>*{flex:none}#front.dmroom .dt .find{flex:1 1 150px}#front.dmroom .dt .stabs button{white-space:nowrap}

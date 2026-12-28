@@ -1,4 +1,5 @@
 // แท็บระบบขึ้นเลเวล (แบบร่างหน้า 19): เลือกคลาส ตั้งทีละเลเวล และเพิ่มอย่างอื่นได้ บันทึกอัตโนมัติ
+import { W } from './words.js';
 import * as api from './api.js';
 import { esc, thaiError, toast } from './ui.js';
 import { FX } from './char.js';
@@ -50,10 +51,10 @@ export function levelsTab({ rules, items }) {
   const step = (act, l, k, v, label) => `<button type="button" class="sb" data-lv="${act}" data-l="${l}" data-n="${k}" data-by="-1" aria-label="ลด${label}">−</button><b>${v}</b><button type="button" class="sb" data-lv="${act}" data-l="${l}" data-n="${k}" data-by="1" aria-label="เพิ่ม${label}">+</button>`;
   const spells = (level) => {
     const r = d.slots.find((x) => num(x.level) === level) || { pick: 0, use: [] };
-    return `<div class="line">ได้เลือกเวทใหม่ <span class="chip">${step('pick', level, 0, num(r.pick), 'จำนวนบท')} บท</span></div>
+    return `<div class="line">ได้เลือก${W.spell}ใหม่ <span class="chip">${step('pick', level, 0, num(r.pick), 'จำนวนบท')} บท</span></div>
       <div class="line">ร่ายได้ ${r.use.map((v, k) => `<span class="chip">ระดับ ${k + 1} ${step('use', level, k, num(v), 'จำนวนครั้ง')}</span>`).join('')}
-        ${r.use.length < 9 ? `<button type="button" class="dash" data-lv="tier" data-l="${level}">+ เวทระดับ ${r.use.length + 1}</button>` : ''}${r.use.length > 1 ? `<button type="button" class="dash" data-lv="untier" data-l="${level}">ลบระดับ ${r.use.length}</button>` : ''}</div>
-      <small>สรุป: เลือกเวทใหม่ ${num(r.pick)} บท${r.use.map((v, k) => (num(v) ? ` · ร่ายระดับ ${k + 1} ได้ ${num(v)} ครั้ง` : '')).join('')}</small>`;
+        ${r.use.length < 9 ? `<button type="button" class="dash" data-lv="tier" data-l="${level}">+ ${W.spell}ระดับ ${r.use.length + 1}</button>` : ''}${r.use.length > 1 ? `<button type="button" class="dash" data-lv="untier" data-l="${level}">ลบระดับ ${r.use.length}</button>` : ''}</div>
+      <small>สรุป: เลือก${W.spell}ใหม่ ${num(r.pick)} บท${r.use.map((v, k) => (num(v) ? ` · ร่ายระดับ ${k + 1} ได้ ${num(v)} ครั้ง` : '')).join('')}</small>`;
   };
   const adds = (level) => {
     const rows = (d ? d.ups || [] : rules.levels).find((r) => num(r.level) === level)?.adds || [];
@@ -62,19 +63,19 @@ export function levelsTab({ rules, items }) {
         <button type="button" class="small danger" data-lv="rm" data-l="${level}" data-n="${i}" aria-label="ลบ">✕</button></div>`).join('')}
       <button type="button" class="dash" data-lv="more" data-l="${level}">+ เพิ่มอย่างอื่น</button>`;
   };
-  const kind = tab === 'race' ? 'เผ่า' : 'คลาส';
+  const kind = tab === 'race' ? W.race : W.class;
   const nameOf = (c) => {
     const parent = c.data?.parent && items[tab].find((x) => x.id === c.data.parent);
     return parent ? `${parent.name} › ${c.name}` : c.name;
   };
   const tabBtn = (on, attr, label) => `<button type="button" class="${on ? 'on' : ''}" ${attr} aria-pressed="${on}">${label}</button>`;
-  const head = `<div class="lvtabs">${tabBtn(tab === 'race', 'data-lvtab="race"', 'เผ่า')}${tabBtn(tab === 'class', 'data-lvtab="class"', 'คลาส')}${tabBtn(special, 'data-lvspecial', 'พิเศษ')}</div>`;
-  if (special && !list.length) return `<div class="rules list">${head}<p class="muted">ยังไม่มี${tab === 'race' ? 'เผ่าย่อย' : 'คลาสย่อยหรือคลาสพิเศษ'} เพิ่มได้ที่หมวด${kind}</p></div>`;
+  const head = `<div class="lvtabs">${tabBtn(tab === 'race', 'data-lvtab="race"', W.race)}${tabBtn(tab === 'class', 'data-lvtab="class"', W.class)}${tabBtn(special, 'data-lvspecial', 'พิเศษ')}</div>`;
+  if (special && !list.length) return `<div class="rules list">${head}<p class="muted">ยังไม่มี${tab === 'race' ? `${W.race}ย่อย` : `${W.class}ย่อยหรือ${W.class}พิเศษ`} เพิ่มได้ที่หมวด${kind}</p></div>`;
   const levels = levelsOf(rules, d);
   const next = (levels.at(-1) || 1) + 1;
   return `<div class="rules list">${head}
     <select class="lvpick" data-lvcls aria-label="ตั้งของ${kind}ไหน">${special ? '' : '<option value="">ทุกคน (ได้เหมือนกันหมด)</option>'}${list.map((c) => `<option value="${c.id}" ${c === cls ? 'selected' : ''}>${esc(nameOf(c))}</option>`).join('')}</select>
-    ${d && tab === 'class' ? `<div class="line spellask"><span>คลาสนี้ใช้เวทมั้ย</span><button type="button" class="${caster ? '' : 'on'}" data-lv="off">ไม่ใช้</button><button type="button" class="${caster ? 'on' : ''}" data-lv="on">ใช้เวท</button></div>` : ''}
+    ${d && tab === 'class' ? `<div class="line spellask"><span>${W.class}นี้ใช้${W.spell}มั้ย</span><button type="button" class="${caster ? '' : 'on'}" data-lv="off">ไม่ใช้</button><button type="button" class="${caster ? 'on' : ''}" data-lv="on">ใช้${W.spell}</button></div>` : ''}
     ${levels.map((level) => `<div class="lvbox"><strong>เลเวล ${level}</strong>${caster ? spells(level) : ''}${adds(level)}</div>`).join('')}
     <div class="line"><button type="button" class="dash" data-lv="add">+ เลเวล ${next}${levels.length ? ' (ก๊อปจากเลเวลก่อน)' : ''}</button>${levels.length > (d ? 1 : 0) ? '<button type="button" class="dash" data-lv="drop">ลบเลเวลล่าสุด</button>' : ''}</div>
     <small class="muted">บันทึกอัตโนมัติ</small></div>`;

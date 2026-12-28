@@ -1,11 +1,12 @@
 // กฎสร้างตัวละคร (ฟังก์ชันล้วน ทดสอบด้วย node ได้)
+import { W } from './words.js';
 import { loadStats } from './logic.js';
 import { pastBonus, pastLack } from './past.js';
 import { capFor } from './draw.js';
 
 const num = (v) => Number(v) || 0;
 // ผลของข้อความเผ่าที่ DM ตั้ง (ต่อท้ายด้วยตัวเลข)
-export const FX = { hp: 'เลือด', hplv: 'เลือดต่อเลเวล', ac: 'AC', skill: 'ช่องสกิล', spell: 'ช่องเวท', cantrip: 'เวทเล็ก' };
+export const FX = { hp: 'เลือด', hplv: 'เลือดต่อเลเวล', ac: 'AC', get skill() { return `ช่อง${W.skill}`; }, get spell() { return `ช่อง${W.spell}`; }, get cantrip() { return `${W.spell}เล็ก`; } };
 export const fxText = (t) => (t.fx && num(t.n) ? `${num(t.n) > 0 ? '+' : ''}${num(t.n)} ${FX[t.fx] || t.fx}` : '');
 export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.includes(label))?.value || '';
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));
@@ -66,7 +67,7 @@ export function build(p, { cats, entries, rules, fresh }) {
       .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0);
     const fxOf = (list) => list.reduce((n, t) => n + (t.fx === s.name ? num(t.n) : 0), 0);
     // บอกที่มาของโบนัส จะได้รู้ว่าบวก/ลบมาจากไหน
-    const from = [['เผ่า', own([race, sub]) + fxOf(traitList)], ['คลาส', own([cls, branch, ...special])], ['เลเวล', fxOf(lvAdds)], ['ประวัติ', pastBonus(rules, p, s.name)]].filter(([, n]) => n);
+    const from = [[W.race, own([race, sub]) + fxOf(traitList)], [W.class, own([cls, branch, ...special])], ['เลเวล', fxOf(lvAdds)], ['ประวัติ', pastBonus(rules, p, s.name)]].filter(([, n]) => n);
     const bonus = from.reduce((n, [, v]) => n + v, 0);
     return { ...s, max, cap, base, bonus, from, total: base + bonus, mod: Math.floor((base + bonus - 10) / 2) };
   });
@@ -85,10 +86,12 @@ export function build(p, { cats, entries, rules, fresh }) {
     : !classes.length && num(rules.hpBase) ? Math.max(1, hpBase + mod) : 0;
   const hp = grown && grown + fx('hp') + fx('hplv') * level + pastBonus(rules, p, 'hp');
 
+  // รายการย่อย (data.parent): เลือกได้เมื่อมีรายการหลักของมันแล้ว
+  const open = (key, more = []) => (e) => !e.data?.parent || (p[key] || []).includes(e.data.parent) || more.some((x) => x.id === e.data.parent);
   const profAll = of('prof');
   const autoProfs = [...new Set(sources.flatMap((e) => e.data?.profs || []))].map(by).filter(Boolean);
   const from = cls?.data?.chooseFrom || [];
-  const profOptions = profAll.filter((e) => usable(e, who) && !autoProfs.includes(e) && (!from.length || from.includes(e.id)));
+  const profOptions = profAll.filter((e) => usable(e, who) && open('profs', autoProfs)(e) && !autoProfs.includes(e) && (!from.length || from.includes(e.id)));
   const profCount = Math.min(num(cls?.data?.choose), profOptions.length);
 
   // สกิล: จำนวนตาม "สกินที่เลือกได้" ของคลาส (จากชีต) ถ้าคลาสไม่ได้ตั้งใช้ค่าของโลก
@@ -96,7 +99,7 @@ export function build(p, { cats, entries, rules, fresh }) {
   const extra = [race, sub].reduce((n, e) => n + num(field(e, 'เวทเล็กเพิ่ม')), 0);
   const extraFrom = [race, sub].map((e) => field(e, 'เลือกจากคลาส')).filter(Boolean)
     .map((name) => of('class').find((c) => c.name === name)?.id).filter(Boolean);
-  const skillWide = of('skill').filter((e) => usable(e, { ...who, classIds: [...classIds, ...extraFrom] }));
+  const skillWide = of('skill').filter(open('skills')).filter((e) => usable(e, { ...who, classIds: [...classIds, ...extraFrom] }));
   const skillOwn = skillWide.filter((e) => usable(e, who));
   const skillCount = Math.min(skillWide.length,
     (own !== '' ? num(own) : num(rules.skillSlots) + num(cls?.data?.skillSlots)) + num(race?.data?.skillSlots) + num(sub?.data?.skillSlots) + num(branch?.data?.skillSlots) + upSum('skill') + extra + fx('skill'));
@@ -109,8 +112,8 @@ export function build(p, { cats, entries, rules, fresh }) {
   const cantrips = extras.filter((t) => t.fx === 'cantrip' && num(t.n) > 0);
   const spellExtra = cantrips.reduce((n, t) => n + num(t.n), 0);
   const fromIds = cantrips.map((t) => t.from).filter(Boolean);
-  const spellOwn = of('spell').filter((e) => usable(e, who) && spellLevel(e) <= Math.max(maxTier, bonusSpells ? 1 : 0));
-  const spellOptions = of('spell').filter((e) => spellOwn.includes(e)
+  const spellOwn = of('spell').filter(open('spells')).filter((e) => usable(e, who) && spellLevel(e) <= Math.max(maxTier, bonusSpells ? 1 : 0));
+  const spellOptions = of('spell').filter(open('spells')).filter((e) => spellOwn.includes(e)
     || (spellExtra && spellLevel(e) === 0 && usable(e, { ...who, classIds: [...classIds, ...fromIds] })))
     .sort((a, b) => spellLevel(a) - spellLevel(b));
   const spellCount = Math.min(spellOptions.length, rows.reduce((n, r) => n + num(r.pick), 0) + bonusSpells + spellExtra);
@@ -147,9 +150,9 @@ export function prune(p, data) {
 export function missing(p, name, icon, b, rules) {
   const short = (kind, n) => (p[kind] || []).length < n;
   return [
-    !name.trim() && 'ชื่อตัวละคร', !icon && 'รูปตัวละคร', b.races.length && !b.race && 'เผ่า', b.subs.length && !b.sub && 'เผ่าย่อย', b.classes.length && !b.cls && 'คลาส',
-    b.branches.length && !b.branch && 'คลาสย่อย', short('special', b.specialCount) && 'คลาสพิเศษ', short('profs', b.profCount) && 'ทักษะ',
-    short('skills', b.skillCount) && 'สกิล', short('spells', b.spellCount) && 'เวท', ...pastLack(rules, p),
+    !name.trim() && 'ชื่อตัวละคร', !icon && 'รูปตัวละคร', b.races.length && !b.race && W.race, b.subs.length && !b.sub && `${W.race}ย่อย`, b.classes.length && !b.cls && W.class,
+    b.branches.length && !b.branch && `${W.class}ย่อย`, short('special', b.specialCount) && `${W.class}พิเศษ`, short('profs', b.profCount) && W.prof,
+    short('skills', b.skillCount) && W.skill, short('spells', b.spellCount) && W.spell, ...pastLack(rules, p),
   ].filter(Boolean);
 }
 

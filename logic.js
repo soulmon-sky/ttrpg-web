@@ -1,4 +1,5 @@
 // ฟังก์ชันล้วนๆ (ไม่แตะหน้าเว็บ ไม่ต่อเน็ต) เพื่อให้ทดสอบได้ด้วย node
+import { W } from './words.js';
 
 function parseInvite(code) {
   return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -10,7 +11,7 @@ export function formatInvite(code) {
 }
 
 // ---- กฎของโลก ----
-const STEPS = [['เผ่า', 'เลือกจากรายการเผ่า'], ['คลาส/อาชีพ', 'เลือกจากรายการคลาส'], ['พื้นหลัง', 'เลือกจากรายการ (ซ่อนได้)'], ['ค่าพลัง', 'แจกแต้มตามกฎของโลก'], ['ทักษะ', 'ได้อัตโนมัติ + เลือกเพิ่ม'], ['สกิล / เวท', 'เลือกตามจำนวนช่อง'], ['สรุป', 'แล้วไปเขียนประวัติ']];
+const STEPS = () => [[W.race, `เลือกจากรายการ${W.race}`], [W.class, `เลือกจากรายการ${W.class}`], ['พื้นหลัง', 'เลือกจากรายการ (ซ่อนได้)'], ['ค่าพลัง', 'แจกแต้มตามกฎของโลก'], [W.prof, 'ได้อัตโนมัติ + เลือกเพิ่ม'], [`${W.skill} / ${W.spell}`, 'เลือกตามจำนวนช่อง'], ['สรุป', 'แล้วไปเขียนประวัติ']];
 // แถวในตารางค่าพลัง ↔ ที่เก็บในกฎของโลก (โลกที่ยังไม่ตั้ง เติม 6 ค่าแบบชีตเดิมให้)
 export const loadStats = (r) => (r.stats.length ? r.stats : ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'])
   .map((name) => ({ name, start: r.statStart[name] ?? 8, max: r.statMax[name] ?? 20 }));
@@ -20,9 +21,11 @@ export const saveStats = (rows) => {
   return { stats: [...new Set(named.map((s) => s.name))], statStart: pick('start'), statMax: pick('max') };
 };
 export const speedText = (rules, v) => `เดิน ${v} ${rules.speedUnit}`;
+// หมวดนี้มี "ข้อมูลพิเศษ" (รายการย่อยใต้รายการหลัก) ไหม: เผ่า/คลาสเปิดไว้ก่อน หมวดอื่น DM เปิดเอง
+export const hasSubs = (rules, c) => rules.subCats?.[c.id] ?? ['race', 'class'].includes(c.kind);
 export const parseRules = (r = {}) => ({
   stats: [], statStart: {}, statMax: {}, points: 24, hpBase: '', speedUnit: 'ฟุต', skillSlots: 2, itemSlots: 4, subLevel: 3, levels: [],
-  steps: STEPS.map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
+  steps: STEPS().map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
 });
 
 // เงินเก็บเป็นทองแดง: 1 ทอง = 10 เงิน = 100 ทองแดง (ต้องคิดตรงกับ shop_money ในฐานข้อมูล)

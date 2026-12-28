@@ -1,4 +1,5 @@
 // การ์ดข้อมูล (เผ่า/คลาส ฯลฯ) และหน้าต่างรายละเอียดที่กางออกเหมือนเปิดหนังสือ ใช้ร่วมกันฝั่งผู้เล่นกับ DM
+import { W } from './words.js';
 import { esc } from './ui.js';
 import { blocksHtml } from './scroll.js';
 import { field, fxText, richDesc, spellLevel } from './char.js';
@@ -13,11 +14,11 @@ export function entryCard(e, { on = false, off = false, chip = '', mark = '', fo
 }
 
 // ปุ่มแยกเวท
-export const slotTabs = (use) => `<div class="stabs">${[['', 'ทั้งหมด'], ['yes', 'ใช้ Spell Slot'], ['no', 'ไม่ใช้ (เวทเล็ก)']]
+export const slotTabs = (use) => `<div class="stabs">${[['', 'ทั้งหมด'], ['yes', 'ใช้ Spell Slot'], ['no', `ไม่ใช้ (${W.spell}เล็ก)`]]
   .map(([v, t]) => `<button type="button" data-use="${v}" aria-pressed="${v === use}">${t}</button>`).join('')}</div>`;
 
 // ช่องพิมพ์หาเวท: วาดใหม่ทุกตัวอักษรแล้วคืนเคอร์เซอร์ไว้ที่เดิม
-export const searchBox = (q, what = 'เวท') => `<input type="search" class="find" data-find value="${esc(q)}" placeholder="พิมพ์หา${what}" aria-label="พิมพ์หา${what}">`;
+export const searchBox = (q, what = W.spell) => `<input type="search" class="find" data-find value="${esc(q)}" placeholder="พิมพ์หา${what}" aria-label="พิมพ์หา${what}">`;
 export const matches = (q) => (e) => e.name.toLowerCase().includes(q.trim().toLowerCase());
 export function bindSearch(wrap, redraw) {
   const el = wrap.querySelector('[data-find]');
@@ -35,7 +36,7 @@ export function bindSearch(wrap, redraw) {
 }
 
 // บรรทัดสรุปใต้ชื่อในแถว
-export const rowHint = (e, spell) => [spell ? (spellLevel(e) ? `ระดับ ${spellLevel(e)}` : 'เวทเล็ก') : '', field(e, 'ค่า') || e.data?.dice, e.description?.split('\n')[0]].filter(Boolean).join(' · ');
+export const rowHint = (e, spell) => [spell ? (spellLevel(e) ? `ระดับ ${spellLevel(e)}` : `${W.spell}เล็ก`) : '', field(e, 'ค่า') || e.data?.dice, e.description?.split('\n')[0]].filter(Boolean).join(' · ');
 
 export function overlay(root, html, label) {
   root.querySelector('.over')?.remove();

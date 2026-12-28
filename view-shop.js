@@ -1,4 +1,5 @@
 // ร้านค้าของโลก + ตลาดมืด (ตามแบบร่าง ShopPlayer / ShopDm / ShopDark)
+import { W } from './words.js';
 import * as api from './api.js';
 import { busy, esc, isSmall, page, toast } from './ui.js';
 import { coins, copper, mayBuy, parseRules } from './logic.js';
@@ -55,7 +56,7 @@ export async function renderPlayer({ ctx, alive, go, id }) {
     pg = Math.min(pg, pages - 1);
     const cells = items.slice(pg * PER, (pg + 1) * PER).map((e) => {
       const price = copper(e.data, 'p');
-      const no = !mayBuy(e.data, picks) && { race: 'เผ่าของคุณซื้อไม่ได้', class: 'คลาสของคุณซื้อไม่ได้', level: 'เลเวลยังไม่ถึง' }[e.data.who];
+      const no = !mayBuy(e.data, picks) && { race: `${W.race}ของคุณซื้อไม่ได้`, class: `${W.class}ของคุณซื้อไม่ได้`, level: 'เลเวลยังไม่ถึง' }[e.data.who];
       const wait = (picks.orders || []).some((o) => o.item === e.id);
       const why = no || (wait && 'รอ DM อนุมัติ') || (bag.length >= slots && 'กระเป๋าเต็ม') || (money < price && 'เงินไม่พอ') || '';
       return { key: e.id, name: e.name, price: coins(price), style: art(e), off: !!no, why, act: e.data.ask === '1' ? 'ขอซื้อ' : 'ซื้อ', note: [line(e), e.data.ask === '1' && 'ต้องรอ DM อนุมัติ'].filter(Boolean).join(' · ') };
@@ -136,8 +137,8 @@ export async function renderDm({ alive, id }) {
       <main class="slipnote book" data-paper>
         <div class="lh"><h2>สมุดบัญชีของในร้าน</h2>${itemCat ? `<a class="ln" href="${add()}">+ เพิ่มของ</a>` : ''}</div>
         <div class="lr hd"><span></span><span>ของ</span><span>ราคา</span><span>วิธีซื้อ</span><span>ใครซื้อได้</span><span></span></div>
-        <div class="ledger">${normal.map((e) => `<div class="lr"><i style="${art(e)}"></i><b>${esc(e.name)}${e.visible ? '' : ' <small>(ซ่อนอยู่)</small>'}</b><span>${price(e)}</span><button type="button" class="ln ${e.data.ask === '1' ? 'wait' : ''}" data-ask="${e.id}">${e.data.ask === '1' ? 'ต้องรอ DM' : 'ซื้อได้เลย'}</button><span>${esc(who(e.data))}</span><a class="ln" href="${edit(e)}">แก้</a></div>`).join('') || `<p>${itemCat ? 'ยังไม่มีของ กด + เพิ่มของ' : 'ยังไม่มีหมวดไอเทมในโลกนี้'}</p>`}
-          <h3>เงินและของเริ่มต้น <small>(ได้ตอนสร้างตัวละครใหม่)</small></h3>${givers.map((e) => `<div class="gv"><b>${esc(e.name)}</b><span>เงินเริ่ม ${coins(copper(e.data, 'm'))} · ของฟรี: ${esc((e.data.gear || []).map(name).filter(Boolean).join(', ') || 'ไม่มี')}</span><a class="ln" href="${edit(e)}">แก้</a></div>`).join('') || '<p>ยังไม่มีเผ่าหรือคลาส</p>'}</div>
+        <div class="ledger">${normal.map((e) => `<div class="lr"><i style="${art(e)}"></i><b>${esc(e.name)}${e.visible ? '' : ' <small>(ซ่อนอยู่)</small>'}</b><span>${price(e)}</span><button type="button" class="ln ${e.data.ask === '1' ? 'wait' : ''}" data-ask="${e.id}">${e.data.ask === '1' ? 'ต้องรอ DM' : 'ซื้อได้เลย'}</button><span>${esc(who(e.data))}</span><a class="ln" href="${edit(e)}">แก้</a></div>`).join('') || `<p>${itemCat ? 'ยังไม่มีของ กด + เพิ่มของ' : `ยังไม่มีหมวด${W.item}ในโลกนี้`}</p>`}
+          <h3>เงินและของเริ่มต้น <small>(ได้ตอนสร้างตัวละครใหม่)</small></h3>${givers.map((e) => `<div class="gv"><b>${esc(e.name)}</b><span>เงินเริ่ม ${coins(copper(e.data, 'm'))} · ของฟรี: ${esc((e.data.gear || []).map(name).filter(Boolean).join(', ') || 'ไม่มี')}</span><a class="ln" href="${edit(e)}">แก้</a></div>`).join('') || `<p>ยังไม่มี${W.race}หรือ${W.class}</p>`}</div>
       </main>
       <aside class="slipnote cash" data-paper><h2>เงินของแต่ละคน</h2><div class="folk2">${chars.filter((c) => !c.is_npc).map((c) => `<div class="pp"><span>${esc(c.name)}</span><b>${coins(c.picks.money || 0)}</b></div>`).join('') || '<p>ยังไม่มีตัวละคร</p>'}</div>
         <a class="ln" href="#/room/${id}/books">ให้เงินหรือหักเงินที่สมุดผู้เล่น</a>${waiting ? `<a class="ln wait" href="#/room/${id}">มีคำขอซื้อรออยู่ ${waiting} รายการ</a>` : ''}</aside>

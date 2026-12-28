@@ -1,4 +1,5 @@
 // สมุดผู้เล่น (DM): หนังสือ 3 มิติของทุกคนล้อมเป็นวง ลากเล่มหน้าหมุนดูรอบเล่ม 360° ลากที่ว่างหมุนทั้งวง
+import { W } from './words.js';
 import * as api from './api.js';
 import { busy, esc, page, thaiError, toast } from './ui.js';
 import { levelSteps } from './logic.js';
@@ -69,7 +70,7 @@ export async function render({ alive, go, id }) {
     const [lo, hi] = [Math.min(...lv), Math.max(...lv)];
     const toggle = (k, label) => `<button type="button" data-all="${k}" aria-pressed="${allOn(k)}">${allOn(k) ? '✓ ' : ''}${label}</button>`;
     bar.innerHTML = `<b>ทุกคน</b><span>เลเวล <button type="button" data-lv="-1" aria-label="ลดเลเวลทุกคน" ${hi > 1 ? '' : 'disabled'}>−</button><b>${lo === hi ? lo : `${lo}–${hi}`}</b><button type="button" data-lv="1" aria-label="เพิ่มเลเวลทุกคน" ${lo < 20 ? '' : 'disabled'}>+</button></span>
-      ${toggle('spells', 'สลับเวท')}${toggle('skills', 'ปลดล็อกสกิล')}`;
+      ${toggle('spells', `สลับ${W.spell}`)}${toggle('skills', `ปลดล็อก${W.skill}`)}`;
     bar.querySelectorAll('[data-lv]').forEach((n) => n.addEventListener('click', () => busy(n, async () => {
       const by = Number(n.dataset.lv);
       const steps = levelSteps(await fresh(), by);

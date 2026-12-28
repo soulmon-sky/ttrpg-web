@@ -1,4 +1,5 @@
 // โหมดสร้างตัวละคร (แบบร่างหน้า 24): ไพ่ / d20 / ล็อกค่าพลัง เปิดปิดแยกกัน เก็บที่ rooms.rules.draw
+import { W } from './words.js';
 import * as api from './api.js';
 import { busy, esc, page, toast } from './ui.js';
 import { loadStats, parseRules } from './logic.js';
@@ -9,7 +10,7 @@ import { autosave } from './autosave.js';
 import { dress, themeOf, worldBook } from './cover.js';
 
 const NAME = { card: 'โหมดไพ่', die: 'โหมดลูกเต๋า', lock: 'โหมดล็อกค่าพลัง' };
-const LEAD = { card: 'ไพ่คว่ำตกลงมาตอนผู้เล่นเปิดสมุด เปิดใบไหนได้ใบนั้น', die: 'ผู้เล่นทอย d20 ออกเลขไหนได้ชื่อที่ตรงกับเลขนั้น', lock: 'ได้เผ่าหรือคลาสนี้แล้วอัปได้ไม่เกินเท่าไร ช่องว่าง = ไม่จำกัด' };
+const LEAD = () => ({ card: 'ไพ่คว่ำตกลงมาตอนผู้เล่นเปิดสมุด เปิดใบไหนได้ใบนั้น', die: 'ผู้เล่นทอย d20 ออกเลขไหนได้ชื่อที่ตรงกับเลขนั้น', lock: `ได้${W.race}หรือ${W.class}นี้แล้วอัปได้ไม่เกินเท่าไร ช่องว่าง = ไม่จำกัด` });
 const PER = 8;
 let see = 'card';
 
@@ -20,7 +21,7 @@ export async function render({ alive, go, id }) {
   dress(root, rules.theme, worldBook({ ...room, book: rules.book, theme: rules.theme }));
   const draw = structuredClone(drawRules(rules)), stats = loadStats(parseRules(rules)).map((s) => s.name);
   const of = (kind) => entries.filter((e) => cats.find((c) => c.id === e.category_id)?.kind === kind);
-  const groups = [['เผ่า', of('race').filter((e) => !e.data?.parent)], ['เผ่าย่อย', of('race').filter((e) => e.data?.parent)], ['คลาส', of('class').filter((e) => !e.data?.parent)]].filter(([, l]) => l.length);
+  const groups = [[W.race, of('race').filter((e) => !e.data?.parent)], [`${W.race}ย่อย`, of('race').filter((e) => e.data?.parent)], [W.class, of('class').filter((e) => !e.data?.parent)]].filter(([, l]) => l.length);
   const kinds = Object.keys(KINDS).filter((k) => k === 'stats' || of(k).length);
   const nameOf = (k) => (k === 'stats' ? KINDS.stats : cats.find((c) => c.kind === k)?.name || KINDS[k]);
   let grp = 0, pg = 0, waiting = used;
@@ -55,7 +56,7 @@ export async function render({ alive, go, id }) {
   };
   const paint = () => {
     side();
-    $('.bd').innerHTML = `<h2>${NAME[see]}</h2><p>${LEAD[see]}</p><div class="pad ${draw[see] ? '' : 'off'}">${see === 'lock' ? lockBody() : pickBody()}</div>`;
+    $('.bd').innerHTML = `<h2>${NAME[see]}</h2><p>${LEAD()[see]}</p><div class="pad ${draw[see] ? '' : 'off'}">${see === 'lock' ? lockBody() : pickBody()}</div>`;
     const on = (s, ev, fn) => $('.bd').querySelectorAll(s).forEach((n) => n.addEventListener(ev, () => fn(n)));
     // หมวดหนึ่งอยู่ได้โหมดเดียว กดในโหมดไหนก็ย้ายมาโหมดนั้น
     on('[data-kind]', 'click', (n) => { const k = n.dataset.kind, was = draw[see] && draw.how[k] === see; if (was) delete draw.how[k]; else draw.how[k] = see; draw[see] = true; keep.touch(); paint(); });
