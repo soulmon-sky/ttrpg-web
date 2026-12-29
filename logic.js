@@ -30,9 +30,12 @@ export const PARTS = () => ({ base: ['ค่าพลังและความ
   money: ['เงินเริ่มต้น', 'ได้ตอนสร้างตัวละครใหม่'], gear: ['ของฟรีเมื่อเริ่ม', 'ได้ตอนสร้างตัวละครใหม่'], about: ['คำอธิบายและรูป', ''], own: ['ช่องที่ DM เพิ่มเอง', ''], cond: ['เงื่อนไข', `เลเวลขั้นต่ำ หรือเฉพาะ${W.race} ${W.class}`] });
 export const catSet = (c) => ({ parts: Array.isArray(c?.field_defs?.parts) ? c.field_defs.parts : ['about', 'own', 'cond'], pick: c?.kind === 'other' && c.is_character_pick ? Math.min(20, Math.max(1, Number(c.field_defs?.pick) || 1)) : 0 });
 export const plain = (t) => String(t || '').replace(/[<>&"'`]/g, '').trim(); // ชื่อหมวดที่แทรกลงหน้าเว็บตรงๆ
-const KEYS = { base: ['bonusStat', 'bonus', 'bonusStat2', 'bonus2', 'speed', 'skillSlots', 'spellSlots'], traits: ['traits'], profs: ['profs'], cond: ['condLevel', 'condClass', 'condRace'] };
+// โบนัสค่าพลังกี่ช่องก็ได้: bonusStat/bonus, bonusStat2/bonus2, bonusStat3/bonus3, … คืนค่า [[ค่าพลัง, โบนัส]]
+const BONUS = /^bonus(Stat)?\d*$/;
+export const bonuses = (data) => Object.keys(data || {}).filter((k) => /^bonusStat\d*$/.test(k)).sort((a, b) => (a.slice(9) || 1) - (b.slice(9) || 1)).map((k) => [data[k], data[k.replace('Stat', '')]]).filter(([s, n]) => s && n);
+const KEYS = { base: ['speed', 'skillSlots', 'spellSlots'], traits: ['traits'], profs: ['profs'], cond: ['condLevel', 'condClass', 'condRace'] };
 // ส่วนที่ DM เอาติ๊กออกแล้ว ค่าที่เคยกรอกไว้ไม่มีผล (แต่ไม่ลบทิ้ง ติ๊กกลับมาก็ใช้ต่อได้)
-export const onlyParts = (e, parts) => ({ ...e, data: Object.fromEntries(Object.entries(e.data || {}).filter(([k]) => !Object.entries(KEYS).some(([part, keys]) => keys.includes(k) && !parts.includes(part)))) });
+export const onlyParts = (e, parts) => ({ ...e, data: Object.fromEntries(Object.entries(e.data || {}).filter(([k]) => !Object.entries(KEYS).some(([part, keys]) => (keys.includes(k) || (part === 'base' && BONUS.test(k))) && !parts.includes(part)))) });
 export const parseRules = (r = {}) => ({
   stats: [], statStart: {}, statMax: {}, points: 24, hpBase: '', speedUnit: 'ฟุต', skillSlots: 2, itemSlots: 4, subLevel: 3, levels: [],
   steps: STEPS().map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),

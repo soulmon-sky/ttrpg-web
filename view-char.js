@@ -2,7 +2,7 @@
 import { W } from './words.js';
 import * as api from './api.js';
 import { isSmall, busy, esc, melt, page, pickImage, toast } from './ui.js';
-import { catSet, coins, copper, parseRules, plain, speedText, partyOf } from './logic.js';
+import { bonuses, catSet, coins, copper, parseRules, plain, speedText, partyOf } from './logic.js';
 import { FX, build, chosen, twoLine, playerSees, bySlot, canAdd, missing, openTo, prune, usable, fxText } from './char.js';
 import { openScroll } from './suggest.js';
 import { bindSearch, entryCard, matches, openEntry, overlay, rowHint, searchBox, slotTabs } from './book.js';
@@ -176,7 +176,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   };
   const hint = (kind, e) => {
     if (kind === 'branch') return e.description;
-    if (kind === 'race' || kind === 'sub') return [e.data?.bonusStat && `${e.data.bonusStat} ${e.data.bonus || ''}`, e.data?.speed && speedText(data.rules, e.data.speed), e.description].filter(Boolean).join(' · ');
+    if (kind === 'race' || kind === 'sub') return [...bonuses(e.data).map((x) => x.join(' ')), e.data?.speed && speedText(data.rules, e.data.speed), e.description].filter(Boolean).join(' · ');
     if (kind === 'cls' || kind === 'special') return `เลือด d${e.data?.die || 8} · ${e.data?.slots?.length ? `ใช้${W.spell}` : `ไม่ใช้${W.spell}`}${e.data?.condRace ? ` · เฉพาะบาง${W.race}` : ''}`;
     return rowHint(e, kind === 'spells');
   };
@@ -193,7 +193,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const list = (kind, items, b, h) => (items.length ? items.map((e) => row(kind, e, b, h)) : [note('ยังไม่มีรายการ')]);
   const count = (kind, n) => `${(p[kind] || []).length} / ${n}`;
 
-  const chip = (kind, e) => (kind.startsWith('m:') ? [[e.data?.bonusStat, e.data?.bonus], [e.data?.bonusStat2, e.data?.bonus2]].filter(([k, v]) => k && v).map((x) => x.join(' ')).concat(e.data?.speed ? speedText(data.rules, e.data.speed) : []).join(' · ') : kind === 'branch' ? '' : kind === 'race' || kind === 'sub' ? (e.data?.speed ? speedText(data.rules, e.data.speed) : '') : `เลือด d${e.data?.die || 8} · AC ${e.data?.ac || 10}`);
+  const chip = (kind, e) => (kind.startsWith('m:') ? bonuses(e.data).map((x) => x.join(' ')).concat(e.data?.speed ? speedText(data.rules, e.data.speed) : []).join(' · ') : kind === 'branch' ? '' : kind === 'race' || kind === 'sub' ? (e.data?.speed ? speedText(data.rules, e.data.speed) : '') : `เลือด d${e.data?.die || 8} · AC ${e.data?.ac || 10}`);
   // โน้ตแปะข้างการ์ด: เลือกเผ่าย่อย หรือคลาสพิเศษของเผ่า
   const sticky = (b) => {
     const [kind, title, items] = step === 0 ? ['sub', `เลือก${W.race}ย่อย`, b.subs] : ['special', `เลือก${W.class}พิเศษ ${count('special', b.specialCount)}`, b.specialCount ? b.specialOptions : []];

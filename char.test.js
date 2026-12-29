@@ -94,3 +94,9 @@ console.log('levels ok');
   assert.deepEqual(build(p, mk({ id: 'age', kind: 'other', name: 'x', field_defs: [] })).groups, []); // หมวดเดิมไม่เปลี่ยน
 }
 console.log('custom category ok');
+// โบนัสค่าพลังเกิน 2 ช่อง
+{
+  const d = { ...data, entries: [...entries, e('race', 'many', { bonusStat: 'STR', bonus: '+1', bonusStat2: 'DEX', bonus2: '-1', bonusStat3: 'WIS', bonus3: '+2', bonusStat4: '', bonus4: '+9', bonusStat10: 'STR', bonus10: '+1' })] };
+  assert.deepEqual(['STR', 'DEX', 'WIS', 'CON'].map((n) => build({ race: 'many' }, d).stats.find((s) => s.name === n).bonus), [2, -1, 2, 0]);
+}
+console.log('many bonuses ok');

@@ -3,7 +3,7 @@ import { W } from './words.js';
 import { richDesc, FX } from './char.js';
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
-import { catSet, parseRules, loadStats } from './logic.js';
+import { bonuses, catSet, parseRules, loadStats } from './logic.js';
 import { template, readTemplate, mergeRows } from './template.js';
 
 export async function render({ ctx, alive, go, id, qs }) {
@@ -47,8 +47,13 @@ export async function render({ ctx, alive, go, id, qs }) {
   const box = (key, aria, ph, cls = '') => `<input class="${cls}" data-k="${key}" value="${esc(d[key] ?? '')}" placeholder="${ph}" aria-label="${aria}">`;
   const drop = (key, aria, opts) => `<select data-k="${key}" aria-label="${aria}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(d[key] ?? '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const line = (label, html) => `<div class="line"><span>${label}</span>${html}</div>`;
-  const bonus = (two) => line('โบนัสค่าพลัง', drop('bonusStat', 'ค่าพลังที่ได้โบนัส', stats) + box('bonus', 'ค่าโบนัส', '+2', 'num')
-      + (two ? drop('bonusStat2', 'ค่าพลังที่ 2', stats) + box('bonus2', 'ค่าโบนัสที่ 2', '+1', 'num') : ''));
+  // ค่าพลังที่ได้โบนัส: เริ่ม 2 ช่อง กดเพิ่มได้จนครบทุกค่าพลังของโลก
+  let slots = Math.max(2, ...Object.keys(d).map((k) => (d[k] && Number(k.match(/^bonusStat(\d+)$/)?.[1])) || 0));
+  const bonus = () => {
+    const cell = (i) => { const n = i ? i + 1 : ''; return drop(`bonusStat${n}`, `ค่าพลังที่ ${i + 1}`, stats) + box(`bonus${n}`, `ค่าโบนัสที่ ${i + 1}`, i ? '+1' : '+2', 'num'); };
+    return Array.from({ length: Math.ceil(slots / 2) }, (_, r) => line(r ? '' : 'โบนัสค่าพลัง', cell(r * 2) + (r * 2 + 1 < slots ? cell(r * 2 + 1) : ''))).join('')
+      + (slots < stats.length - 1 ? '<button type="button" class="dash" data-badd>+ เพิ่มโบนัสค่าพลัง</button>' : '');
+  };
   const slotBoxes = () => `<b>ช่อง${W.skill} +</b>${box('skillSlots', `ช่อง${W.skill}เพิ่ม`, '0', 'num')}<b>ช่อง${W.spell} +</b>${box('spellSlots', `ช่อง${W.spell}เพิ่ม`, '0', 'num')}`;
   const COLORS = [['', 'ไม่มีสี'], ['good', 'เขียว (ข้อดี)'], ['bad', 'แดง (ข้อเสีย)']];
   const opt = (list, cur) => list.map(([v, n]) => `<option value="${esc(v)}" ${(cur || '') === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
@@ -82,14 +87,14 @@ export async function render({ ctx, alive, go, id, qs }) {
     </div>`;
   };
   const preview = () => {
-    const rows = [['โบนัส', d.bonusStat && `${d.bonusStat} ${d.bonus || ''}`], ['เต๋าเลือด', d.die && 'd' + d.die], ['ค่า / ลูกเต๋า', d.dice], ['เลเวล', d.minLevel || d.condLevel], ...d.fields.map((f) => [f.label, f.value])];
+    const rows = [['โบนัส', bonuses(d).map((x) => x.join(' ')).join(' · ')], ['เต๋าเลือด', d.die && 'd' + d.die], ['ค่า / ลูกเต๋า', d.dice], ['เลเวล', d.minLevel || d.condLevel], ...d.fields.map((f) => [f.label, f.value])];
     return `<b>${esc(name || 'ชื่อข้อมูล')}</b>${d.image ? `<img src="${esc(d.image)}" alt="">` : ''}${richDesc(desc, esc)}${rows.filter(([l, v]) => l && v).map(([l, v]) => `<div><span>${esc(l)}</span><span>${esc(v)}</span></div>`).join('')}`;
   };
   const money = (k, label) => line(label, ['g', 's', 'c'].map((u, i) => `${box(k + u, `${label} (${['ทอง', 'เงิน', 'ทองแดง'][i]})`, '0', 'num')}<b>${['ทอง', 'เงิน', 'ทองแดง'][i]}</b>`).join(''));
   const gift = () => fold('money', 'เงินเริ่มต้น', money('m', 'เงินเริ่มต้น')) + checks('gear', 'ของฟรีเมื่อเริ่ม', 'item');
   const FIELDS = {
-    race: () => fold('base', 'ค่าพลังและความเร็ว', bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes())) + gift() + traits(),
-    class: () => (d.parent || asSub ? fold('base', 'ค่าพลังและช่อง', bonus(true) + line('ช่องเพิ่ม', slotBoxes())) + checks('profs', `${W.prof}ที่ได้เลย`, 'prof') + `<p class="muted">เลือดและ AC ใช้ของ${W.class}หลัก · ของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b> ช่อง "พิเศษ"</p>` : fold('base', 'เลือด ค่าพลัง และ AC', line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus(true) + line('AC', box('ac', `AC ตั้งต้นของ${W.class}`, '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
+    race: () => fold('base', 'ค่าพลังและความเร็ว', bonus() + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes())) + gift() + traits(),
+    class: () => (d.parent || asSub ? fold('base', 'ค่าพลังและช่อง', bonus() + line('ช่องเพิ่ม', slotBoxes())) + checks('profs', `${W.prof}ที่ได้เลย`, 'prof') + `<p class="muted">เลือดและ AC ใช้ของ${W.class}หลัก · ของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b> ช่อง "พิเศษ"</p>` : fold('base', 'เลือด ค่าพลัง และ AC', line('เต๋าเลือด', drop('die', 'เต๋าเลือด', ['6', '8', '10', '12'].map((v) => [v, 'd' + v]))) + bonus() + line('AC', box('ac', `AC ตั้งต้นของ${W.class}`, '10', 'num') + '<b>+ DEX อัตโนมัติ</b>')
       + line('AC พิเศษ', `<b>บวกอีกค่า</b>${drop('acPlus', 'ค่าพลังที่บวก AC เพิ่ม', plus)}`) + line('ช่องเพิ่ม', slotBoxes()))
       + gift() + checks('profs', `${W.prof}ที่ได้เลย`, 'prof') + input('choose', `เลือก${W.prof}เพิ่มได้ (จำนวน)`, '2') + checks('chooseFrom', 'เลือกจาก', 'prof') + `<p class="muted">${W.spell}และของที่ได้ตามเลเวล ตั้งที่แท็บ <b>ระบบขึ้นเลเวล</b></p>`),
     skill: () => fold('base', 'ค่าและเลเวล', input('dice', 'ค่า / ลูกเต๋า', 'เช่น 1d6+2') + input('minLevel', 'ใช้ได้ตั้งแต่เลเวล', 'เว้นว่าง = ใช้ได้เลย')),
@@ -103,7 +108,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   };
   FIELDS.spell = FIELDS.skill;
 
-  FIELDS.other = (has) => (has('base') ? fold('base', 'ค่าพลังและความเร็ว', bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes())) : '')
+  FIELDS.other = (has) => (has('base') ? fold('base', 'ค่าพลังและความเร็ว', bonus() + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes())) : '')
     + (has('traits') ? traits() : '') + (has('profs') ? checks('profs', `${W.prof}ที่ได้เลย`, 'prof') : '') + (has('money') ? fold('money', 'เงินเริ่มต้น', money('m', 'เงินเริ่มต้น')) : '') + (has('gear') ? checks('gear', 'ของฟรีเมื่อเริ่ม', 'item') : '');
 
   const common = (has = () => true) => (!has('about') ? '' : fold('about', 'คำอธิบายและรูป', `<label><span>คำอธิบาย</span><textarea data-desc maxlength="4000" rows="2">${esc(desc)}</textarea></label>
@@ -176,6 +181,7 @@ export async function render({ ctx, alive, go, id, qs }) {
     all('[data-fl]', 'input', (n) => { d.fields[n.dataset.fl].label = n.value; });
     all('[data-fv]', 'input', (n) => { d.fields[n.dataset.fv].value = n.value; });
     all('[data-rm]', 'click', (n) => { d.fields.splice(+n.dataset.rm, 1); draw(); });
+    q('[data-badd]')?.addEventListener('click', () => { slots++; draw(); });
     q('[data-add]')?.addEventListener('click', () => { d.fields.push({ label: '', value: '' }); draw(); });
     q('[data-everyone]')?.addEventListener('click', () => { delete d.onlyUser; dirty = true; draw(); });
     q('[data-vis]').addEventListener('click', () => { visible = !visible; draw(); });

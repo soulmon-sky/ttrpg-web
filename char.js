@@ -1,6 +1,6 @@
 // กฎสร้างตัวละคร (ฟังก์ชันล้วน ทดสอบด้วย node ได้)
 import { W } from './words.js';
-import { catSet, loadStats, onlyParts, partyOf, plain } from './logic.js';
+import { bonuses, catSet, loadStats, onlyParts, partyOf, plain } from './logic.js';
 import { pastBonus, pastLack } from './past.js';
 import { capFor } from './draw.js';
 
@@ -73,8 +73,7 @@ export function build(p, { cats, entries, rules, fresh }) {
   const stats = loadStats(rules).map((s) => {
     const cap = fresh ? capFor(rules, sources, s.name) : null, max = cap ? Math.max(s.start, Math.min(s.max, cap.n)) : s.max;
     const base = cap ? Math.min(max, p.stats?.[s.name] ?? s.start) : p.stats?.[s.name] ?? s.start;
-    const own = (list) => list.filter(Boolean).reduce((n, e) => n + [['bonusStat', 'bonus'], ['bonusStat2', 'bonus2']]
-      .reduce((m, [k, v]) => m + (e.data?.[k] === s.name ? num(e.data[v]) : 0), 0), 0);
+    const own = (list) => list.filter(Boolean).reduce((n, e) => n + bonuses(e.data).reduce((m, [k, v]) => m + (k === s.name ? num(v) : 0), 0), 0);
     const fxOf = (list) => list.reduce((n, t) => n + (t.fx === s.name ? num(t.n) : 0), 0);
     // บอกที่มาของโบนัส จะได้รู้ว่าบวก/ลบมาจากไหน
     const from = [[W.race, own([race, sub]) + fxOf(traitList)], [W.class, own([cls, branch, ...special])], ...groups.map((g) => [g.name.slice(0, 12), own(g.got) + fxOf(g.got.flatMap((e) => e.data.traits || []))]), ['เลเวล', fxOf(lvAdds)], ['ประวัติ', pastBonus(rules, p, s.name)]].filter(([, n]) => n);
