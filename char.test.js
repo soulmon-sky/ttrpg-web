@@ -78,3 +78,19 @@ console.log('levels ok');
   const list = [{ id: 'aa', category_id: 'c1' }, { id: 'bb', category_id: 'c1' }, { id: 'cc', category_id: 'c2' }], ids = (r, p) => openTo(list, r, p).map((e) => e.id).join();
   assert.deepEqual([ids({}), ids({ hideCats: ['c1'] }), ids({ hideCats: ['c1'] }, { spells: ['bb'] })], ['aa,bb,cc', 'cc', 'bb,cc']);
 }
+// หมวดที่ DM สร้างเอง: ติ๊กแล้วมีผล ไม่ติ๊กไม่มีผล ผู้เล่นเลือกได้ตามจำนวน
+{
+  const age = { id: 'age', kind: 'other', name: 'อายุ', is_character_pick: true, field_defs: { parts: ['base', 'traits'], pick: 1 } };
+  const mk = (c) => ({ ...data, cats: [...cats, c], entries: [...entries, e('age', 'old', { bonusStat: 'WIS', bonus: '+2', skillSlots: '1', condLevel: '9', traits: [{ fx: 'hp', n: '+3', text: 'อึด' }] }), e('age', 'kid')] });
+  const q = { ...p, more: { age: ['old'] } }, d = mk(age), wis = (b) => b.stats.find((s) => s.name === 'WIS').total;
+  const a = build(p, d), b = build(q, d);
+  assert.deepEqual([wis(b) - wis(a), b.hp - a.hp, b.skillCount - a.skillCount], [2, 3, 1]);
+  assert.ok(missing(p, 'x', 'u', a, d.rules).includes('อายุ') && !missing(q, 'x', 'u', b, d.rules).includes('อายุ'));
+  assert.deepEqual(prune({ ...p, more: { age: ['old', 'kid'], gone: ['z'] } }, d).more, { age: ['old'], gone: ['z'] });
+  const cut = (f) => mk({ ...age, ...f });
+  assert.equal(wis(build(q, cut({ field_defs: { parts: ['traits'], pick: 1 } }))), wis(a)); // เอาติ๊กค่าพลังออก
+  assert.deepEqual(prune(q, cut({ field_defs: { parts: ['cond'], pick: 1 } })).more.age, []); // ติ๊กเงื่อนไข เลเวล 9 ยังไม่ถึง
+  assert.equal(wis(build(q, cut({ is_character_pick: false }))), wis(a)); // ปิดไม่ให้เลือก
+  assert.deepEqual(build(p, mk({ id: 'age', kind: 'other', name: 'x', field_defs: [] })).groups, []); // หมวดเดิมไม่เปลี่ยน
+}
+console.log('custom category ok');

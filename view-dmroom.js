@@ -4,7 +4,7 @@ import * as api from './api.js';
 import { busy, esc, melt, page, pickImage, thaiError, toast } from './ui.js';
 import { dmInbox, bindInbox } from './suggest.js';
 import { bySlot, twoLine } from './char.js';
-import { formatInvite, loadStats, saveStats, parseRules, speedText, hasSubs, partyOf } from './logic.js';
+import { PARTS, catSet, formatInvite, loadStats, saveStats, parseRules, speedText, hasSubs, partyOf } from './logic.js';
 import { THEMES, dress, themeOf, worldBook } from './cover.js';
 import { editDetail } from './blocks.js';
 import { editWorld, removeWorld } from './view-rooms.js';
@@ -12,7 +12,7 @@ import { bindLevels, levelsTab } from './view-levels.js';
 import { bindRope, rope } from './shelf.js';
 import { lorePages, storyPages } from './scroll.js';
 import { openBeasts } from './beasts.js';
-import { bindSearch, matches, rowHint, searchBox, slotTabs } from './book.js';
+import { bindSearch, matches, overlay, rowHint, searchBox, slotTabs } from './book.js';
 
 const HINT = () => ({
   race: `โบนัสค่าพลัง · เลือด · ช่องเพิ่ม · ${W.prof}ที่ได้`, class: `เต๋าเลือด · ช่องเพิ่ม · ${W.prof}ที่ได้และเลือกเพิ่ม`,
@@ -120,7 +120,7 @@ export async function render({ ctx, alive, go, id }) {
         <button type="button" class="ink" data-newcat="other">+ เพิ่มหมวดใหม่</button>${gone.map((k) => `<button type="button" class="ink" data-newcat="${k}">+ เอาหมวด${W[k]}กลับมา</button>`).join('')}
         ${cat ? `<label class="cc">สีของหมวดนี้<input type="color" data-catcolor value="${color}"></label>` : ''}</div>
       <div class="dl">${!cat ? '<p>ยังไม่มีหมวด กด + เพิ่มหมวดใหม่</p>' : `
-        <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" data-rename>แก้ชื่อหมวด</button><button type="button" class="ink" data-shut="${cat.id}">${shut(cat) ? '○ ปิดจากผู้เล่นอยู่' : '● ผู้เล่นเห็นหมวดนี้'}</button><button type="button" class="ink" data-subs aria-pressed="${subs}" title="รายการย่อยใต้รายการหลักของหมวดนี้">${subs ? '● มีข้อมูลพิเศษ' : '○ ไม่มีข้อมูลพิเศษ'}</button><a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
+        <div class="dh"><h2>${esc(cat.name)}</h2><button type="button" class="ink" ${cat.kind === 'other' ? 'data-setcat>ตั้งค่าหมวด' : 'data-rename>แก้ชื่อหมวด'}</button><button type="button" class="ink" data-shut="${cat.id}">${shut(cat) ? '○ ปิดจากผู้เล่นอยู่' : '● ผู้เล่นเห็นหมวดนี้'}</button><button type="button" class="ink" data-subs aria-pressed="${subs}" title="รายการย่อยใต้รายการหลักของหมวดนี้">${subs ? '● มีข้อมูลพิเศษ' : '○ ไม่มีข้อมูลพิเศษ'}</button><a class="addb" href="#/room/${id}/add?cat=${cat.id}">+ เพิ่มข้อมูล</a></div>
         <div class="dt">${split ? `${(cat.kind === 'class' ? [['', W.class], ['1', `${W.class}ย่อย`]] : [['', 'หน้าแรก'], ['1', 'เพิ่มเติม']]).map(([v, t]) => `<button type="button" class="ink" data-grp="${v}" aria-pressed="${!!v === subRaces}">${t}</button>`).join('')}` : ''}${cat.kind === 'spell' ? searchBox(find) + slotTabs(spellUse) : cat.kind === 'item' ? searchBox(find, W.item) : split ? '' : `<span>${HINT()[cat.kind] || HINT().other}</span>`}${subs ? `<a class="special" href="#/room/${id}/add?cat=${cat.id}&${head ? `parent=${head.id}` : 'sub=1'}">+ ${cat.kind === 'class' ? `เพิ่ม${W.class}ย่อย` : 'ข้อมูลพิเศษ'}</a>` : ''}</div>
         ${topics && mom ? `<div class="tph"><button type="button" class="ink" data-mom="">← หัวข้อทั้งหมด</button><h3>${esc(head?.name || 'รายการหลักถูกลบไปแล้ว')}</h3><span>${subWord(cat)} ${shown.length} อัน</span></div>` : ''}${index ? `<div class="tps" style="--cat:${color}">${heads.map((e) => topic(e.id, e.name, kids(e))).join('')}${lost.length ? topic('?', 'รายการหลักถูกลบไปแล้ว', lost) : ''}${heads.length || lost.length ? '' : `<p>ยังไม่มีรายการหลักในหมวดนี้</p>`}</div>` : `
         <div class="${asRows ? 'rwl' : 'cg'}" style="--cat:${color};--catink:${inkOn(color)}">${shown.slice(pg * per, (pg + 1) * per).map((r) => card(cat, r, asRows)).join('') || (topics && mom ? `<p>ยังไม่มี${subWord(cat)}ในหัวข้อนี้ กดปุ่มเขียวด้านบนเพื่อเพิ่ม</p>` : '<p>ยังไม่มีข้อมูลในหมวดนี้ กด + เพิ่มข้อมูล</p>')}</div>
@@ -163,6 +163,33 @@ export async function render({ ctx, alive, go, id }) {
     rules.speedUnit = n('speedUnit');
     rules.subLevel = Math.min(20, int('subLevel')) || 1;
     for (const k of ['skillSlots', 'itemSlots']) rules[k] = int(k);
+  };
+
+  // เพิ่ม/ตั้งค่าหมวดที่ DM สร้างเอง: ติ๊กว่ารายการในหมวดมีส่วนไหนให้กรอก
+  const catForm = (cat) => {
+    const set = catSet(cat), pick = cat ? set.pick : 1, mine = cat ? set.parts : ['base', 'traits', 'about', 'own', 'cond'];
+    const o = overlay(root, `<form class="catf"><h2>${cat ? 'ตั้งค่าหมวด' : 'เพิ่มหมวดใหม่'}</h2>
+      <label class="nm">ชื่อหมวด<input name="name" maxlength="40" required value="${esc(cat?.name || '')}" placeholder="เช่น อายุ อาชีพ พรสวรรค์"></label>
+      <b>ในหมวดนี้มีอะไรให้กรอกบ้าง</b>
+      ${Object.entries(PARTS()).map(([k, [t, tip]]) => `<label class="pt"><input type="checkbox" name="part" value="${k}" ${mine.includes(k) ? 'checked' : ''}><span>${t}${tip ? `<small>${tip}</small>` : ''}</span></label>`).join('')}
+      <b>ตอนสร้างตัวละคร</b>
+      <label class="pt"><input type="checkbox" name="choose" ${pick ? 'checked' : ''}><span>ให้ผู้เล่นเลือกจากหมวดนี้<small>ต้องติ๊ก ค่าพลังและผลต่างๆ ถึงจะบวกให้ตัวละคร</small></span></label>
+      <label class="nm num">เลือกได้กี่อัน<input name="pick" inputmode="numeric" maxlength="2" value="${pick || 1}"></label>
+      <div class="cf"><button type="button" data-close>ยกเลิก</button><button type="submit" class="go">${cat ? 'บันทึก' : 'เพิ่มหมวด'}</button></div></form>`, cat ? 'ตั้งค่าหมวด' : 'เพิ่มหมวดใหม่');
+    o.firstChild.classList.add('pursebox');
+    const form = o.querySelector('form');
+    form.name.focus();
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const f = new FormData(form), name = String(f.get('name')).trim();
+      if (!name) return;
+      busy(form.querySelector('.go'), async () => {
+        const row = { name, is_character_pick: f.has('choose'), field_defs: { parts: f.getAll('part'), pick: Math.min(20, Math.max(1, parseInt(f.get('pick'), 10) || 1)) } };
+        if (cat) { await api.updateCategory(cat.id, row); Object.assign(cat, row); }
+        else { const c = await api.addCategory({ room_id: id, sort: cats.length + 1, kind: 'other', ...row }); cats.push(c); tab = 0; sel = c.id; pg = 0; }
+        o.remove(); draw(); toast(cat ? 'บันทึกแล้ว' : 'เพิ่มหมวดแล้ว กด + เพิ่มข้อมูล เพื่อใส่ตัวเลือก');
+      });
+    });
   };
 
   const on = (selector, fn) => wrap.querySelectorAll(selector).forEach((b) => b.addEventListener('click', () => busy(b, () => fn(b))));
@@ -217,11 +244,14 @@ export async function render({ ctx, alive, go, id }) {
       rules.subCats = subCats; subRaces = false; pg = 0; draw();
     });
     on('[data-newcat]', async (b) => {
-      const kind = b.dataset.newcat, name = (kind === 'other' ? prompt('ชื่อหมวดใหม่') : prompt('ชื่อหมวด', W[kind]))?.trim();
+      const kind = b.dataset.newcat;
+      if (kind === 'other') return catForm();
+      const name = prompt('ชื่อหมวด', W[kind])?.trim();
       if (!name) return;
       const c = await api.addCategory({ room_id: id, name: name.slice(0, 40), sort: cats.length + 1, kind });
       cats.push(c); tab = 0; sel = c.id; pg = 0; draw();
     });
+    on('[data-setcat]', () => catForm(cat));
     on('[data-rename]', async () => {
       const name = prompt('ชื่อหมวด', cat.name)?.trim();
       if (!name) return;

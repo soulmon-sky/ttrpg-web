@@ -577,3 +577,17 @@ body{margin:0;background:#211008}
   #front .dmbar{justify-content:center}
   #front .dmbar button{font-size:13px;padding:0 10px}
 }
+/* กล่องเพิ่ม/ตั้งค่าหมวด */
+#front .catf{display:flex;flex-direction:column;gap:8px}
+#front .catf h2{margin:0;font-size:20px}
+#front .catf>b{margin-top:8px;font-size:15px}
+#front .catf .nm{display:flex;flex-direction:column;gap:4px;font-size:14px}
+#front .catf .nm input{font:inherit;font-size:16px;padding:9px 10px;background:#fffaf0;color:#2b1d12;border:1px solid #8a6a42;border-radius:6px}
+#front .catf .num{flex-direction:row;align-items:center;justify-content:space-between}
+#front .catf .num input{width:64px;text-align:center}
+#front .catf .pt{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 10px;background:#fffaf0;border:1px solid #c9ad7d;border-radius:6px;font-size:15px;cursor:pointer}
+#front .catf .pt input{width:20px;height:20px;flex:none;accent-color:#8d1a27;margin:0}
+#front .catf .pt small{display:block;font-size:12.5px;color:#6b5238;line-height:1.35}
+#front .catf .cf{display:flex;gap:8px;position:sticky;bottom:-20px;background:#f3e6c8;padding:10px 0 20px;margin-bottom:-20px}
+#front .catf .cf button{flex:1;min-height:44px;font:inherit;font-size:16px;border-radius:6px;border:1px solid #8a6a42;background:#e2cfa4;color:#2b1d12;cursor:pointer}
+#front .catf .cf .go{background:#8d1a27;border-color:#5d0f18;color:#fff}

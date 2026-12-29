@@ -21,6 +21,7 @@ export function sample(data) {
   p.sub = any(b.subs)?.id; p.cls = any(b.classes)?.id; b = build(p, data);
   p.branch = b.branches.length ? [any(b.branches).id] : [];
   p.special = b.specialOptions.slice(0, b.specialCount).map((e) => e.id); b = build(p, data);
+  if (b.groups.length) { p.more = Object.fromEntries(b.groups.map((g) => [g.id, [...g.options].sort(() => Math.random() - 0.5).slice(0, g.count).map((e) => e.id)])); p = prune(p, data); b = build(p, data); }
   p.stats = Object.fromEntries(b.stats.map((s) => [s.name, s.base]));
   for (let left = b.left, tries = 0; left > 0 && tries < 999; tries++) { const s = any(b.stats); if (s && p.stats[s.name] < s.max) { p.stats[s.name]++; left--; } }
   for (const [k, list, n] of [['profs', b.profOptions, b.profCount], ['skills', b.skillOptions, b.skillCount], ['spells', b.spellOptions, b.spellCount]]) {

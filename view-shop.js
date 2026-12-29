@@ -2,7 +2,7 @@
 import { W } from './words.js';
 import * as api from './api.js';
 import { busy, esc, isSmall, page, toast } from './ui.js';
-import { coins, copper, mayBuy, parseRules } from './logic.js';
+import { catSet, coins, copper, mayBuy, parseRules } from './logic.js';
 import { openTo } from './char.js';
 import { dress, toBook, worldBook } from './cover.js';
 
@@ -128,7 +128,7 @@ export async function renderDm({ alive, id }) {
     const items = ofKind(entries, cats, 'item');
     const normal = items.filter((e) => e.data.dark !== '1');
     const dark = items.filter((e) => e.data.dark === '1');
-    const givers = [...ofKind(entries, cats, 'race'), ...ofKind(entries, cats, 'class')];
+    const givers = [...ofKind(entries, cats, 'race'), ...ofKind(entries, cats, 'class'), ...cats.filter((c) => catSet(c).pick && catSet(c).parts.some((k) => k === 'money' || k === 'gear')).flatMap((c) => entries.filter((e) => e.category_id === c.id))];
     const who = (d) => (d.who === 'level' ? `เลเวล ${d.whoLevel || 1}+` : d.who ? `${(d.whoList || []).map(name).filter(Boolean).join(', ') || '?'}เท่านั้น` : 'ทุกคน');
     const price = (e) => (copper(e.data, 'p') ? coins(copper(e.data, 'p')) : 'ยังไม่ตั้งราคา (ไม่ขาย)');
     const waiting = chars.reduce((n, c) => n + (c.picks.orders?.length || 0), 0);

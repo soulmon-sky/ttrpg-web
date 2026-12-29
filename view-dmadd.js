@@ -3,7 +3,7 @@ import { W } from './words.js';
 import { richDesc, FX } from './char.js';
 import * as api from './api.js';
 import { busy, esc, page, pickImage, toast } from './ui.js';
-import { parseRules, loadStats } from './logic.js';
+import { catSet, parseRules, loadStats } from './logic.js';
 import { template, readTemplate, mergeRows } from './template.js';
 
 export async function render({ ctx, alive, go, id, qs }) {
@@ -54,7 +54,7 @@ export async function render({ ctx, alive, go, id, qs }) {
   const opt = (list, cur) => list.map(([v, n]) => `<option value="${esc(v)}" ${(cur || '') === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const traits = () => {
     const classes = [['', `${W.class}ตัวเอง`], ...entries.filter((e) => kindOf(e) === 'class').map((e) => [e.id, e.name])];
-    return fold('traits', `ข้อความผลของ${W.race}`, `${d.traits.map((t, i) => `<div class="trait"><div class="custom"><select data-tc="${i}" aria-label="สี">${opt(COLORS, t.color)}</select><i class="dot ${esc(t.color)}" aria-hidden="true"></i><input data-tt="${i}" value="${esc(t.text)}" placeholder="ความสามารถ / ข้อดี / ข้อเสีย" aria-label="ข้อความ"><button type="button" class="small danger" data-trm="${i}" aria-label="ลบข้อ">✕</button></div>
+    return fold('traits', `ข้อความผลของ${kindOf({ category_id: catId }) === 'race' ? W.race : esc(cats.find((c) => c.id === catId)?.name || '')}`, `${d.traits.map((t, i) => `<div class="trait"><div class="custom"><select data-tc="${i}" aria-label="สี">${opt(COLORS, t.color)}</select><i class="dot ${esc(t.color)}" aria-hidden="true"></i><input data-tt="${i}" value="${esc(t.text)}" placeholder="ความสามารถ / ข้อดี / ข้อเสีย" aria-label="ข้อความ"><button type="button" class="small danger" data-trm="${i}" aria-label="ลบข้อ">✕</button></div>
       <div class="custom tfx"><span>บวกค่า</span><select data-tf="${i}" aria-label="บวกค่าอะไร">${opt(fxList, t.fx)}</select>${t.fx ? `<input class="num" data-tn="${i}" value="${esc(t.n ?? '')}" placeholder="+1" aria-label="บวกเท่าไร">` : ''}${t.fx === 'cantrip' ? `<span>จาก</span><select data-tfrom="${i}" aria-label="${W.spell}เล็กของ${W.class}">${opt(classes, t.from)}</select>` : ''}</div></div>`).join('')}
     <button type="button" class="dash" data-tadd>+ เพิ่มข้อ</button>`, true, d.traits.length ? `${d.traits.length} ข้อ` : '');
   };
@@ -103,13 +103,16 @@ export async function render({ ctx, alive, go, id, qs }) {
   };
   FIELDS.spell = FIELDS.skill;
 
-  const common = () => fold('about', 'คำอธิบายและรูป', `<label><span>คำอธิบาย</span><textarea data-desc maxlength="4000" rows="2">${esc(desc)}</textarea></label>
-    <label><span>รูป</span><button type="button" class="small" data-pic>${d.image ? 'เปลี่ยนรูป' : 'ใส่รูป'}</button>${d.image ? `<img class="thumb" src="${esc(d.image)}" alt="">` : ''}</label>`) + fold('own', 'ช่องที่ DM เพิ่มเอง', `${d.fields.map((f, i) => `<div class="custom"><input data-fl="${i}" value="${esc(f.label)}" placeholder="ชื่อช่อง" aria-label="ชื่อช่อง"><input data-fv="${i}" value="${esc(f.value)}" placeholder="ค่า" aria-label="ค่า"><button type="button" class="small danger" data-rm="${i}" aria-label="ลบช่อง">✕</button></div>`).join('')}
-    <button type="button" class="dash" data-add>+ เพิ่มช่อง</button>`, true, d.fields.length ? `${d.fields.length} ช่อง` : '');
+  FIELDS.other = (has) => (has('base') ? fold('base', 'ค่าพลังและความเร็ว', bonus(true) + line(`ความเร็วเดิน (${rules.speedUnit})`, box('speed', 'ความเร็วเดิน', '30', 'num') + slotBoxes())) : '')
+    + (has('traits') ? traits() : '') + (has('profs') ? checks('profs', `${W.prof}ที่ได้เลย`, 'prof') : '') + (has('money') ? fold('money', 'เงินเริ่มต้น', money('m', 'เงินเริ่มต้น')) : '') + (has('gear') ? checks('gear', 'ของฟรีเมื่อเริ่ม', 'item') : '');
+
+  const common = (has = () => true) => (!has('about') ? '' : fold('about', 'คำอธิบายและรูป', `<label><span>คำอธิบาย</span><textarea data-desc maxlength="4000" rows="2">${esc(desc)}</textarea></label>
+    <label><span>รูป</span><button type="button" class="small" data-pic>${d.image ? 'เปลี่ยนรูป' : 'ใส่รูป'}</button>${d.image ? `<img class="thumb" src="${esc(d.image)}" alt="">` : ''}</label>`)) + (!has('own') ? '' : fold('own', 'ช่องที่ DM เพิ่มเอง', `${d.fields.map((f, i) => `<div class="custom"><input data-fl="${i}" value="${esc(f.label)}" placeholder="ชื่อช่อง" aria-label="ชื่อช่อง"><input data-fv="${i}" value="${esc(f.value)}" placeholder="ค่า" aria-label="ค่า"><button type="button" class="small danger" data-rm="${i}" aria-label="ลบช่อง">✕</button></div>`).join('')}
+    <button type="button" class="dash" data-add>+ เพิ่มช่อง</button>`, true, d.fields.length ? `${d.fields.length} ช่อง` : ''));
 
   const draw = () => {
     const top = root.scrollTop;
-    const cat = cats.find((c) => c.id === catId);
+    const cat = cats.find((c) => c.id === catId), has = (k) => cat?.kind !== 'other' || catSet(cat).parts.includes(k);
     const isRace = cat?.kind === 'race', isClass = cat?.kind === 'class';
     const isSub = asSub || d.parent, main = isRace ? W.race : isClass ? W.class : esc(cat?.name || '');
     if (isClass && !isSub) d.die ||= '8';
@@ -126,8 +129,8 @@ export async function render({ ctx, alive, go, id, qs }) {
           ${isRace
             ? `${mother}<label><span>ชื่อ</span><input data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อ${W.race}"></label>`
             : `${isSub ? mother : ''}${line('หมวด / ชื่อ', `<select data-cat aria-label="หมวด" ${old || isSub ? 'disabled' : ''}>${cats.map((c) => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input class="grow" data-name maxlength="80" required value="${esc(name)}" placeholder="ชื่อข้อมูล" aria-label="ชื่อข้อมูล">`)}`}
-          ${FIELDS[cat?.kind]?.() || ''}
-          ${common() + conditions(cat?.kind)}
+          ${FIELDS[cat?.kind]?.(has) || ''}
+          ${common(has) + conditions(has('cond') ? cat?.kind : 'item')}
         </div>
         ${isRace ? (isSub ? '' : raceSide()) : `<div class="side">${isClass && !isSub && d.special !== true ? subBox(`${W.class}ย่อย`, `<p class="muted">ผู้เล่นเลือกได้ตอนเลเวล ${esc(rules.subLevel)} (ตั้งที่แท็บกฎ)</p>`) : ''}<span class="muted">ตัวอย่างที่ผู้เล่นจะเห็น</span><div class="preview">${preview()}</div>${old ? '' : fileHelp()}</div>`}
         </div>
