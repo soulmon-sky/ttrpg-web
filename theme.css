@@ -629,3 +629,18 @@ input[type=checkbox]{accent-color:#8c1c2c}
 @media (min-width:1101px) and (min-height:501px),(min-width:801px) and (min-height:501px) and (orientation:landscape){#front.dmroom .dh{flex-wrap:nowrap;gap:10px}#front.dmroom .dh h2{font-size:25px;min-width:80px}#front.dmroom .dh .ink{flex:none;font-size:14px}#front.dmroom .dh .addb{flex:none;padding:0 13px}}
 
 @media (max-width:800px),(max-height:500px),(max-width:1100px) and (orientation:portrait){#front form textarea[data-desc]{min-height:200px}}
+
+/* หน้าเพิ่มข้อมูล: พับ/กางทีละส่วน */
+#front form.board{color-scheme:light}
+#front .fold{position:relative;padding:0 12px 12px}
+#front .fold>legend{float:left;width:100%;padding:0;margin:0 0 -4px}
+#front .fold>legend button{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 12px;width:100%;min-height:46px;padding:6px 0;border:0;background:none;color:#2b1d12;font:700 16px/1.4 'Taviraj','Noto Sans Thai',sans-serif;text-align:left;cursor:pointer}
+#front .fold>legend button::before{content:'▾';color:#7a1420}
+#front .fold.shut>legend button::before{content:'▸'}
+#front .fold>legend small{font-weight:500;font-size:14px;color:#5a4328}
+#front .fold.shut{padding-bottom:0}
+#front .fold.shut>:not(legend){display:none}
+#front .fold .checks>div{max-height:320px;overflow:auto;padding:4px 0}
+#front .fold .checks label[hidden]{display:none}
+#front .fold [data-seek]{min-height:44px;box-sizing:border-box;padding:0 12px;border:2px solid #1f130b;background:#faf3df;color:#2b1d12;font:16px 'Taviraj','Noto Sans Thai',sans-serif}
+@media (max-width:800px),(max-height:500px),(max-width:1100px) and (orientation:portrait){#front .cols>.side{flex:1 1 100%;width:100%;max-width:none}}
