@@ -1,7 +1,7 @@
 // สารานุกรมมอนสเตอร์และ NPC: DM เขียน ผู้เล่นเปิดอ่าน วางทับหน้าที่อยู่เหมือนหยิบหนังสือขึ้นมา
 // เก็บเป็นรายการในหมวด kind = beast; ผู้เล่นได้เฉพาะรายการที่ visible (ฐานข้อมูลกรองให้)
 import * as api from './api.js';
-import { busy, esc, pickImage, toast } from './ui.js';
+import { isSmall, busy, esc, pickImage, toast } from './ui.js';
 import { blocksHtml, isPic, still } from './scroll.js';
 import { blockEditor } from './blocks.js';
 import { eng } from './srd-plan.js';
@@ -106,7 +106,7 @@ export async function openBeasts(root, { roomId, name, stats, uid, dm = false, s
   // ย่อตัวหนังสือทีละขั้นให้พอดีหน้า ถ้ายังยาวเกินจึงเลื่อนอ่าน
   const shrink = () => {
     const b = layer.querySelector('article.blk2');
-    if (!b || innerWidth <= 800 || innerHeight <= 500) return;
+    if (!b || isSmall()) return;
     for (let s = 16; s >= 13; s -= 0.5) { b.style.fontSize = `${s}px`; if (b.scrollHeight <= b.clientHeight + 1) return; }
   };
   const draw = (keep) => {

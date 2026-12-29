@@ -3,7 +3,7 @@ import { isSmall } from './ui.js';
 import { still } from './scroll.js';
 
 // กรอบกระดาษของสมุดตัวละคร (.bwrap ใน front.css) มือถือเห็นหน้าเดียว หน้าซ้ายจึงขยายเต็มกรอบ
-export const landing = (made) => { const y = made ? 205 : 254; return isSmall() ? { x: 26, y, w: 2 * (innerWidth - 52), h: Math.max(320, innerHeight - y - 22) } : { x: 110, y: 96, w: 1000, h: 620 }; };
+export const landing = (made) => { const wide = innerWidth > 700, y = wide ? 153 : made ? 205 : 254, x = wide ? 34 : 26; return isSmall() ? { x, y, w: 2 * (innerWidth - 2 * x), h: Math.max(320, innerHeight - y - 22) } : { x: 110, y: 96, w: 1000, h: 620 }; };
 
 let tool;
 const load = () => { tool ||= import('./lorebook.js').catch((e) => { tool = null; throw e; }); return tool; };

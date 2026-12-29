@@ -32,7 +32,7 @@ export function thaiError(e) {
 }
 
 // จอมือถือ (ตั้งหรือนอน) ใช้หน้าแบบเรียงลงมา ต้องตรงกับ @media ใน front.css กับ theme.css
-export const isSmall = () => innerWidth <= 800 || innerHeight <= 500;
+export const isSmall = () => innerWidth <= 800 || innerHeight <= 500 || (innerWidth <= 1100 && innerHeight >= innerWidth); // ข้อสุดท้าย = ไอแพดแนวตั้ง
 
 // เวทีของแบบดีไซน์กว้าง 1280×820 ย่อขยายพอดีจอด้วย --k
 const fit = () => document.documentElement.style.setProperty('--k', Math.min(innerWidth / 1280, innerHeight / 820));

@@ -469,7 +469,7 @@ body{margin:0;background:#211008}
 @keyframes unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes rollTo{from{left:0}to{left:calc(100% - 56px)}}
 /* จอมือถือ: เรียงหน้าซ้ายบน-ขวาล่าง (แบบร่างมีแต่จอคอม) */
-@media (max-width:800px),(max-height:500px){
+@media (max-width:800px),(max-height:500px),(max-width:1100px) and (orientation:portrait){
 #front.bookstage{overflow:auto}
 #front.bookstage.story>.wrap{position:static}
 #front .stage{position:static;transform:none;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px}
@@ -536,7 +536,7 @@ body{margin:0;background:#211008}
 #front .bstats span small.neg{color:#a3192a}
 /* ปุ่มเล็กเพิ่มรูปที่สอง */
 #front .addpic{position:absolute;left:250px;top:204px;width:34px;height:34px;padding:0;border:2px dashed #8a6f45;border-radius:50%;background:#faf3df;color:#5a4328;font-size:20px;line-height:1;cursor:pointer}
-@media (max-width:800px),(max-height:500px){#front .addpic{left:auto;right:20px;top:200px}}
+@media (max-width:800px),(max-height:500px),(max-width:1100px) and (orientation:portrait){#front .addpic{left:auto;right:20px;top:200px}}
 /* แถบของ DM บนสมุดผู้เล่น */
 #front .dmbar{position:absolute;top:20px;left:220px;right:220px;z-index:12;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:#f6ecd2;font-weight:600}
 #front .dmbar>span{display:flex;align-items:center;gap:8px;margin-right:8px}
@@ -544,7 +544,7 @@ body{margin:0;background:#211008}
 #front .dmbar button{min-width:44px;min-height:44px;padding:0 14px;border:2px solid #1f130b;border-radius:8px;background:#e6d5a8;color:#2b1d12;font-weight:700;cursor:pointer}
 #front .dmbar button[aria-pressed=true]{background:#f2c230}
 #front .dmbar button:disabled{opacity:.4;cursor:default}
-@media (max-width:800px),(max-height:500px){#front .dmbar{position:static;justify-content:flex-start;flex-basis:100%}}
+@media (max-width:800px),(max-height:500px),(max-width:1100px) and (orientation:portrait){#front .dmbar{position:static;justify-content:flex-start;flex-basis:100%}}
 /* แท็บเผ่า/คลาส/พิเศษ */
 #front .rules .lvtabs{display:flex;gap:10px}
 #front .rules .lvtabs button{flex:1;min-height:44px;border:0;background:#6f6c92;color:#fff;font-weight:700}
@@ -573,7 +573,7 @@ body{margin:0;background:#211008}
 #front .coinin input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;text-align:center}
 #front .pitem{display:flex;justify-content:space-between;align-items:center;gap:8px}
 
-@media (max-width:800px),(max-height:500px){
+@media (max-width:800px),(max-height:500px),(max-width:1100px) and (orientation:portrait){
   #front .dmbar{justify-content:center}
   #front .dmbar button{font-size:13px;padding:0 10px}
 }
