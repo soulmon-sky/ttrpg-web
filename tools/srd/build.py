@@ -83,7 +83,7 @@ assert len(SUB)==24
 # เวท
 SCH=dict(Abjuration='ป้องกัน',Conjuration='เรียกและเคลื่อนย้าย',Divination='หยั่งรู้',Enchantment='สะกดใจ',Evocation='ปล่อยพลัง',Illusion='ภาพลวง',Necromancy='ความตาย',Transmutation='แปรสภาพ')
 CMP=dict(V='พูด (Verbal)',S='ทำท่า (Somatic)',M='ของ (Material)')
-MODE=dict(a='【โจมตีเวท (Spell Attack): ต้องทอยตีโดน เทียบ AC ศัตรู】',s='【เซฟ (Saving Throw): ศัตรูเป็นคนทอยหลบ】',n='【ไม่ต้องทอย: ใช้ผลได้เลย】')
+MODE=dict(w='【ตีด้วยอาวุธ: ทอยตีโดน เทียบ AC ศัตรู (ใช้ค่าสถานะร่ายเวทแทน STR/DEX)】',a='【โจมตีเวท (Spell Attack): ต้องทอยตีโดน เทียบ AC ศัตรู】',s='【เซฟ (Saving Throw): ศัตรูเป็นคนทอยหลบ】',n='【ไม่ต้องทอย: ใช้ผลได้เลย】')
 U=[('minute','นาที'),('hour','ชั่วโมง'),('day','วัน'),('round','รอบ'),('mile','ไมล์')]
 def th_t(s):
     s=s.strip(); pre='สูงสุด ' if s.lower().startswith('up to') else ''; s=re.sub('(?i)^up to ','',s)
