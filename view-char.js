@@ -65,7 +65,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   // อยู่ในตลาดมืด: ออกไปไหนไม่ได้จนกว่าจะซื้อ
   if (!preview && !peek && char?.picks.market) { location.hash = `#/room/${id}/shop`; return; }
   let p = structuredClone(char?.picks || { level: 1 });
-  let drawn = !char && !peek && Object.keys(KINDS).some((k) => modeOf(data.rules, k)) ? await db.myDraws(id, ctx.user.id) : { used: 0, got: {} };
+  let drawn = !char && !peek && [...Object.keys(KINDS), ...customs.map((c) => `m:${c.id}`)].some((k) => modeOf(data.rules, k)) ? await db.myDraws(id, ctx.user.id) : { used: 0, got: {} };
   if (opened) await melt();
   if (!alive()) return;
   const root = page('story bookstage');
@@ -100,27 +100,30 @@ export async function render({ ctx, alive, id, preview, peek }) {
     const v = spread(sid, b.stats, b.points), top = [...b.stats].sort((x, y) => v[y.name] - v[x.name])[0]?.name || '';
     return { id: sid, big: top, name: `เด่น ${top}`, desc: b.stats.map((s) => `${s.name} ${v[s.name]}`).join(' · '), stats: v };
   };
+  const DRAWS = ['race', 'sub', 'class', ...customs.map((c) => `m:${c.id}`), 'stats', 'prof', 'skill', 'spell'];
+  const drawnAt = (i) => (i >= 8 ? [`m:${customs[i - 8].id}`] : DRAWN[i] || []);
   const slots = () => {
     const b = build(p, data);
     // shortcut: สกิล/เวทข้ามคลาสที่เผ่าให้ ไม่อยู่ในกองสุ่ม เว้นแต่ของคลาสตัวเองมีไม่พอ
     const own = (mine, all, n) => (mine.length >= n ? mine : all);
     const usableNow = b.classes.filter((e) => usable(e, { raceIds: [p.race, p.sub].filter(Boolean), classIds: [e.id], level: b.level }));
-    const all = { race: [b.races, 1], sub: [b.subs, 1], class: [usableNow, 1], stats: [[], 1], prof: [own(b.profOwn, b.profOptions, b.profCount), b.profCount], skill: [own(b.skillOwn, b.skillOptions, b.skillCount), b.skillCount], spell: [own(b.spellOwn, b.spellOptions, b.spellCount), b.spellCount] };
-    return ['race', 'sub', 'class', 'stats', 'prof', 'skill', 'spell'].filter((k) => modeFor(k)).map((k) => {
+    const all = { race: [b.races, 1], sub: [b.subs, 1], class: [usableNow, 1], stats: [[], 1], prof: [own(b.profOwn, b.profOptions, b.profCount), b.profCount], skill: [own(b.skillOwn, b.skillOptions, b.skillCount), b.skillCount], spell: [own(b.spellOwn, b.spellOptions, b.spellCount), b.spellCount], ...Object.fromEntries(b.groups.map((g) => [g.kind, [g.options, g.count]])) };
+    return DRAWS.filter((k) => modeFor(k)).map((k) => {
       const got = [...new Set(drawn.got[k] || [])];
       const opts = k === 'stats' ? [...got, ...spreadIds(`${ctx.user.id}${id}${got.length}`)].map((x) => statCard(x, b)) : all[k][0].map(card);
       const have = got.filter((x) => opts.some((e) => e.id === x)), need = Math.min(all[k][1], opts.length);
-      const mine = k === 'stats' ? [p.spread] : [p[PICK[k]]].flat();
-      return { k, mode: modeFor(k), need, opts, have, use: have.filter((x) => mine.includes(x)), name: k === 'sub' ? `${W.race}ย่อย` : k === 'stats' ? KINDS.stats : cats.find((c) => c.kind === k)?.name || KINDS[k] };
+      const mine = k === 'stats' ? [p.spread] : k.startsWith('m:') ? chosen(p, k) : [p[PICK[k]]].flat();
+      return { k, mode: modeFor(k), need, opts, have, use: have.filter((x) => mine.includes(x)), name: k === 'sub' ? `${W.race}ย่อย` : k === 'stats' ? KINDS.stats : k.startsWith('m:') ? b.groups.find((g) => g.kind === k).name : cats.find((c) => c.kind === k)?.name || KINDS[k] };
     }).filter((s) => s.need > 0 && s.opts.length);
   };
   const put = (k, ids) => {
     if (k === 'stats') p.spread = ids[0];
+    else if (k.startsWith('m:')) p = prune({ ...p, more: { ...p.more, [k.slice(2)]: ids } }, data);
     else p = prune({ ...p, [PICK[k]]: ['race', 'sub', 'class'].includes(k) ? ids[0] || '' : ids }, data);
   };
   // ของที่สุ่มได้แล้วใส่ให้เอง: ช่องที่ยังว่าง (หรือว่างเพราะเปลี่ยนเผ่า/คลาส) ใช้อันล่าสุด
   const settle = () => {
-    for (const k of ['race', 'sub', 'class', 'stats', 'prof', 'skill', 'spell']) {
+    for (const k of DRAWS) {
       const s = slots().find((x) => x.k === k);
       if (s && s.use.length < s.need) put(k, [...s.use, ...s.have.filter((x) => !s.use.includes(x)).reverse()].slice(0, s.need));
       if (s && k === 'stats' && p.spread) { const b = build(p, data); p.stats = spread(p.spread, b.stats, b.points); }
@@ -150,7 +153,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   };
   // เปิดมาเจอหมวดที่ยังไม่ได้สุ่ม: ไพ่หรือลูกเต๋าตกลงมาบนสมุดเลย
   const drop = () => {
-    const s = !bioOpen && !(facing && isSmall()) && root.isConnected && !root.querySelector('.dr,.over,.lover') && slots().find((x) => DRAWN[step]?.includes(x.k));
+    const s = !bioOpen && !(facing && isSmall()) && root.isConnected && !root.querySelector('.dr,.over,.lover') && slots().find((x) => drawnAt(step).includes(x.k));
     if (s && !s.have.length) openDraws(s.k);
   };
   // หน้าขวาของหมวดที่ต้องสุ่ม มีแค่ไพ่หรือลูกเต๋าที่ได้
@@ -234,7 +237,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
         .map(([k, v]) => ({ px: 46, html: `<div class="bsum"><span>${k}</span><b>${esc(v || 'ยังว่าง')}</b></div>` })),
       ...traitBlocks(b),
       { px: 84, html: `${filling || editing ? '' : lack.length ? `<p class="lack">ยังขาด: ${lack.join(', ')}</p>` : ''}
-        <button type="button" class="bdone" data-save ${(editing ? !name.trim() : lack.length && !filling) ? 'disabled' : ''}>${editing ? 'บันทึกการแก้ไข' : filling ? 'บันทึกที่เลือกเพิ่ม' : 'สร้างเสร็จ'}</button>${Object.keys(KINDS).some(modeFor) ? '<small class="crd">ไอคอนบนไพ่: game-icons.net (CC BY 3.0)</small>' : ''}` }];
+        <button type="button" class="bdone" data-save ${(editing ? !name.trim() : lack.length && !filling) ? 'disabled' : ''}>${editing ? 'บันทึกการแก้ไข' : filling ? 'บันทึกที่เลือกเพิ่ม' : 'สร้างเสร็จ'}</button>${DRAWS.some(modeFor) ? '<small class="crd">ไอคอนบนไพ่: game-icons.net (CC BY 3.0)</small>' : ''}` }];
     },
     // ค่าพลังมีเพดาน: ช่องที่เกินมีแม่กุญแจ
     () => b.stats.map((s) => {
@@ -302,7 +305,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     const tabs = filling ? all.filter((i) => i >= FILL_FROM) : all;
     const lo = all.length - tabs.length;
     if (!tabs.includes(step)) step = tabs.find((i) => ORDER.indexOf(i) > ORDER.indexOf(step)) ?? tabs[0];
-    const sl = sheet || bioOpen ? [] : slots().filter((s) => DRAWN[step]?.includes(s.k));
+    const sl = sheet || bioOpen ? [] : slots().filter((s) => drawnAt(step).includes(s.k));
     const pages = bioOpen || sl.length ? [[]] : sheet ? paginate(sheetBlocks(b), ROOM_PX - 44) : step < 2 || step >= 7 ? cardPages(b) : paginate(blocks(b));
     sub = Math.max(0, Math.min(sub, pages.length - 1));
     const photo = !(sheet || filling);

@@ -1,5 +1,5 @@
 // ระบบสุ่มสร้างตัวละคร (ฟังก์ชันล้วน ทดสอบด้วย node ได้)
-// DM ตั้งที่ rules.draw { card, die, lock, again, how:{หมวด:'card'|'die'}, caps:{id ข้อมูล:{ค่าพลัง:สูงสุด}} }
+// DM ตั้งที่ rules.draw { card, die, lock, again, how:{หมวด หรือ 'm:'+id หมวดที่ DM สร้างเอง:'card'|'die'}, caps:{id ข้อมูล:{ค่าพลัง:สูงสุด}} }
 // ผลที่สุ่มได้เก็บในตาราง draws ผ่านฟังก์ชัน draw_roll ในฐานข้อมูล รีเฟรชแล้วสุ่มใหม่ฟรีไม่ได้
 export const KINDS = { race: 'เผ่า', class: 'คลาส', stats: 'ค่าพลัง', prof: 'ทักษะ', skill: 'สกิล', spell: 'เวท' };
 export const PICK = { race: 'race', sub: 'sub', class: 'cls', prof: 'profs', skill: 'skills', spell: 'spells' }; // หมวด -> ช่องใน picks
