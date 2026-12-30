@@ -24,8 +24,8 @@ export async function render({ alive, go, id }) {
   const groups = [[W.race, of('race').filter((e) => !e.data?.parent)], [`${W.race}ย่อย`, of('race').filter((e) => e.data?.parent)], [W.class, of('class').filter((e) => !e.data?.parent)]].filter(([, l]) => l.length);
   // หมวดที่ DM สร้างเองและเปิดให้ผู้เล่นเลือก สุ่มได้เหมือนกัน (kind = 'm:' + id หมวด)
   const custom = cats.filter((c) => catSet(c).pick && entries.some((e) => e.category_id === c.id));
-  const kinds = [...Object.keys(KINDS).filter((k) => k === 'stats' || of(k).length), ...custom.map((c) => `m:${c.id}`)];
-  const nameOf = (k) => (k === 'stats' ? KINDS.stats : k.startsWith('m:') ? custom.find((c) => k === `m:${c.id}`).name : cats.find((c) => c.kind === k)?.name || KINDS[k]);
+  const kinds = [...Object.keys(KINDS).filter((k) => of(k).length), ...custom.map((c) => `m:${c.id}`)];
+  const nameOf = (k) => (k.startsWith('m:') ? custom.find((c) => k === `m:${c.id}`).name : cats.find((c) => c.kind === k)?.name || KINDS[k]);
   let grp = 0, pg = 0, waiting = used;
   wrap.innerHTML = '<div class="stage"><a class="bbar bback" href="#/room/' + id + '">← กลับห้อง DM</a><h1>โหมดสร้างตัวละคร</h1><span role="status" class="gold"></span><div class="md"></div><p class="all"></p><section class="bd" data-paper></section><p class="foot"></p></div>';
   const $ = (s) => wrap.querySelector(s), keep = autosave(id, () => ({ draw }), $('[role=status]'));

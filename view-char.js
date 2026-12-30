@@ -14,15 +14,15 @@ import { openBeasts } from './beasts.js';
 import { demoOf, demoStore, sample } from './demo.js';
 import { addGuide } from './guide.js';
 import { dress, themeOf, toBook } from './cover.js';
-import { KINDS, PICK, drawRules, modeOf, spread, spreadIds } from './draw.js';
+import { KINDS, PICK, drawRules, modeOf } from './draw.js';
 import { bindDeck, deck, openDraw } from './view-draw.js';
 import { icon as drawIcon } from './draw-icons.js';
 
 const stepNames = () => [[W.race, `เลือก${W.race}`, 'กดที่การ์ดเพื่อเลือก'], [W.class, `เลือก${W.class}`, `${W.class}กำหนดเลือดและช่อง${W.spell}`],
   [W.prof, W.prof, `${W.prof}มี +2 ตอนเล่น เว็บไม่บวกให้`], [W.skill, W.skill, 'เลือกได้ตามจำนวนช่อง'], [W.spell, W.spell, 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้'],
-  ['ค่าพลัง', 'ค่าพลัง', `${W.race}และ${W.class}บางอย่างล็อกว่าอัปได้ถึงแค่ไหน`], [`${W.class}ย่อย`, `เลือก${W.class}ย่อย`, 'เลือกได้หนึ่งอัน']];
-const BASE_ORDER = [0, 1, 7, 6, 2, 3, 4, 5]; // ค่าพลังมาหลังรู้เผ่ากับคลาส (ขึ้นเฉพาะห้องที่ DM เปิดโหมดล็อกหรือสุ่มค่าพลัง)
-const DRAWN = { 0: ['race', 'sub'], 1: ['class'], 2: ['prof'], 3: ['skill'], 4: ['spell'], 6: ['stats'] };
+  null, [`${W.class}ย่อย`, `เลือก${W.class}ย่อย`, 'เลือกได้หนึ่งอัน']];
+const BASE_ORDER = [0, 1, 7, 2, 3, 4, 5]; // เลข 6 ว่างไว้ (เคยเป็นหน้าค่าพลัง ตอนนี้ปรับที่หน้าซ้ายที่เดียว)
+const DRAWN = { 0: ['race', 'sub'], 1: ['class'], 2: ['prof'], 3: ['skill'], 4: ['spell'] };
 const FILL_FROM = 2; // เติมช่องว่างทีหลังเริ่มที่ขั้นทักษะ
 const greeted = new Set(); // ห้องที่คัมภีร์คลี่ให้อ่านไปแล้วตั้งแต่เปิดเว็บรอบนี้
 const TAB_COLORS = ['#c9a24a', '#921929', '#7a5a8a', '#a06a3a', '#4f7a8a', '#5a5a6a', '#4a6b45', '#8a3b52'];
@@ -96,29 +96,24 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const modeFor = (k) => (char || peek ? '' : modeOf(data.rules, k));
   const capText = (e) => (drawRules(data.rules).lock ? Object.entries(drawRules(data.rules).caps[e.id] || {}).filter(([, n]) => Number(n)).map(([s, n]) => `${s} ไม่เกิน ${n}`) : []);
   const card = (e) => ({ id: e.id, name: e.name, image: e.data?.image, caps: capText(e), desc: String(e.description || '').split('\n')[0].replace(/【.*?】|\[.*?\]/g, '').trim().slice(0, 130) });
-  const statCard = (sid, b) => {
-    const v = spread(sid, b.stats, b.points), top = [...b.stats].sort((x, y) => v[y.name] - v[x.name])[0]?.name || '';
-    return { id: sid, big: top, name: `เด่น ${top}`, desc: b.stats.map((s) => `${s.name} ${v[s.name]}`).join(' · '), stats: v };
-  };
-  const DRAWS = ['race', 'sub', 'class', ...customs.map((c) => `m:${c.id}`), 'stats', 'prof', 'skill', 'spell'];
+  const DRAWS = ['race', 'sub', 'class', ...customs.map((c) => `m:${c.id}`), 'prof', 'skill', 'spell'];
   const drawnAt = (i) => (i >= 8 ? [`m:${customs[i - 8].id}`] : DRAWN[i] || []);
   const slots = () => {
     const b = build(p, data);
     // shortcut: สกิล/เวทข้ามคลาสที่เผ่าให้ ไม่อยู่ในกองสุ่ม เว้นแต่ของคลาสตัวเองมีไม่พอ
     const own = (mine, all, n) => (mine.length >= n ? mine : all);
     const usableNow = b.classes.filter((e) => usable(e, { raceIds: [p.race, p.sub].filter(Boolean), classIds: [e.id], level: b.level }));
-    const all = { race: [b.races, 1], sub: [b.subs, 1], class: [usableNow, 1], stats: [[], 1], prof: [own(b.profOwn, b.profOptions, b.profCount), b.profCount], skill: [own(b.skillOwn, b.skillOptions, b.skillCount), b.skillCount], spell: [own(b.spellOwn, b.spellOptions, b.spellCount), b.spellCount], ...Object.fromEntries(b.groups.map((g) => [g.kind, [g.options, g.count]])) };
+    const all = { race: [b.races, 1], sub: [b.subs, 1], class: [usableNow, 1], prof: [own(b.profOwn, b.profOptions, b.profCount), b.profCount], skill: [own(b.skillOwn, b.skillOptions, b.skillCount), b.skillCount], spell: [own(b.spellOwn, b.spellOptions, b.spellCount), b.spellCount], ...Object.fromEntries(b.groups.map((g) => [g.kind, [g.options, g.count]])) };
     return DRAWS.filter((k) => modeFor(k)).map((k) => {
       const got = [...new Set(drawn.got[k] || [])];
-      const opts = k === 'stats' ? [...got, ...spreadIds(`${ctx.user.id}${id}${got.length}`)].map((x) => statCard(x, b)) : all[k][0].map(card);
+      const opts = all[k][0].map(card);
       const have = got.filter((x) => opts.some((e) => e.id === x)), need = Math.min(all[k][1], opts.length);
-      const mine = k === 'stats' ? [p.spread] : k.startsWith('m:') ? chosen(p, k) : [p[PICK[k]]].flat();
-      return { k, mode: modeFor(k), need, opts, have, use: have.filter((x) => mine.includes(x)), name: k === 'sub' ? `${W.race}ย่อย` : k === 'stats' ? KINDS.stats : k.startsWith('m:') ? b.groups.find((g) => g.kind === k).name : cats.find((c) => c.kind === k)?.name || KINDS[k] };
+      const mine = k.startsWith('m:') ? chosen(p, k) : [p[PICK[k]]].flat();
+      return { k, mode: modeFor(k), need, opts, have, use: have.filter((x) => mine.includes(x)), name: k === 'sub' ? `${W.race}ย่อย` : k.startsWith('m:') ? b.groups.find((g) => g.kind === k).name : cats.find((c) => c.kind === k)?.name || KINDS[k] };
     }).filter((s) => s.need > 0 && s.opts.length);
   };
   const put = (k, ids) => {
-    if (k === 'stats') p.spread = ids[0];
-    else if (k.startsWith('m:')) p = prune({ ...p, more: { ...p.more, [k.slice(2)]: ids } }, data);
+    if (k.startsWith('m:')) p = prune({ ...p, more: { ...p.more, [k.slice(2)]: ids } }, data);
     else p = prune({ ...p, [PICK[k]]: ['race', 'sub', 'class'].includes(k) ? ids[0] || '' : ids }, data);
   };
   // ของที่สุ่มได้แล้วใส่ให้เอง: ช่องที่ยังว่าง (หรือว่างเพราะเปลี่ยนเผ่า/คลาส) ใช้อันล่าสุด
@@ -126,7 +121,6 @@ export async function render({ ctx, alive, id, preview, peek }) {
     for (const k of DRAWS) {
       const s = slots().find((x) => x.k === k);
       if (s && s.use.length < s.need) put(k, [...s.use, ...s.have.filter((x) => !s.use.includes(x)).reverse()].slice(0, s.need));
-      if (s && k === 'stats' && p.spread) { const b = build(p, data); p.stats = spread(p.spread, b.stats, b.points); }
     }
   };
   const choose = (k, x) => {
@@ -239,11 +233,6 @@ export async function render({ ctx, alive, id, preview, peek }) {
       { px: 84, html: `${filling || editing ? '' : lack.length ? `<p class="lack">ยังขาด: ${lack.join(', ')}</p>` : ''}
         <button type="button" class="bdone" data-save ${(editing ? !name.trim() : lack.length && !filling) ? 'disabled' : ''}>${editing ? 'บันทึกการแก้ไข' : filling ? 'บันทึกที่เลือกเพิ่ม' : 'สร้างเสร็จ'}</button>${DRAWS.some(modeFor) ? '<small class="crd">ไอคอนบนไพ่: game-icons.net (CC BY 3.0)</small>' : ''}` }];
     },
-    // ค่าพลังมีเพดาน: ช่องที่เกินมีแม่กุญแจ
-    () => b.stats.map((s) => {
-      const end = s.cap ? Math.max(s.max, Number(data.rules.statMax[s.name] ?? 20)) : s.max, cells = Array.from({ length: Math.min(24, end - s.start + 1) }, (_, i) => s.start + i);
-      return { px: 46, html: `<div class="cap6"><b>${esc(s.name)}</b><button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button><output>${s.base}</output><button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button><div><div class="bar" aria-hidden="true">${cells.map((n) => `<i class="${n > s.max ? 'ban' : n <= s.base ? 'on' : ''}">${n === s.max + 1 ? drawIcon('lock') : ''}</i>`).join('')}</div><small>${s.cap ? `${esc(s.cap.by.replace(/\s*\(.*\)$/, ''))} ล็อกไว้ที่ ${s.max}` : `สูงสุด ${s.max}`}</small></div></div>` };
-    }),
   ][step]();
 
   // สมุดตัวละครหลังสร้าง: แบ่งหน้า ไม่ต้องเลื่อน
@@ -291,7 +280,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   // ขั้นที่โลกนี้มีให้เลือกจริง: ไม่มีเผ่า/คลาสก็ข้าม คลาสที่ไม่มีเวทก็ไม่แสดงขั้นเวท
   const stepsOf = (b) => {
     const free = !b.classes.length;
-    const has = [b.races.length, b.classes.length, !free || b.profCount || b.autoProfs.length, !free || b.skillCount, b.spellCount || !(b.cls || free), true, !char && !peek && b.stats.length && (drawRules(data.rules).lock || modeFor('stats')), b.branches.length, ...b.groups.map((g) => g.options.length)];
+    const has = [b.races.length, b.classes.length, !free || b.profCount || b.autoProfs.length, !free || b.skillCount, b.spellCount || !(b.cls || free), true, false, b.branches.length, ...b.groups.map((g) => g.options.length)];
     // หมวดที่ DM ปิดไว้: ไม่ขึ้นขั้นนั้นเลย เว้นแต่ตัวละครเลือกของในหมวดไปแล้ว
     const none = [0, 0, ...['prof', 'skill', 'spell'].map((k) => !peek && !cats.some((c) => c.kind === k && !data.rules.hideCats?.includes(c.id)) && !b[`${k}Count`]), 0];
     return ORDER.filter((i) => has[i] && !none[i]);
@@ -327,7 +316,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
               ${who(b)}
               <div class="hpbar"><b>เลือด (HP) ${b.hp || '—'}</b><b>AC ${b.ac}</b><span>${b.hp ? `${b.cls && b.hpBase === b.die ? 'd' : ''}${b.hpBase}${b.stats.some((s) => s.name === 'CON') ? ` · CON ${sign(b.mod)}` : ''}` : ''}</span></div>
               ${photo ? `<div class="points">แต้มเหลือ <b>${b.left}</b> / ${b.points}</div>` : ''}
-              <div class="bstats">${b.stats.map((s) => `<div><span>${esc(s.name)}${s.cap && photo ? ` <small class="lk" title="${esc(s.cap.by)} ล็อกไว้">≤${s.max}</small>` : ''}${s.from.map(([k, n]) => ` <small class="${n < 0 ? 'neg' : ''}">${sign(n)} ${k}</small>`).join('')}</span><div>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start && !modeFor('stats') ? '' : 'disabled'}>−</button>` : ''}<b>${s.total}</b>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max && !modeFor('stats') ? '' : 'disabled'}>+</button>` : ''}</div><em>${s.mod < 0 ? s.mod : '+' + s.mod}</em></div>`).join('')}</div>
+              <div class="bstats">${b.stats.map((s) => `<div><span>${esc(s.name)}${s.cap && photo ? ` <small class="lk" title="${esc(s.cap.by)} ล็อกไว้">≤${s.max}</small>` : ''}${s.from.map(([k, n]) => ` <small class="${n < 0 ? 'neg' : ''}">${sign(n)} ${k}</small>`).join('')}</span><div>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="-1" aria-label="ลด ${esc(s.name)}" ${s.base > s.start ? '' : 'disabled'}>−</button>` : ''}<b>${s.total}</b>${photo ? `<button type="button" data-stat="${esc(s.name)}" data-by="1" aria-label="เพิ่ม ${esc(s.name)}" ${b.left > 0 && s.base < s.max ? '' : 'disabled'}>+</button>` : ''}</div><em>${s.mod < 0 ? s.mod : '+' + s.mod}</em></div>`).join('')}</div>
               <button type="button" class="bdone toright" ${sheet ? 'data-right' : `data-step="${step}"`}>ไปหน้า${sheet ? `${W.spell} ${W.skill} กระเป๋า` : STEPS[step][0]} ▶</button>
             </div>
           </section>
@@ -453,7 +442,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-draw]', 'click', (n) => openDraws(n.dataset.draw));
     on('[data-swap]', 'click', (n) => { choose(n.dataset.kind, n.dataset.swap); draw(); });
     on('[data-special]', 'click', () => { noteFor = noteFor ? '' : p.cls; draw(); });
-    bindDeck(wrap, themeOf(room.rules?.theme), (x) => { const e = byId(x); if (e) info('view', e, b); return !!e; }); // ไพ่ค่าพลังไม่มีรายละเอียด แตะแล้วหมุนเฉยๆ
+    bindDeck(wrap, themeOf(room.rules?.theme), (x) => { const e = byId(x); if (e) info('view', e, b); return !!e; });
     on('[data-hist]', 'click', () => { fall?.(); bioOpen = !bioOpen; turn = bioOpen ? 1 : -1; draw(); if (isSmall()) root.scrollTop = 0; });
     on('[data-bio]', 'input', (n) => { bio = n.value; });
     on('[data-savebio]', 'click', (n) => busy(n, async () => {

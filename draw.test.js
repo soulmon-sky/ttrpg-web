@@ -1,6 +1,6 @@
 // node draw.test.js
 import assert from 'node:assert';
-import { capFor, dieRows, modeOf, numbers, rollLocal, spread, spreadIds } from './draw.js';
+import { capFor, dieRows, modeOf, numbers, rollLocal } from './draw.js';
 import { FACES } from './d20.js';
 import { build } from './char.js';
 import { parseRules } from './logic.js';
@@ -23,9 +23,6 @@ for (let i = 0; i < 3; i++) s = rollLocal(s, 'spell', pool, 5, 2, 0);
 assert.deepEqual([s.used, new Set(s.got.spell).size], [0, 5]);
 for (const n of [1, 2, 3, 4, 7, 9, 10, 43]) { const rows = dieRows(Array.from({ length: n }, (_, i) => i), 'x'); assert.ok(20 % rows.length === 0 && rows.length <= n); assert.equal(numbers(rows.length - 1, rows.length)[1], 20); }
 assert.deepEqual(dieRows([1, 2, 3, 4, 5], 'z'), dieRows([1, 2, 3, 4, 5], 'z'));
-const st = [{ name: 'A', start: 8, max: 10 }, { name: 'B', start: 8, max: 20 }];
-for (const id of spreadIds('q')) { assert.match(id, /^s[0-9a-z]{1,20}x[0-9]{1,2}$/); const v = spread(id, st, 9); assert.ok(v.A <= 10 && v.A + v.B === 25); }
-assert.deepEqual(spread('s1x1', st, 99), { A: 10, B: 20 });
 // เพดานมีผลเฉพาะตอนสร้าง ตัวละครที่สร้างไปแล้วค่าเท่าเดิม
 const data = { cats: [{ id: 'race', kind: 'race' }], entries: [{ id: 'orc', category_id: 'race', name: 'ออร์ค', data: {} }], rules: parseRules(rules) }, p = { race: 'orc', stats: { INT: 14 } };
 const int = (d) => build(p, d).stats.find((x) => x.name === 'INT');

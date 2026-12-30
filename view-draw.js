@@ -7,12 +7,12 @@ import { icon } from './draw-icons.js';
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = (ms) => new Promise((ok) => setTimeout(ok, calm() ? 0 : ms));
 const split = (name) => { const m = name.match(/^(.+?)\s*\((.+)\)$/); return m ? [m[1], m[2]] : [name, '']; };
-const letter = (e) => e.big || (split(e.name)[0].replace(/^[เแโใไ]/, '')[0] || '?');
+const letter = (e) => (split(e.name)[0].replace(/^[เแโใไ]/, '')[0] || '?');
 const locks = (e) => (e.caps?.length ? `<span class="cap">${icon('lock')}${e.caps.map(esc).join('<br>')}</span>` : '');
 // หน้าไพ่ยิปซี: รูปอยู่ใต้กรอบทอง ใช้ทั้งบนโต๊ะและในสมุด
 export const tarot = (e, k) => {
   const [a, b] = split(e.name);
-  return `<span class="art"${e.image ? ` style="background-image:url('${esc(e.image)}')"` : ''}>${e.image ? '' : `<span class="med ${e.big ? 'sm' : ''}">${esc(letter(e))}</span>`}</span><span class="frm"></span>${icon(k, 'pip')}<span class="fr ${e.caps?.length ? 'lk' : ''}">${b ? `<em>${esc(b)}</em>` : ''}<span class="p">${esc(e.desc)}</span>${locks(e)}</span><b class="${a.length > 20 ? 'xs' : a.length > 13 ? 'sm' : ''}">${esc(a)}</b>`;
+  return `<span class="art"${e.image ? ` style="background-image:url('${esc(e.image)}')"` : ''}>${e.image ? '' : `<span class="med">${esc(letter(e))}</span>`}</span><span class="frm"></span>${icon(k, 'pip')}<span class="fr ${e.caps?.length ? 'lk' : ''}">${b ? `<em>${esc(b)}</em>` : ''}<span class="p">${esc(e.desc)}</span>${locks(e)}</span><b class="${a.length > 20 ? 'xs' : a.length > 13 ? 'sm' : ''}">${esc(a)}</b>`;
 };
 const SIZE = { card: [228, 405], die: [300, 346] };
 // ขนาดใหญ่สุดที่ n ใบวางพอดีหน้า
