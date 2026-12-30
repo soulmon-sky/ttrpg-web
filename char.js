@@ -6,7 +6,7 @@ import { capFor } from './draw.js';
 
 const num = (v) => Number(v) || 0;
 // ผลของข้อความเผ่าที่ DM ตั้ง (ต่อท้ายด้วยตัวเลข)
-export const FX = { hp: 'เลือด', hplv: 'เลือดต่อเลเวล', ac: 'AC', get prof() { return `ช่อง${W.prof}`; }, get skill() { return `ช่อง${W.skill}`; }, get spell() { return `ช่อง${W.spell}`; }, get cantrip() { return `${W.spell}เล็ก`; } };
+export const FX = { hp: 'เลือด', hplv: 'เลือดต่อเลเวล', ac: 'AC', points: 'แต้มค่าพลัง', get prof() { return `ช่อง${W.prof}`; }, get skill() { return `ช่อง${W.skill}`; }, get spell() { return `ช่อง${W.spell}`; }, get cantrip() { return `${W.spell}เล็ก`; } };
 export const fxText = (t) => (t.fx && num(t.n) ? `${num(t.n) > 0 ? '+' : ''}${num(t.n)} ${FX[t.fx] || t.fx}` : '');
 export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.includes(label))?.value || '';
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));

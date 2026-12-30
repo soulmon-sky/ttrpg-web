@@ -6,19 +6,20 @@ import { build, missing } from './char.js';
 import { parseRules } from './logic.js';
 const pack = JSON.parse(readFileSync(new URL('./srd.json', import.meta.url)));
 assert.deepEqual(['บาร์ด (Bard)', 'Fireball (ลูกไฟ)', "Cloud's Jaunt (ยักษ์เมฆ)", 'เผ่าลับ'].map(eng), ['bard', 'fireball', "cloud's jaunt", 'เผ่าลับ']);
-const cats = ['race', 'class', 'prof', 'skill', 'spell', 'item'].map((k) => ({ id: k, kind: k, name: k })).concat({ id: 'ref', kind: 'other', name: 'R' });
+const cats = ['race', 'class', 'prof', 'skill', 'spell', 'item'].map((k) => ({ id: k, kind: k, name: k })).concat(['bg', 'origin', 'style', 'feat', 'boon'].map((k) => ({ id: k, kind: 'other', name: k, is_character_pick: true, field_defs: { parts: ['traits', 'profs', 'money', 'about', 'cond'], pick: 1 } })));
+const names = { bg: 'bg', origin: 'origin', style: 'style', feat: 'feat', boon: 'boon' };
 let n = 0;
-const opt = { cats, room: 'r', refName: 'R', newId: () => `n${++n}` };
+const opt = { cats, room: 'r', names, newId: () => `n${++n}` };
 const all = plan(pack, { ...opt, entries: [] });
-assert.equal(all.add.length, 896);
+assert.equal(all.add.length, 921);
 assert.ok(!JSON.stringify(all.add).includes('null'), 'ลิงก์ไปคลาส/ทักษะ/เผ่าต้องครบ');
 assert.equal(plan(pack, { ...opt, entries: all.add }).add.length + plan(pack, { ...opt, entries: all.add }).grow.length, 0); // กดซ้ำไม่เพิ่ม
-assert.deepEqual(plan(pack, { ...opt, cats: cats.slice(0, 5), entries: [] }).lost, ['item', 'ref']);
-// เลเวล 15 เล่นได้จริงทุกคลาส
+assert.deepEqual(plan(pack, { ...opt, cats: cats.slice(0, 5), entries: [] }).lost, ['item', 'bg', 'origin', 'style', 'feat', 'boon']);
+// เลเวล 20 เล่นได้จริงทุกคลาส
 const data = { cats, entries: all.add, rules: parseRules({}) };
 const id = (name) => all.add.find((e) => eng(e.name) === name).id;
 const at = (cls, level) => build({ cls: id(cls), race: id('human'), level }, data);
-for (const c of pack.class.filter((x) => !x.data.parent)) for (const level of [1, 8, 15]) {
+for (const c of pack.class.filter((x) => !x.data.parent)) for (const level of [1, 8, 15, 20]) {
   const b = at(eng(c.name), level);
   assert.ok(b.hp > 0 && b.profOptions.length >= b.profCount && b.profCount >= 2, c.name);
   if (c.data.slots) assert.equal(b.spellCount, c.data.slots.filter((r) => r.level <= level).reduce((x, r) => x + +r.pick, 0), `${c.name} ${level}`);
@@ -32,7 +33,7 @@ const frozen = structuredClone(old);
 const g = plan(pack, { ...opt, entries: [old] });
 const b = g.grow[0];
 assert.deepEqual(old, frozen);
-assert.deepEqual([b.id, b.visible, b.data.die, b.data.slots.slice(0, 2), b.data.slots.at(-1).level, b.data.ups[0]], ['mine', false, '4', old.data.slots, '15', old.data.ups[0]]);
+assert.deepEqual([b.id, b.visible, b.data.die, b.data.slots.slice(0, 2), b.data.slots.at(-1).level, b.data.ups[0]], ['mine', false, '4', old.data.slots, '20', old.data.ups[0]]);
 assert.ok(b.description.startsWith(old.description) && b.description.includes('Countercharm') && b.description.length <= 4000);
 assert.ok(g.add.find((e) => eng(e.name) === 'vicious mockery').data.condClasses.includes('mine'));
 // ชั้นหนังสือ: ที่คั่นทุกอันรวมกันครบทุกรายการ ไม่ซ้ำ และหยิบอันเดียวลิงก์ก็ไม่ขาด
@@ -46,7 +47,7 @@ for (const list of [spines, shelf.all.parts]) for (const k of Object.keys(src)) 
 for (const [name, kind, test] of spines.filter(([, k]) => k !== 'mons')) {
   const p = plan(gather(pack, [[kind, test]]), { ...opt, entries: [] }), ids = new Set(p.add.map((e) => e.id));
   assert.ok(p.add.length && !JSON.stringify(p.add).includes('null'), name);
-  for (const e of p.add) for (const x of [...(e.data.condClasses || []), ...(e.data.chooseFrom || []), e.data.parent].filter(Boolean)) assert.ok(ids.has(x), e.name);
+  for (const e of p.add) for (const x of [...(e.data.condClasses || []), ...(e.data.chooseFrom || []), ...(e.data.profs || []), ...(e.data.condRaces || []), e.data.parent].filter(Boolean)) assert.ok(ids.has(x), e.name);
 }
 const bard = gather(pack, [['class', (e) => eng(e.name) === 'bard']]);
 assert.deepEqual([bard.class.length, bard.spell, bard.race], [1, undefined, undefined]);
@@ -66,4 +67,16 @@ assert.deepEqual([cut(bardAt(3)), cut(bardAt(3, [lore]))], [0, 1]);
 // คลาสเดิมที่มีความสามารถของคลาสย่อยปนอยู่: ไม่ขึ้นถ้าไม่ได้เลือก และไม่ขึ้นซ้ำ
 const mixed = { ...data, entries: data.entries.map((e) => (e.id === id('bard') ? { ...e, data: { ...e.data, ups: [...e.data.ups, ...kids.find((k) => k.id === lore).data.ups] } } : e)) };
 assert.deepEqual([[], [lore]].map((branch) => cut(build({ cls: id('bard'), race: id('human'), level: 3, branch }, mixed))), [0, 1]);
+// ภูมิหลังและ Feat เลือกแล้วมีผลจริง
+const pt = (p) => build(p, data), base = { race: id('human'), cls: id('fighter'), level: 1 }, more = (o) => ({ ...base, more: o });
+const plain0 = pt(base), aco = pt(more({ bg: [id('acolyte')] }));
+assert.deepEqual([aco.points - plain0.points, aco.autoProfs.length, aco.spellCount], [3, 2, 2]);
+const show = (p) => pt(p).groups.map((g) => g.options.length);
+assert.deepEqual([show(base), show({ ...base, race: id('elf'), cls: id('bard') }), show({ ...base, race: id('elf'), cls: id('rogue'), level: 19 })], [[4, 6, 4, 0, 0], [4, 0, 0, 0, 0], [4, 0, 0, 2, 6]]);
+const skilled = all.add.find((e) => e.name.startsWith('Skilled')).id, grap = all.add.find((e) => e.name.startsWith('Grappler')).id;
+assert.equal(pt(more({ origin: [skilled] })).profCount - plain0.profCount, 3);
+assert.equal(pt({ ...more({ feat: [grap] }), level: 4 }).points - pt({ ...base, level: 4 }).points, -1);
+const st = (cls, level, s) => at(cls, level).stats.find((x) => x.name === s).total;
+assert.deepEqual([st('monk', 20, 'DEX') - st('monk', 19, 'DEX'), st('barbarian', 20, 'CON') - st('barbarian', 19, 'CON')], [4, 4]);
+assert.deepEqual(at('wizard', 20).casts.map((c) => c.count), [4, 3, 3, 3, 3, 2, 2, 1, 1]);
 console.log('srd ok');

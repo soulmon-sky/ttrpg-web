@@ -47,7 +47,7 @@ export function levelsTab({ rules, items }) {
   const { list, cls } = choices(items);
   const d = cls?.data;
   const caster = d?.slots?.length > 0;
-  const fxList = [...Object.entries(FX).filter(([k]) => k !== 'cantrip' || d), ['points', 'แต้มค่าพลัง'], ...loadStats(rules).map((s) => [s.name, s.name]), ['text', 'ข้อความ (เขียนเอง)']];
+  const fxList = [...Object.entries(FX).filter(([k]) => k !== 'cantrip' || d), ...loadStats(rules).map((s) => [s.name, s.name]), ['text', 'ข้อความ (เขียนเอง)']];
   const step = (act, l, k, v, label) => `<button type="button" class="sb" data-lv="${act}" data-l="${l}" data-n="${k}" data-by="-1" aria-label="ลด${label}">−</button><b>${v}</b><button type="button" class="sb" data-lv="${act}" data-l="${l}" data-n="${k}" data-by="1" aria-label="เพิ่ม${label}">+</button>`;
   const spells = (level) => {
     const r = d.slots.find((x) => num(x.level) === level) || { pick: 0, use: [] };

@@ -2,7 +2,7 @@
 // ชื่ออังกฤษของรายการ: "บาร์ด (Bard)" และ "Fireball (ลูกไฟ)" ได้ bard / fireball ใช้เทียบว่ามีแล้วหรือยัง
 export const eng = (n) => (n.match(/^[\x20-\x7e’]+?(?= \(|$)/)?.[0] ?? n.match(/\(([A-Za-z' ]+)\)/)?.[1] ?? n).trim().toLowerCase();
 const SAME = { drow: 'dark elf' }; // ชื่อที่เรียกต่างกันแต่เป็นอันเดียวกัน
-const KINDS = ['prof', 'class', 'race', 'skill', 'spell', 'item', 'ref']; // ทักษะและคลาสมาก่อน เพราะหมวดอื่นอ้างถึง
+const KINDS = ['prof', 'class', 'race', 'skill', 'spell', 'item', 'bg', 'origin', 'style', 'feat', 'boon']; // ทักษะและคลาสมาก่อน เพราะหมวดอื่นอ้างถึง
 // หยิบเฉพาะส่วนที่คั่นไว้ [หมวด, เงื่อนไข]: เอาของที่ส่วนนั้นอ้างถึงมาด้วย (เวทต้องรู้จักคลาส คลาสต้องรู้จักทักษะ เผ่าย่อยต้องมีเผ่าหลัก)
 export function gather(pack, parts) {
   const got = Object.fromEntries(KINDS.map((k) => [k, new Set()]));
@@ -10,15 +10,15 @@ export function gather(pack, parts) {
     if (!e || got[kind].has(e)) return;
     got[kind].add(e);
     const all = (k, names) => names?.forEach((n) => take(k, pack[k].find((x) => eng(x.name) === eng(n))));
-    all('class', e.data.condClasses); all('prof', e.data.chooseFrom); all(kind, e.data.parent && [e.data.parent]); all('class', e.data.traits?.map((t) => t.from).filter(Boolean));
+    all('class', e.data.condClasses); all('race', e.data.condRaces); all('prof', e.data.chooseFrom); all('prof', e.data.profs); all(kind, e.data.parent && [e.data.parent]); all('class', e.data.traits?.map((t) => t.from).filter(Boolean));
   };
   for (const [kind, test] of parts) pack[kind].filter(test).forEach((e) => take(kind, e));
   return Object.fromEntries(KINDS.filter((k) => got[k].size).map((k) => [k, pack[k].filter((e) => got[k].has(e))]));
 }
 const top = (rows) => Math.max(0, ...(rows || []).map((r) => Number(r.level) || 0));
 
-export function plan(pack, { cats, entries, room, feet = true, refName, newId }) {
-  const catOf = (kind) => cats.find((c) => (kind === 'ref' ? c.name === refName : c.kind === kind));
+export function plan(pack, { cats, entries, room, feet = true, names = {}, newId }) {
+  const catOf = (kind) => cats.find((c) => (names[kind] ? c.kind === 'other' && c.name === names[kind] : c.kind === kind));
   const add = [], grow = [], kinds = [], lost = [], ids = {};
   let sort = Math.max(0, ...entries.map((e) => e.sort || 0));
   for (const kind of KINDS.filter((k) => pack[k])) {
@@ -38,6 +38,8 @@ export function plan(pack, { cats, entries, room, feet = true, refName, newId })
       }
       const d = structuredClone(e.data);
       if (d.condClasses) d.condClasses = d.condClasses.map((c) => ref('class', c));
+      if (d.condRaces) d.condRaces = d.condRaces.map((c) => ref('race', c));
+      if (d.profs) d.profs = d.profs.map((p) => ref('prof', p));
       if (d.chooseFrom) d.chooseFrom = d.chooseFrom.map((p) => ref('prof', p));
       if (d.parent) d.parent = ref(kind, d.parent);
       if (d.speed && !feet) d.speed = String(d.speed / 5);

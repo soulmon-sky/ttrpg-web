@@ -1,10 +1,10 @@
-# ประกอบชุดข้อมูล D&D 5e (SRD 5.2.1, CC-BY 4.0) เลเวล 1-15 เป็น srd.json ให้ปุ่มในห้อง DM
+# ประกอบชุดข้อมูล D&D 5e (SRD 5.2.1, CC-BY 4.0) เลเวล 1-20 เป็น srd.json ให้ปุ่มในห้อง DM
 from load import *
 import sys; sys.path.insert(0,'th'); from meta import *
 rd=lambda f:[l.split('|') for l in open(f'th/{f}.txt').read().splitlines()]
 SRC='ที่มา D&D 5e SRD 5.2 (CC-BY 4.0) สรุปไทย'
 cname=lambda c:f'{CL[c][0]} ({c})'
-out=dict(prof=[],race=[],cls=[],skill=[],spell=[],item=[],ref=[])
+out=dict(prof=[],race=[],cls=[],skill=[],spell=[],item=[],bg=[],origin=[],style=[],feat=[],boon=[])
 # ทักษะ
 for m in mine:
     if m['k']=='prof': out['prof'].append(dict(name=m['name'],description=re.sub(r' · ที่มา D&D 2024.*',f' · {SRC}',m['d']),data={}))
@@ -12,7 +12,8 @@ pn={en(p['name']):p['name'] for p in out['prof']}; assert len(pn)==18
 # คลาส
 lv={}
 for l in L('Levels'):
-    if l['level']<=15 and not l.get('subclass'): lv.setdefault(l['class']['name'],{})[l['level']]=l
+    if l['level']<=20 and not l.get('subclass'): lv.setdefault(l['class']['name'],{})[l['level']]=l
+UP4={'Primal Champion':('STR','CON'),'Body and Mind':('DEX','WIS')}
 F={}
 for c,n,name,th,x in rd('feats'): F.setdefault(c,[]).append((int(n),name,th,x))
 SAVE=lambda k:' และ '.join(s['name'] for s in k['saving_throws'])
@@ -23,12 +24,12 @@ for k in L('Classes'):
     base=[l for l in old if l.startswith('•')]
     early=[l for l in old if re.match(r'เลเวล [23] ·',l)]
     names=lambda ls:[(re.match(r'(?:•|เลเวล \d+ ·) (.+?) \(',l).group(1),re.match(r'(?:•|เลเวล \d+ ·) .+? \((.+?)\)',l).group(1)) for l in ls]
-    byL={n:[] for n in range(1,16)}
+    byL={n:[] for n in range(1,21)}
     for l,(a,b) in zip(early,names(early)): byL[int(l[6])].append((a,b,l))
     for n,a,b,x in F[c]: byL[n].append((a,b,f'เลเวล {n} · {a} ({b}) — {x}'))
-    asi=[n for n in range(2,16) if any(f['name']=='Ability Score Improvement' for f in T[n]['features'])]
+    asi=[n for n in range(2,21) if any(f['name']=='Ability Score Improvement' for f in T[n]['features'])]
     for n in asi: byL[n].append(('Ability Score Improvement','เพิ่มค่าสถานะ',f'เลเวล {n} · Ability Score Improvement (เพิ่มค่าสถานะ) — ได้แต้มค่าพลัง 2 แต้ม หรือเลือก Feat แทน'))
-    lines=[x[2] for n in range(2,16) for x in byL[n]]
+    lines=[x[2] for n in range(2,21) for x in byL[n]]
     d=dict(die=str(k['hit_die']),choose=str(ch),pack='srd52')
     if plus: d['acPlus']=plus
     if prof: d['chooseFrom']=[pn[p] for p in prof.split(',')]; 
@@ -37,22 +38,23 @@ for k in L('Classes'):
     slots=[]
     if sc[1].get('prepared_spells'):
         pre=0; last=None
-        for n in range(1,16):
+        for n in range(1,21):
             s=sc[n]; use=[s.get(f'spell_slots_level_{i}',0) for i in range(1,10)]; arc=0
             if c=='Warlock':
-                for t,at in((6,11),(7,13),(8,15)):
+                for t,at in((6,11),(7,13),(8,15),(9,17)):
                     if n>=at: use[t-1]=1
-                arc=n in(11,13,15)
+                arc=n in(11,13,15,17)
             while use and not use[-1]: use.pop()
             pick=s['prepared_spells']-pre+(1 if arc else 0); pre=s['prepared_spells']
             assert pick>=0,(c,n)
             if pick or use!=last: slots.append(dict(level=str(n),pick=str(pick),use=[str(u) if u else '' for u in use]))
             last=use
         d['slots']=slots
+    if c=='Druid': sc[16]['cantrips_known']=4 # ต้นฉบับพิมพ์ผิดเป็น 5 เฉพาะเลเวลนี้
     can=sc[1].get('cantrips_known',0)
     d['fields']=[dict(label='สกินที่เลือกได้',value=str(can))]
-    for n in range(2,16):
-        adds=[dict(fx='text',text=f'เลเวล {n}: {a} ({b})') for a,b,_ in byL[n] if a!='Ability Score Improvement']
+    for n in range(2,21):
+        adds=[dict(fx='text',text=f'เลเวล {n}: {a} ({b})') for a,b,_ in byL[n] if a!='Ability Score Improvement']+[dict(fx=s,n='4') for a,_,_ in byL[n] for s in UP4.get(a,())]
         if n in asi: adds.append(dict(fx='points',n='2'))
         up=sc[n].get('cantrips_known',0)-sc[n-1].get('cantrips_known',0)
         if up: adds.append(dict(fx='skill',n=str(up)))
@@ -101,11 +103,10 @@ def th_c(s):
     n,u=s.split()[:2]; return f'{n} '+next(t for e,t in U if u.startswith(e))
 X={r[0]:r for r in rd('spells')}; M={en(m['name']):m for m in mine if m['k']=='spell'}
 for s in sorted(L('Spells'),key=lambda s:(s['level'],s['name'])):
-    if s['level']>8: continue
     n=s['name']; cl=[c['name'] for c in s['classes']]
     if n in X:
         _,th,mode,x=X[n]; name=f'{n} ({th})'
-        parts=[f'{MODE[mode]} {x}',f"ร่ายด้วย {th_c(s['casting_time'])}"+(' หรือแบบพิธีกรรม (Ritual)' if s['ritual'] else ''),f"ระยะ {th_r(s['range'])}",th_t(s['duration'])]+(['ต้องใช้สมาธิ (Concentration)'] if s['concentration'] else [])+['ต้อง: '+' + '.join(CMP[c] for c in s['components'])]
+        parts=[f'{MODE[mode]} {x}',f"ร่ายด้วย {th_c(s['casting_time'])}"+(' หรือแบบพิธีกรรม (Ritual)' if s['ritual'] else ''),f"ระยะ {th_r(s['range'])}",th_t(s['duration'])]+(['ต้องใช้สมาธิ (Concentration)'] if s['concentration'] else [])+['ต้อง: '+' + '.join(CMP[c] for c in s['components'] or re.findall('[VSM]',s['range'].split('Component:')[1]))]
         dice=re.search(r'\d+d\d+(?: \+ \d+)?',x) if 'โดน' in x or mode=='a' else None
         desc=' · '.join(parts)+f"\n\n{s['school']['name']} ({SCH[s['school']['name']]})"+(f' · ดาเมจ {dice.group(0)}' if dice else '')+f' · {SRC}'
     else:
@@ -147,8 +148,23 @@ for m in L('Magic-Items'):
     if m.get('variant'): continue
     n,th,x=MI[m['name']]; r=m['rarity']['name'].strip(); rt=next((f'{k} ({RT[k]})' for k in('Very Rare','Uncommon','Common','Rare','Legendary','Artifact') if r==k),None) or 'ความหายากตามชนิด'
     out['item'].append(dict(name=f'{n} ({th})'[:80],description=f"ของวิเศษ · {rt}{' · ต้องผูกกับผู้ใช้ (Attunement)' if m['attunement'] else ''}\n{x}\n\n{SRC}",data=dict(pack='srd52')))
-for n,x in BG: out['ref'].append(dict(name=n,description=f'ภูมิหลัง (Background)\n{x}\n\n{SRC}',data=dict(pack='srd52')))
-for n,x in FT: out['ref'].append(dict(name=n,description=f'{x}\n\n{SRC}',data=dict(pack='srd52')))
+def feat(kind,n,x,traits=(),**d): out[kind].append(dict(name=n,description=f'{x}\n\n{SRC}',data=dict(pack='srd52',**({'traits':list(traits)} if traits else {}),**d)))
+good=lambda t,**k: dict(color='good',text=t,**k)
+# ภูมิหลัง: ทักษะ 2 อย่างได้เลย แต้มค่าพลัง 3 แต้ม และเงิน 50 ทอง (ตัวเลือก B ของกติกา)
+for n,x in BG:
+    v=dict(l.split(': ',1) for l in x.split('\n')); ft=v['Feat']; m=re.search(r'\((\w+)\)',ft)
+    feat('bg',n,f'ภูมิหลัง (Background)\n{x}',[good(f"ได้แต้มค่าพลัง 3 แต้ม ลงได้เฉพาะ {v['ค่าสถานะที่เพิ่มได้']} (+2 กับ +1 หรืออย่างละ +1)",fx='points',n='3'),good(f"Feat: {ft}"+(' เลือกเวทเล็ก 2 บท และเวทระดับ 1 อีก 1 บทจากคลาสนี้ (เวทระดับ 1 ร่ายฟรีพักยาวละครั้ง)' if m else ''),**(dict(fx='cantrip',n='2',**{'from':cname(m[1])}) if m else {})),dict(color='',text=f"ชำนาญเครื่องมือ: {v['เครื่องมือ']}")],profs=[pn[p] for p in v['ทักษะ'].split(', ')],mg='50')
+hum=[RACE['Human'][0]]; war=[cname(c) for c in('Fighter','Paladin','Ranger')]; cast=[cname(c) for c in('Bard','Cleric','Druid','Paladin','Ranger','Sorcerer','Warlock','Wizard')]
+for n,x in FT:
+    k=x.split(':')[0]; t=x.split(': ',1)[1]
+    if n.startswith('Magic Initiate'):
+        for c,h in (('Cleric','เคลอริก'),('Druid','ดรูอิด'),('Wizard','วิซาร์ด')): feat('origin',f'Magic Initiate: {c} (ผู้เริ่มเวท สาย{h})',f'Origin Feat: เวทเล็กของ {c} 2 บท และเวทระดับ 1 ของ {c} อีก 1 บทที่ร่ายฟรีพักยาวละ 1 ครั้ง',[good(f'เลือกเวทเล็กของ {c} ได้ 2 บท',fx='cantrip',n='2',**{'from':cname(c)}),good(f'เวทระดับ 1 ของ {c} 1 บท ร่ายฟรีพักยาวละครั้ง (จดไว้ในสมุด)')],condRaces=hum)
+    elif k=='Origin Feat': feat('origin',n,x,[good(t,**(dict(fx='prof',n='3') if n.startswith('Skilled') else {}))],condRaces=hum)
+    elif k=='Fighting Style': feat('style',n,x+' (Fighter ได้ตอนเลเวล 1 ส่วน Paladin และ Ranger ได้ตอนเลเวล 2)',[good(t)],condClasses=war)
+    elif n.startswith('Grappler'): feat('feat',n,x+'\nเลือกแล้วเว็บหัก 1 แต้มจาก 2 แต้มค่าพลังของเลเวล 4 เพราะได้ STR หรือ DEX +1 แทนการเพิ่มค่าเต็ม',[good('หมัดโดนแล้วทั้งทำดาเมจและจับได้ในเทิร์นละครั้ง ตีตัวที่จับอยู่ได้เปรียบ แลกกับแต้มเลเวล 4',fx='points',n='-1')],condLevel='4')
+    else: feat('feat',n,x+'\nแต้ม 2 แต้มนี้เว็บบวกให้ตามเลเวลของคลาสอยู่แล้ว',[good('ใช้ 2 แต้มค่าพลังของเลเวล 4 ตามปกติ')],condLevel='4')
+for n,t,c in BOON: feat('boon',n,f'Epic Boon (Lv19+): ค่าสถานะ 1 อย่าง +1 (ไม่เกิน 30)\n{t}',[good(t),good('ค่าสถานะ 1 อย่าง +1',fx='points',n='1')],condLevel='19',**({'condClasses':cast} if c else {}))
+assert len(out['bg'])+len({x['name'].split(':')[0] for k in('origin','style','feat','boon') for x in out[k]})==4+len(L('Feats'))
 for k,v in out.items():
     assert len({e['name'] for e in v})==len(v),k
     assert all(1<=len(e['name'])<=80 and len(e['description'])<=4000 for e in v),k

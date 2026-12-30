@@ -117,3 +117,46 @@ Wizard|5|Memorize Spell|จดจำเวท|พักสั้นแล้ว�
 Wizard|6|Sculpt Spells|ปั้นเวท|สาย Evoker: เลือกคน 1 + ระดับเวท ให้ทอยผ่านและไม่โดนดาเมจจากเวท Evocation ของเรา
 Wizard|10|Empowered Evocation|เวทปล่อยพลังเสริม|สาย Evoker: บวกค่าปรับ INT ในดาเมจเวท Evocation 1 ครั้ง
 Wizard|14|Overchannel|เร่งเวทเกินพิกัด|สาย Evoker: เวทระดับ 1–5 ทำดาเมจเต็มสูงสุด ครั้งแรกฟรี ครั้งต่อไปก่อนพักยาวเราโดน 2d12 Necrotic ต่อระดับ และเพิ่ม 1d12 ทุกครั้ง
+Barbarian|17|Improved Brutal Strike|ฟาดโหดขั้นสูง|Brutal Strike เพิ่มดาเมจเป็น 2d10 และเลือกผลได้ 2 อย่างพร้อมกัน
+Barbarian|18|Indomitable Might|แรงไม่มีวันแพ้|ทอยเช็กหรือทอยป้องกัน STR ได้น้อยกว่าค่า STR ให้ใช้ค่า STR แทน
+Barbarian|20|Primal Champion|แชมเปียนแห่งสัญชาตญาณ|STR และ CON +4 (ไม่เกิน 25)
+Bard|18|Superior Inspiration|แรงบันดาลใจเหนือชั้น|ตอนทอย Initiative ถ้ามี Bardic Inspiration เหลือไม่ถึง 2 ฟื้นจนมี 2
+Bard|20|Words of Creation|ถ้อยคำแห่งการสร้าง|เตรียม Power Word Heal และ Power Word Kill ไว้เสมอ ร่ายแล้วโดนอีกตัวที่อยู่ห่างตัวแรกไม่เกิน 2 ช่องได้
+Cleric|17|Supreme Healing|รักษาสูงสุด|สาย Life: ฟื้น HP ด้วยเวทหรือ Channel Divinity ไม่ต้องทอย ใช้ค่าสูงสุดของลูกเต๋าทุกลูก
+Cleric|20|Greater Divine Intervention|เทพช่วยขั้นสูง|ใช้ Divine Intervention เลือกเวท Wish ได้ แล้วต้องพักยาว 2d4 ครั้งก่อนใช้ใหม่
+Druid|18|Beast Spells|เวทในร่างสัตว์|แปลงร่างอยู่ก็ร่ายเวทได้ ยกเว้นเวทที่ใช้ของมีราคาหรือของที่ใช้แล้วหมด
+Druid|20|Archdruid|มหาดรูอิด|ทอย Initiative ตอน Wild Shape หมด ฟื้น 1 ครั้ง · พักยาวละครั้ง แลก Wild Shape เป็นช่องเวท 1 ช่อง (1 ครั้ง = 2 ระดับ) · ทุก 10 ปีแก่แค่ 1 ปี
+Fighter|17|Action Surge x2|พุ่งทำแอ็คชัน 2 ครั้ง|ใช้ Action Surge ได้ 2 ครั้งก่อนพัก แต่เทิร์นละครั้งเดียว
+Fighter|17|Indomitable x3|ไม่ยอมแพ้ 3 ครั้ง|ใช้ Indomitable ได้ 3 ครั้งต่อพักยาว
+Fighter|18|Survivor|ผู้รอดชีวิต|สาย Champion: ได้เปรียบทอยเอาชีวิตรอด (Death Save) และทอยได้ 18–20 นับเป็น 20 · HP เหลือไม่เกินครึ่งแต่ยังไม่หมด ต้นเทิร์นฟื้น 5 + ค่าปรับ CON
+Fighter|20|Three Extra Attacks|โจมตี 4 ครั้ง|ใช้ Attack ตีได้ 4 ครั้ง
+Monk|17|Quivering Palm|ฝ่ามือสะเทือน|สาย Open Hand: หมัดโดน ใช้ 4 Focus ฝังแรงสั่นไว้ได้เท่าเลเวล Monk (วัน) ใช้ Action หรือสละการตี 1 ครั้งให้ระเบิด ทอยป้องกัน CON ไม่ผ่านโดน 10d12 Force (พลังเวท) ผ่านโดนครึ่ง ฝังได้ทีละ 1 ตัว
+Monk|18|Superior Defense|ป้องกันเหนือชั้น|ต้นเทิร์นใช้ 3 Focus ต้านทานดาเมจทุกชนิดยกเว้น Force 1 นาที
+Monk|20|Body and Mind|กายและใจ|DEX และ WIS +4 (ไม่เกิน 25)
+Paladin|18|Aura Expansion|ขยายรัศมี|Aura of Protection กว้างเป็น 6 ช่อง
+Paladin|20|Holy Nimbus|รัศมีศักดิ์สิทธิ์|สาย Devotion: Bonus Action เสริม Aura 10 นาที ได้เปรียบทอยป้องกันจากปีศาจ (Fiend) และผีดิบ ศัตรูเริ่มเทิร์นใน Aura โดน Radiant เท่า CHA + โบนัสความชำนาญ และสว่างเป็นแสงอาทิตย์ พักยาวละครั้ง หรือใช้ช่องเวทระดับ 5 เพื่อใช้ใหม่
+Ranger|17|Precise Hunter|นักล่าแม่นยำ|ได้เปรียบทอยตีเป้าหมายที่โดน Hunter's Mark ของเรา
+Ranger|18|Feral Senses|สัมผัสสัตว์ป่า|รับรู้ได้โดยไม่ใช้ตา (Blindsight) ระยะ 6 ช่อง
+Ranger|20|Foe Slayer|ผู้พิชิตศัตรู|ลูกเต๋าดาเมจของ Hunter's Mark เปลี่ยนจาก d6 เป็น d10
+Rogue|17|Thief's Reflexes|สัญชาตญาณหัวขโมย|สาย Thief: รอบแรกของการต่อสู้เล่นได้ 2 เทิร์น เทิร์นที่สองอยู่ที่ Initiative ลบ 10
+Rogue|18|Elusive|จับไม่ได้|ไม่มีใครได้เปรียบทอยตีเรา เว้นแต่เราขยับไม่ได้ (Incapacitated)
+Rogue|20|Stroke of Luck|โชคเข้าข้าง|ทอย d20 ไม่สำเร็จ เปลี่ยนเป็น 20 ได้ พักสั้นหรือยาวละ 1 ครั้ง
+Sorcerer|17|Metamagic Options 6|ดัดแปลงเวท 6 แบบ|เลือก Metamagic เพิ่มอีก 2 แบบ รวมเป็น 6
+Sorcerer|18|Dragon Companion|มังกรคู่ใจ|สาย Draconic: ร่าย Summon Dragon ไม่ต้องใช้ของ และร่ายฟรีพักยาวละ 1 ครั้ง เลือกไม่ใช้สมาธิได้แต่อยู่แค่ 1 นาที
+Sorcerer|20|Arcane Apotheosis|จุติแห่งเวท|ตอนเปิด Innate Sorcery ใช้ Metamagic ฟรีได้เทิร์นละ 1 แบบ
+Warlock|17|Mystic Arcanum 9|เวทลับระดับ 9|เลือกเวท Warlock ระดับ 9 ร่ายฟรีพักยาวละ 1 ครั้ง
+Warlock|20|Eldritch Master|จ้าวแห่งศาสตร์ลึกลับ|ใช้ Magical Cunning แล้วช่องเวท Pact Magic คืนครบทุกช่อง
+Wizard|18|Spell Mastery|ชำนาญเวท|เลือกเวทระดับ 1 และ 2 อย่างละบทในตำรา (ร่ายด้วย Action) เตรียมไว้เสมอ ร่ายที่ระดับต่ำสุดได้ไม่เสียช่อง พักยาวเปลี่ยนได้ 1 บท
+Wizard|20|Signature Spells|เวทประจำตัว|เลือกเวทระดับ 3 ในตำรา 2 บท เตรียมไว้เสมอ ร่ายที่ระดับ 3 ฟรีบทละ 1 ครั้งต่อพักสั้นหรือยาว
+Barbarian|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Bard|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Cleric|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Druid|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Fighter|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Monk|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Paladin|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Ranger|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Rogue|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Sorcerer|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Warlock|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
+Wizard|19|Epic Boon|พรระดับตำนาน|เลือกพรระดับตำนาน (Epic Boon) 1 อย่าง
