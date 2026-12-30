@@ -55,10 +55,13 @@ assert.deepEqual([bard.class.length, bard.spell, bard.race], [1, undefined, unde
 const kids = all.add.filter((e) => e.category_id === 'class' && e.data.parent), lore = id('college of lore');
 assert.equal(new Set(kids.map((e) => e.data.parent)).size, 12);
 assert.ok(all.add.every((e) => e.visible === (e.data.pack !== 'a5e'))); // ของเสริมเริ่มแบบซ่อน
-// คลาสย่อยเสริม (A5E): ครบทุกคลาส ไม่เกินเลเวล 15 มีเครดิตในตัว ไม่ติดไปกับเล่มคลาส D&D
+// คลาสย่อยเสริม (A5E): ครบทุกคลาส ถึงเลเวล 20 มีเครดิตในตัว ไม่ติดไปกับเล่มคลาส D&D
 const extra = pack.class.filter((e) => e.data.pack === 'a5e');
 assert.deepEqual([extra.length, new Set(extra.map((e) => e.data.parent)).size], [32, 12]);
-for (const e of extra) assert.ok(e.description.includes('CC-BY 4.0') && e.description.length <= 4000 && e.data.ups[0].level === 3 && e.data.ups.at(-1).level <= 15, e.name);
+for (const e of extra) assert.ok(e.description.includes('CC-BY 4.0') && e.description.length <= 4000 && e.data.ups[0].level === 3 && e.data.ups.at(-1).level <= 20, e.name);
+// ความสามารถช่วงท้ายของคลาสย่อยครบตามคลาส (เลเวลสุดท้ายที่คลาสนั้นได้)
+const LAST = { Barbarian: 14, Bard: 14, Cleric: 17, Druid: 14, Fighter: 18, Monk: 17, Paladin: 20, Ranger: 15, Rogue: 17, Sorcerer: 18, Warlock: 14, Wizard: 14 };
+for (const e of pack.class.filter((x) => x.data.parent)) assert.equal(Number(e.data.ups.at(-1).level), LAST[Object.keys(LAST).find((c) => e.data.parent.includes(`(${c})`))], e.name);
 assert.ok(!pack.class.filter((e) => shelf.class.parts.some(([, , t]) => t(e))).some((e) => extra.includes(e)));
 const bardAt = (level, branch = []) => build({ cls: id('bard'), race: id('human'), level, branch }, data);
 assert.deepEqual([bardAt(2, [lore]).branches.length, bardAt(2, [lore]).branch, bardAt(3).branches.length, bardAt(3, [lore]).branch.id], [0, undefined, 3, lore]);

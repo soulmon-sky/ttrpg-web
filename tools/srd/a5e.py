@@ -9,7 +9,7 @@ def add(out):
         for r in rows:
             lv,en,th,text=r.split('|'); lines.append(f'เลเวล {lv} · {en} ({th}) — {text}')
             ups.setdefault(int(lv),[]).append(dict(fx='text',text=f'เลเวล {lv}: {en} ({th})'))
-        body='\n'.join(lines); tail=f'{SRC}\nปรับจากต้นฉบับ: '+' · '.join(x for x in (note,'ใส่ถึงเลเวล 15') if x)
+        body='\n'.join(lines); tail=SRC+(f'\nปรับจากต้นฉบับ: {note}' if note else '')
         out['class'].append(dict(name=name,description=f'{intro}\n\nความสามารถตามเลเวล\n{body}\n\n{tail}',data=dict(pack='a5e',parent=top[cls],ups=[dict(level=l,adds=a) for l,a in ups.items()])))
 if __name__=='__main__':
     out=json.load(open(sys.argv[1])); add(out); json.dump(out,open(sys.argv[1],'w'),ensure_ascii=False,separators=(',',':')); print(len(out['class']))
