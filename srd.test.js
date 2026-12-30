@@ -83,3 +83,11 @@ const st = (cls, level, s) => at(cls, level).stats.find((x) => x.name === s).tot
 assert.deepEqual([st('monk', 20, 'DEX') - st('monk', 19, 'DEX'), st('barbarian', 20, 'CON') - st('barbarian', 19, 'CON')], [4, 4]);
 assert.deepEqual(at('wizard', 20).casts.map((c) => c.count), [4, 3, 3, 3, 3, 2, 2, 1, 1]);
 console.log('srd ok');
+// ทักษะเพิ่มจากเลเวลและคลาสย่อย
+{
+  const n = (cls, level, branch = []) => build({ race: id('elf'), cls: id(cls), level, branch }, data);
+  assert.deepEqual([n('barbarian', 3).profCount - n('barbarian', 2).profCount, n('bard', 3, [lore]).profCount - n('bard', 3).profCount], [1, 3]);
+  assert.deepEqual([1, 4, 5, 9, 13, 17, 20].map((l) => n('rogue', l).profBonus), [2, 2, 3, 4, 5, 6, 6]);
+  assert.equal(n('rogue', 3, [all.add.find((e) => e.name.startsWith('Investigator')).id]).autoProfs.length, 3);
+}
+console.log('prof growth ok');

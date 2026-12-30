@@ -173,5 +173,11 @@ out['class']=out.pop('cls')
 out=json.loads(json.dumps(out).replace(json.dumps('คลื่นเสียงกรวย 3 ช่อง')[1:-1],json.dumps('คลื่นเสียงเป็นก้อนสี่เหลี่ยม 3×3 ช่องติดตัวเรา')[1:-1])) # ในชีตเดิมเขียนผิดทรง
 from subclass import split; split(out)
 from a5e import add; add(out)
+# ทักษะที่คลาสให้เพิ่มตอนเลเวล 3
+for c in out['class']:
+    n={'บาร์บาเรียน (Barbarian)':1,'College of Lore (สำนักแห่งความรู้)':3,'Gladiator (นักสู้สังเวียน)':1}.get(c['name'])
+    if n: next(u for u in c['data']['ups'] if u['level']==3)['adds'].append(dict(fx='prof',n=str(n)))
+    ps={'Minstrel':['Performance'],'Mountebank':['Deception','Persuasion'],'Burglar':['Sleight of Hand'],'Cutthroat':['Deception'],'Investigator':['Insight','Investigation','Perception']}.get(c['name'].split(' (')[0])
+    if ps: c['data']['profs']=[pn[p] for p in ps]
 json.dump(out,open('/home/claude/ttrpg-web-git/srd.json','w'),ensure_ascii=False,separators=(',',':'))
 print({k:len(v) for k,v in out.items()},sum(map(len,out.values())),os.path.getsize('/home/claude/ttrpg-web-git/srd.json'))

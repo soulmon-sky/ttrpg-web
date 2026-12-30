@@ -134,7 +134,7 @@ export function build(p, { cats, entries, rules, fresh }) {
   // คลาสที่เขียนความสามารถของคลาสย่อยปนไว้: บอกเฉพาะของคลาสย่อยที่เลือก และไม่ซ้ำ
   const words = (e) => (e?.data?.ups || []).flatMap((r) => r.adds || []).filter((t) => t.fx === 'text').map((t) => t.text), others = kin.filter((e) => e !== branch).flatMap(words), mine = words(branch);
   const levelNotes = [...new Set(lvAdds.filter((t) => t.fx === 'text' && t.text).map((t) => t.text))].filter((t) => mine.includes(t) || !others.includes(t));
-  return { level, levelNotes, groups, race, sub, cls, branch, branches, kin, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
+  return { level, profBonus: 2 + Math.floor((level - 1) / 4), levelNotes, groups, race, sub, cls, branch, branches, kin, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
     autoProfs, profOptions, profOwn, profExtra, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellOwn, spellExtra, spellCount, casts };
 }
 
