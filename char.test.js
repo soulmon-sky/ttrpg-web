@@ -100,3 +100,13 @@ console.log('custom category ok');
   assert.deepEqual(['STR', 'DEX', 'WIS', 'CON'].map((n) => build({ race: 'many' }, d).stats.find((s) => s.name === n).bonus), [2, -1, 2, 0]);
 }
 console.log('many bonuses ok');
+// ช่องทักษะเพิ่มจากเผ่า + ข้อความผล: เลือกนอกรายการของคลาสได้เท่าที่เผ่าให้
+{
+  const d = { ...data, entries: [...entries, e('prof', 'p2'), e('prof', 'p3'), e('prof', 'p4'), e('class', 'mage', { die: '6', choose: '1', chooseFrom: ['p1', 'p2'] }), e('race', 'smart', { profSlots: '1', traits: [{ fx: 'prof', n: '1' }] })] };
+  const b = build({ race: 'smart', cls: 'mage' }, d), c = build({ race: 'elf', cls: 'mage' }, d);
+  assert.deepEqual([c.profCount, c.profOptions.length, b.profCount, b.profOptions.length], [1, 2, 3, 4]);
+  assert.ok(canAdd('profs', 'p4', { profs: ['p3'] }, b) && canAdd('profs', 'p1', { profs: ['p3', 'p4'] }, b));
+  assert.equal(build({ race: 'smart' }, d).profCount, 2);
+  const e3 = { ...b, profOwn: b.profOwn.slice(0, 1) }; assert.ok(!canAdd('profs', 'p2', { profs: ['p3', 'p4'] }, e3));
+}
+console.log('prof slots ok');

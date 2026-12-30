@@ -6,7 +6,7 @@ import { capFor } from './draw.js';
 
 const num = (v) => Number(v) || 0;
 // ผลของข้อความเผ่าที่ DM ตั้ง (ต่อท้ายด้วยตัวเลข)
-export const FX = { hp: 'เลือด', hplv: 'เลือดต่อเลเวล', ac: 'AC', get skill() { return `ช่อง${W.skill}`; }, get spell() { return `ช่อง${W.spell}`; }, get cantrip() { return `${W.spell}เล็ก`; } };
+export const FX = { hp: 'เลือด', hplv: 'เลือดต่อเลเวล', ac: 'AC', get prof() { return `ช่อง${W.prof}`; }, get skill() { return `ช่อง${W.skill}`; }, get spell() { return `ช่อง${W.spell}`; }, get cantrip() { return `${W.spell}เล็ก`; } };
 export const fxText = (t) => (t.fx && num(t.n) ? `${num(t.n) > 0 ? '+' : ''}${num(t.n)} ${FX[t.fx] || t.fx}` : '');
 export const field = (e, label) => e?.data?.fields?.find((f) => f.label?.includes(label))?.value || '';
 export const spellLevel = (e) => num(field(e, 'เลเวลเวท'));
@@ -100,8 +100,12 @@ export function build(p, { cats, entries, rules, fresh }) {
   const profAll = of('prof');
   const autoProfs = [...new Set(sources.flatMap((e) => e.data?.profs || []))].map(by).filter(Boolean);
   const from = cls?.data?.chooseFrom || [];
-  const profOptions = profAll.filter((e) => usable(e, who) && open('profs', autoProfs)(e) && !autoProfs.includes(e) && (!from.length || from.includes(e.id)));
-  const profCount = Math.min(num(cls?.data?.choose), profOptions.length);
+  const profAny = profAll.filter((e) => usable(e, who) && open('profs', autoProfs)(e) && !autoProfs.includes(e));
+  const profOwn = profAny.filter((e) => !from.length || from.includes(e.id));
+  // ช่องที่ได้นอกเหนือจากคลาส (เผ่า คลาสย่อย หมวดที่ DM สร้าง เลเวล) เลือกนอกรายการของคลาสได้
+  const profExtra = Math.max(0, sum('profSlots') + fx('prof'));
+  const profOptions = profExtra ? profAny : profOwn;
+  const profCount = Math.min(Math.min(num(cls?.data?.choose), profOwn.length) + profExtra, profOptions.length);
 
   // สกิล: จำนวนตาม "สกินที่เลือกได้" ของคลาส (จากชีต) ถ้าคลาสไม่ได้ตั้งใช้ค่าของโลก
   const own = field(cls, 'ที่เลือกได้');
@@ -131,7 +135,7 @@ export function build(p, { cats, entries, rules, fresh }) {
   const words = (e) => (e?.data?.ups || []).flatMap((r) => r.adds || []).filter((t) => t.fx === 'text').map((t) => t.text), others = kin.filter((e) => e !== branch).flatMap(words), mine = words(branch);
   const levelNotes = [...new Set(lvAdds.filter((t) => t.fx === 'text' && t.text).map((t) => t.text))].filter((t) => mine.includes(t) || !others.includes(t));
   return { level, levelNotes, groups, race, sub, cls, branch, branches, kin, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
-    autoProfs, profOptions, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellOwn, spellExtra, spellCount, casts };
+    autoProfs, profOptions, profOwn, profExtra, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellOwn, spellExtra, spellCount, casts };
 }
 
 // ติ๊กเลือกได้ไหม: ยังไม่เต็ม และสกิลที่ได้มาจากคลาสอื่น (เผ่าให้) ต้องไม่เกินจำนวนที่เผ่าให้
@@ -139,8 +143,8 @@ export function canAdd(kind, id, p, b) {
   const have = p[kind] || [];
   const max = { profs: b.profCount, skills: b.skillCount, spells: b.spellCount, special: b.specialCount, branch: 1 }[kind];
   if (have.includes(id) || have.length >= max) return false;
-  if (kind !== 'skills' && kind !== 'spells') return true;
-  const [own, extra] = kind === 'skills' ? [b.skillOwn, b.skillExtra] : [b.spellOwn, b.spellExtra];
+  const [own, extra] = { profs: [b.profOwn, b.profExtra], skills: [b.skillOwn, b.skillExtra], spells: [b.spellOwn, b.spellExtra] }[kind] || [];
+  if (!own) return true;
   const outside = (x) => !own.some((e) => e.id === x);
   return !outside(id) || have.filter(outside).length < extra;
 }

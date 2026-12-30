@@ -105,7 +105,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     // shortcut: สกิล/เวทข้ามคลาสที่เผ่าให้ ไม่อยู่ในกองสุ่ม เว้นแต่ของคลาสตัวเองมีไม่พอ
     const own = (mine, all, n) => (mine.length >= n ? mine : all);
     const usableNow = b.classes.filter((e) => usable(e, { raceIds: [p.race, p.sub].filter(Boolean), classIds: [e.id], level: b.level }));
-    const all = { race: [b.races, 1], sub: [b.subs, 1], class: [usableNow, 1], stats: [[], 1], prof: [b.profOptions, b.profCount], skill: [own(b.skillOwn, b.skillOptions, b.skillCount), b.skillCount], spell: [own(b.spellOwn, b.spellOptions, b.spellCount), b.spellCount] };
+    const all = { race: [b.races, 1], sub: [b.subs, 1], class: [usableNow, 1], stats: [[], 1], prof: [own(b.profOwn, b.profOptions, b.profCount), b.profCount], skill: [own(b.skillOwn, b.skillOptions, b.skillCount), b.skillCount], spell: [own(b.spellOwn, b.spellOptions, b.spellCount), b.spellCount] };
     return ['race', 'sub', 'class', 'stats', 'prof', 'skill', 'spell'].filter((k) => modeFor(k)).map((k) => {
       const got = [...new Set(drawn.got[k] || [])];
       const opts = k === 'stats' ? [...got, ...spreadIds(`${ctx.user.id}${id}${got.length}`)].map((x) => statCard(x, b)) : all[k][0].map(card);

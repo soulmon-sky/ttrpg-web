@@ -26,14 +26,14 @@ export const partyOf = (rules, uid) => (rules?.parties || []).find((p) => p.id =
 // หมวดนี้มี "ข้อมูลพิเศษ" (รายการย่อยใต้รายการหลัก) ไหม: เผ่า/คลาสเปิดไว้ก่อน หมวดอื่น DM เปิดเอง
 export const hasSubs = (rules, c) => rules.subCats?.[c.id] ?? ['race', 'class'].includes(c.kind);
 // หมวดที่ DM สร้างเอง (kind other): ติ๊กได้ว่ารายการในหมวดมีส่วนไหนให้กรอก และผู้เล่นเลือกได้กี่อัน (field_defs {parts, pick} + is_character_pick)
-export const PARTS = () => ({ base: ['ค่าพลังและความเร็ว', `โบนัสค่าพลัง ความเร็ว ช่อง${W.skill}และ${W.spell}เพิ่ม`], traits: ['ข้อความผล', 'ข้อดี ข้อเสีย บวกเลือด AC หรือค่าอื่นได้'], profs: [`${W.prof}ที่ได้เลย`, `ได้${W.prof}ทันทีเมื่อเลือก`],
+export const PARTS = () => ({ base: ['ค่าพลังและความเร็ว', `โบนัสค่าพลัง ความเร็ว ช่อง${W.prof} ${W.skill} และ${W.spell}เพิ่ม`], traits: ['ข้อความผล', 'ข้อดี ข้อเสีย บวกเลือด AC หรือค่าอื่นได้'], profs: [`${W.prof}ที่ได้เลย`, `ได้${W.prof}ทันทีเมื่อเลือก`],
   money: ['เงินเริ่มต้น', 'ได้ตอนสร้างตัวละครใหม่'], gear: ['ของฟรีเมื่อเริ่ม', 'ได้ตอนสร้างตัวละครใหม่'], about: ['คำอธิบายและรูป', ''], own: ['ช่องที่ DM เพิ่มเอง', ''], cond: ['เงื่อนไข', `เลเวลขั้นต่ำ หรือเฉพาะ${W.race} ${W.class}`] });
 export const catSet = (c) => ({ parts: Array.isArray(c?.field_defs?.parts) ? c.field_defs.parts : ['about', 'own', 'cond'], pick: c?.kind === 'other' && c.is_character_pick ? Math.min(20, Math.max(1, Number(c.field_defs?.pick) || 1)) : 0 });
 export const plain = (t) => String(t || '').replace(/[<>&"'`]/g, '').trim(); // ชื่อหมวดที่แทรกลงหน้าเว็บตรงๆ
 // โบนัสค่าพลังกี่ช่องก็ได้: bonusStat/bonus, bonusStat2/bonus2, bonusStat3/bonus3, … คืนค่า [[ค่าพลัง, โบนัส]]
 const BONUS = /^bonus(Stat)?\d*$/;
 export const bonuses = (data) => Object.keys(data || {}).filter((k) => /^bonusStat\d*$/.test(k)).sort((a, b) => (a.slice(9) || 1) - (b.slice(9) || 1)).map((k) => [data[k], data[k.replace('Stat', '')]]).filter(([s, n]) => s && n);
-const KEYS = { base: ['speed', 'skillSlots', 'spellSlots'], traits: ['traits'], profs: ['profs'], cond: ['condLevel', 'condClass', 'condRace'] };
+const KEYS = { base: ['speed', 'profSlots', 'skillSlots', 'spellSlots'], traits: ['traits'], profs: ['profs'], cond: ['condLevel', 'condClass', 'condRace'] };
 // ส่วนที่ DM เอาติ๊กออกแล้ว ค่าที่เคยกรอกไว้ไม่มีผล (แต่ไม่ลบทิ้ง ติ๊กกลับมาก็ใช้ต่อได้)
 export const onlyParts = (e, parts) => ({ ...e, data: Object.fromEntries(Object.entries(e.data || {}).filter(([k]) => !Object.entries(KEYS).some(([part, keys]) => (keys.includes(k) || (part === 'base' && BONUS.test(k))) && !parts.includes(part)))) });
 export const parseRules = (r = {}) => ({
