@@ -87,7 +87,9 @@ console.log('srd ok');
 {
   const n = (cls, level, branch = []) => build({ race: id('elf'), cls: id(cls), level, branch }, data);
   assert.deepEqual([n('barbarian', 3).profCount - n('barbarian', 2).profCount, n('bard', 3, [lore]).profCount - n('bard', 3).profCount], [1, 3]);
-  assert.deepEqual([1, 4, 5, 9, 13, 17, 20].map((l) => n('rogue', l).profBonus), [2, 2, 3, 4, 5, 6, 6]);
+  const bonus = (rules) => [1, 4, 5, 9, 13, 17, 20].map((level) => build({ race: id('elf'), cls: id('rogue'), level }, { ...data, rules: { ...data.rules, ...rules } }).profBonus);
+  assert.deepEqual(bonus({ profBonus: 2, profUp: true }), [2, 2, 3, 4, 5, 6, 6]);
+  assert.deepEqual([bonus({ profBonus: 3 })[6], bonus({})[0]], [3, 0]); // DM ไม่ได้ตั้ง = ไม่มีโบนัส
   assert.equal(n('rogue', 3, [all.add.find((e) => e.name.startsWith('Investigator')).id]).autoProfs.length, 3);
 }
 console.log('prof growth ok');

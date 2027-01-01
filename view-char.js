@@ -20,7 +20,7 @@ import { icon as drawIcon } from './draw-icons.js';
 import { UNLOCKS, bindUnlock, unlockButtons, unlockKey } from './unlock.js';
 
 const stepNames = () => [[W.race, `เลือก${W.race}`, 'กดที่การ์ดเพื่อเลือก'], [W.class, `เลือก${W.class}`, `${W.class}กำหนดเลือดและช่อง${W.spell}`],
-  [W.prof, W.prof, `${W.prof}มี +2 ตอนเล่น เว็บไม่บวกให้`], [W.skill, W.skill, 'เลือกได้ตามจำนวนช่อง'], [W.spell, W.spell, 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้'],
+  [W.prof, W.prof, ''], [W.skill, W.skill, 'เลือกได้ตามจำนวนช่อง'], [W.spell, W.spell, 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้'],
   null, [`${W.class}ย่อย`, `เลือก${W.class}ย่อย`, 'เลือกได้หนึ่งอัน']];
 const BASE_ORDER = [0, 1, 7, 2, 3, 4, 5]; // เลข 6 ว่างไว้ (เคยเป็นหน้าค่าพลัง ตอนนี้ปรับที่หน้าซ้ายที่เดียว)
 const DRAWN = { 0: ['race', 'sub'], 1: ['class'], 2: ['prof'], 3: ['skill'], 4: ['spell'] };
@@ -255,7 +255,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
         ...(peek ? [] : [{ px: 44, html: '<button type="button" class="bdone slim" data-rest>พักยาว (คืนช่องทั้งหมด)</button>' }])] : []),
       ...(char.picks.money !== undefined ? [headRow(`กระเป๋า ${(char.picks.bag || []).length} / ${data.rules.itemSlots}`, coins(char.picks.money)),
         ...((char.picks.bag || []).length ? char.picks.bag.map((x) => ({ px: 34, html: `<div class="brow on" style="min-height:34px">${byId(x.id) ? `<button type="button" class="bmain" data-info="view" data-id="${x.id}"><b>${esc(x.name)}</b></button>` : `<div class="bmain"><b>${esc(x.name)}</b></div>`}</div>` })) : [{ px: 24, html: '<p class="muted">ว่าง</p>' }])] : []),
-      ...(b.spellCount || p.spells?.length ? picked(W.spell, p.spells) : []), ...picked(W.skill, p.skills), ...picked(`${W.prof} · ทอยบวก +${b.profBonus}`, [...b.autoProfs.map((e) => e.id), ...(p.profs || [])]),
+      ...(b.spellCount || p.spells?.length ? picked(W.spell, p.spells) : []), ...picked(W.skill, p.skills), ...picked(`${W.prof}${b.profBonus ? ` · ทอยบวก +${b.profBonus}` : ''}`, [...b.autoProfs.map((e) => e.id), ...(p.profs || [])]),
       ...(b.levelNotes.length ? [headRow('ได้จากเลเวล'), ...b.levelNotes.map((t) => note(esc(t)))] : []),
       ...(pastChosen(data.rules, p).length ? [headRow('ประวัติ'), ...pastChosen(data.rules, p).map(({ topic, opt }) => ({ px: 40, html: `<div class="brow on" style="min-height:40px"><div class="bmain"><b>${esc(opt.name)}</b><small>${esc(topic.name)}</small></div>${effect(opt)}</div>` }))] : []),
       ...traitBlocks(b)];
@@ -325,7 +325,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
           </section>
           <section class="rp">
             ${bioOpen ? bioBody() : sl.length ? deckPage(sl, b) : `${sheet ? `<div class="kick">CHARACTER</div><h2>${esc(name)}</h2><div class="help">อยู่ในโลก ${esc(room.name)}${partyOf(data.rules, char.owner_id) ? ` · ปาร์ตี้ ${esc(partyOf(data.rules, char.owner_id).name)}` : ''} · เลเวล ${b.level}</div>${who(b)}`
-    : `<div class="kick">STEP ${lo + at + 1} / ${lo + tabs.length}</div><h2>${STEPS[step][1]}</h2><div class="help">${step === 2 ? `ทอย${W.prof}ที่ชำนาญบวก +${b.profBonus} (เลเวล ${b.level}) เว็บไม่บวกให้` : STEPS[step][2]}</div>`}
+    : `<div class="kick">STEP ${lo + at + 1} / ${lo + tabs.length}</div><h2>${STEPS[step][1]}</h2><div class="help">${step === 2 && b.profBonus ? `ทอย${W.prof}ที่ชำนาญบวก +${b.profBonus} (เลเวล ${b.level}) เว็บไม่บวกให้` : STEPS[step][2]}</div>`}
               <div class="brows">${pages[sub].join('')}</div>
               <div class="bnav"><button type="button" data-turn="-1" ${(!sheet && at > 0) || sub ? '' : 'disabled'}>◀ ก่อนหน้า</button><span>หน้า ${sub + 1} / ${pages.length}</span><button type="button" data-turn="1" ${(!sheet && at < tabs.length - 1) || sub < pages.length - 1 ? '' : 'style="visibility:hidden"'}>ถัดไป ▶</button></div>`}
           </section>

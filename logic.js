@@ -37,7 +37,7 @@ const KEYS = { base: ['speed', 'profSlots', 'skillSlots', 'spellSlots'], traits:
 // ส่วนที่ DM เอาติ๊กออกแล้ว ค่าที่เคยกรอกไว้ไม่มีผล (แต่ไม่ลบทิ้ง ติ๊กกลับมาก็ใช้ต่อได้)
 export const onlyParts = (e, parts) => ({ ...e, data: Object.fromEntries(Object.entries(e.data || {}).filter(([k]) => !Object.entries(KEYS).some(([part, keys]) => (keys.includes(k) || (part === 'base' && BONUS.test(k))) && !parts.includes(part)))) });
 export const parseRules = (r = {}) => ({
-  stats: [], statStart: {}, statMax: {}, points: 24, hpBase: '', speedUnit: 'ฟุต', skillSlots: 2, itemSlots: 4, subLevel: 3, levels: [],
+  stats: [], statStart: {}, statMax: {}, points: 24, hpBase: '', speedUnit: 'ฟุต', skillSlots: 2, itemSlots: 4, profBonus: '', profUp: false, subLevel: 3, levels: [],
   steps: STEPS().map(([title, kind]) => ({ title, kind })), ...structuredClone(r || {}),
 });
 

@@ -147,6 +147,9 @@ export async function render({ ctx, alive, go, id }) {
       <label class="hpline"><span>เลือด</span>${num('hpBase', rules.hpBase, 'เลือดตั้งต้น')}<b>+ CON อัตโนมัติ</b><small>เว้นว่าง = ตามเต๋า${W.class} · โลกไม่มี${W.class}ต้องใส่เลข</small></label>
       <label><span>หน่วยความเร็ว</span><select name="speedUnit">${['ฟุต', 'ช่อง'].map((u) => `<option ${u === rules.speedUnit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label><span>ช่อง${W.skill}พื้นฐาน</span>${num('skillSlots', rules.skillSlots, `ช่อง${W.skill}`)}</label>
+      <label><span>${W.prof}ที่ชำนาญทอยบวก</span>${num('profBonus', rules.profBonus, `โบนัส${W.prof}`)}</label>
+      <label><span>โบนัส${W.prof}ตามเลเวล</span><select name="profUp"><option value="">ไม่เพิ่ม</option><option value="1" ${rules.profUp ? 'selected' : ''}>+1 ทุก 4 เลเวล</option></select></label>
+      <p class="muted">${W.prof}ทอยบวก: เว้นว่าง = ไม่มีโบนัส ผู้เล่นไม่เห็นข้อความนี้ · D&D ใช้ 2 และ +1 ทุก 4 เลเวล</p>
       <label><span>เลือก${W.class}ย่อยได้ตอนเลเวล</span>${num('subLevel', rules.subLevel, `เลเวลที่เลือก${W.class}ย่อยได้`)}</label>
       <label><span>ช่องเก็บ${W.item}</span>${num('itemSlots', rules.itemSlots, `ช่อง${W.item}`)}</label>
       <button type="submit" class="main">บันทึกกฎ</button>
@@ -160,6 +163,8 @@ export async function render({ ctx, alive, go, id }) {
     Object.assign(rules, saveStats(statRows));
     rules.points = int('points');
     rules.hpBase = n('hpBase') && int('hpBase') ? int('hpBase') : '';
+    rules.profBonus = int('profBonus') || '';
+    rules.profUp = !!n('profUp');
     rules.speedUnit = n('speedUnit');
     rules.subLevel = Math.min(20, int('subLevel')) || 1;
     for (const k of ['skillSlots', 'itemSlots']) rules[k] = int(k);
