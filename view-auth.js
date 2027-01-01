@@ -29,7 +29,7 @@ export function render({ go }) {
         ${up ? '<label>ชื่อที่ให้เพื่อนเห็น<input name="name" maxlength="40" required autocomplete="nickname"></label>' : ''}
         <label>อีเมล<input name="email" type="email" required autocomplete="email" value="${esc(wait)}"></label>
         <label>รหัสผ่าน (6 ตัวขึ้นไป)<input name="pw" type="password" minlength="6" required autocomplete="${up ? 'new-password' : 'current-password'}"></label>
-        ${wait ? `<div class="wait" role="alert"><b>เหลืออีกนิดเดียว: ยืนยันอีเมลก่อน</b><ol><li>เปิดอีเมล ${esc(wait)} หาฉบับ<b>ล่าสุด</b>จาก Supabase (ดูในสแปมด้วย)</li><li>กดลิงก์ในนั้น 1 ครั้ง (ถ้าเด้งไปหน้าที่เปิดไม่ได้ ไม่เป็นไร)</li><li>กลับมาหน้านี้ ใส่รหัสผ่าน แล้วกดเข้าสู่เว็บ</li></ol><button type="button" data-resend>ไม่ได้รับอีเมล ส่งอีกครั้ง</button></div>` : ''}
+        ${wait ? `<div class="wait" role="alert"><b>เหลืออีกนิดเดียว: ยืนยันอีเมลก่อน</b><ol><li>เปิดอีเมล ${esc(wait)} หาฉบับ<b>ล่าสุด</b>จาก Supabase (ดูในสแปมด้วย)</li><li>กดลิงก์ในนั้น 1 ครั้ง จะเข้าเว็บให้เลย</li></ol><button type="button" data-resend>ไม่ได้รับอีเมล ส่งอีกครั้ง</button></div>` : ''}
         <button class="main" type="submit">${up ? 'สมัครและเข้าเว็บ' : 'เข้าสู่เว็บ'}</button>
         <p class="hint">ลืมรหัสผ่าน: ให้ DM ช่วยรีเซ็ตให้</p>
       </form>`;
