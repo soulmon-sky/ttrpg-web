@@ -17,6 +17,8 @@ export function toast(msg, bad = false) {
 }
 
 const ERR = [
+  ['for security purposes', 'เพิ่งส่งอีเมลไป รอ 1 นาทีแล้วค่อยกดใหม่'],
+  ['email rate limit', 'ส่งอีเมลครบจำนวนแล้ว รอ 1 ชั่วโมงแล้วลองใหม่ หรือบอก DM'],
   ['invalid login credentials', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'],
   ['user already registered', 'อีเมลนี้สมัครไว้แล้ว ลองล็อกอินแทน'],
   ['password should be at least', 'รหัสผ่านสั้นเกินไป (อย่างน้อย 6 ตัว)'],

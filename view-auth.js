@@ -5,7 +5,7 @@ import { SITE_NAME } from './config.js';
 import { busy, esc, fullScreen, toast } from './ui.js';
 
 export function render({ go }) {
-  let mode = 'in';
+  let mode = 'in', wait = ''; // wait = อีเมลที่สมัครแล้วแต่ยังไม่ได้กดลิงก์ยืนยัน
   const root = fullScreen('login', `${FIREFLIES}<div class="shade" aria-hidden="true"></div>
     <div class="wrap">
       <header>${LOGO}<span>${esc(SITE_NAME)}</span></header>
@@ -13,7 +13,7 @@ export function render({ go }) {
       <section class="hero">
         <div class="kicker">ยินดีต้อนรับ</div>
         <h1>เปิดสมุดของคุณ</h1>
-        <p>ใส่ชื่อกับอีเมลก็เข้าห้องได้เลย ไม่ต้องยืนยันอีเมล</p>
+        <p>ใส่ชื่อกับอีเมลก็เข้าห้องได้เลย</p>
       </section>
       <section class="paper"></section>
     </div>`);
@@ -27,12 +27,14 @@ export function render({ go }) {
       </div>
       <form>
         ${up ? '<label>ชื่อที่ให้เพื่อนเห็น<input name="name" maxlength="40" required autocomplete="nickname"></label>' : ''}
-        <label>อีเมล<input name="email" type="email" required autocomplete="email"></label>
+        <label>อีเมล<input name="email" type="email" required autocomplete="email" value="${esc(wait)}"></label>
         <label>รหัสผ่าน (6 ตัวขึ้นไป)<input name="pw" type="password" minlength="6" required autocomplete="${up ? 'new-password' : 'current-password'}"></label>
+        ${wait ? `<div class="wait" role="alert"><b>เหลืออีกนิดเดียว: ยืนยันอีเมลก่อน</b><ol><li>เปิดอีเมล ${esc(wait)} หาฉบับ<b>ล่าสุด</b>จาก Supabase (ดูในสแปมด้วย)</li><li>กดลิงก์ในนั้น 1 ครั้ง (ถ้าเด้งไปหน้าที่เปิดไม่ได้ ไม่เป็นไร)</li><li>กลับมาหน้านี้ ใส่รหัสผ่าน แล้วกดเข้าสู่เว็บ</li></ol><button type="button" data-resend>ไม่ได้รับอีเมล ส่งอีกครั้ง</button></div>` : ''}
         <button class="main" type="submit">${up ? 'สมัครและเข้าเว็บ' : 'เข้าสู่เว็บ'}</button>
-        <p class="hint">ลืมรหัสผ่าน: ให้ DM ช่วยรีเซ็ตให้ (เว็บนี้ไม่ส่งอีเมล)</p>
+        <p class="hint">ลืมรหัสผ่าน: ให้ DM ช่วยรีเซ็ตให้</p>
       </form>`;
-    paper.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; draw(); }));
+    paper.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; wait = ''; draw(); }));
+    paper.querySelector('[data-resend]')?.addEventListener('click', (e) => busy(e.currentTarget, async () => { await api.resendConfirm(wait); toast('ส่งอีเมลใหม่แล้ว ใช้ลิงก์ในฉบับล่าสุด'); }));
     paper.querySelector('form').addEventListener('submit', (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -41,9 +43,9 @@ export function render({ go }) {
       busy(e.target.querySelector('.main'), async () => {
         if (up) {
           const r = await api.signUp(email, pw, String(f.get('name')).trim());
-          if (!r.session) { toast('สมัครแล้ว แต่ยังล็อกอินไม่ได้: Supabase ยังเปิด "Confirm email" อยู่', true); return; }
+          if (!r.session) { mode = 'in'; wait = email; draw(); return; }
         } else {
-          await api.signIn(email, pw);
+          try { await api.signIn(email, pw); } catch (x) { if (!/not confirmed/i.test(x.message)) throw x; wait = email; draw(); return; }
         }
         go('#/welcome');
       });

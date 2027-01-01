@@ -31,6 +31,7 @@ body{margin:0;background:#211008}
 #front .paper button.on{background:#921929;color:#f6ecd2;font-weight:700}
 #front .paper button.main{min-height:54px;font-size:19px;font-weight:700;background:#921929;color:#f6ecd2;border-width:3px;box-shadow:inset 0 0 0 2px #d8b36a}
 #front .hint{margin:0;font-size:14px;color:#5a4328}
+#front .wait{padding:12px 14px;border:2px solid #921929;background:#fbf1d8;color:#2b1d12;font-size:15px;line-height:1.5}#front .wait ol{margin:6px 0 10px;padding-left:22px}#front .wait li b{color:#921929}#front .wait button{min-height:44px;padding:0 14px;border:2px solid #2b1d12;background:#f3e6c8;color:#2b1d12;font:inherit;font-weight:700;cursor:pointer}
 /* ให้ขอบซ้ายขวาของภาพกลืนกับพื้นหลังบนจอกว้าง */
 #front .stage>div::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#04051b,transparent 10%,transparent 90%,#04051b)}
 

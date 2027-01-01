@@ -16,9 +16,13 @@ async function q(p) {
 export const getSession = async () => (await sb.auth.getSession()).data.session;
 export const onAuth = (fn) => sb.auth.onAuthStateChange((_e, s) => fn(s));
 export async function signUp(email, password, displayName) {
-  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: displayName }, emailRedirectTo: location.origin } });
   if (error) throw error;
   return data;
+}
+export async function resendConfirm(email) {
+  const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin } });
+  if (error) throw error;
 }
 export async function signIn(email, password) {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
