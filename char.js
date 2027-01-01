@@ -1,6 +1,6 @@
 // กฎสร้างตัวละคร (ฟังก์ชันล้วน ทดสอบด้วย node ได้)
 import { W } from './words.js';
-import { bonuses, catSet, loadStats, onlyParts, partyOf, plain } from './logic.js';
+import { bonuses, catSet, loadStats, mayBuy, onlyParts, partyOf, plain } from './logic.js';
 import { pastBonus, pastLack } from './past.js';
 import { capFor } from './draw.js';
 
@@ -25,6 +25,12 @@ export const bySlot = (items, use) => (use ? items.filter((e) => (spellLevel(e) 
 
 // ของที่เลือกไว้: หมวดปกติอยู่ที่ picks[kind] หมวดที่ DM สร้างเองใช้ kind = 'm:' + id หมวด เก็บที่ picks.more
 export const chosen = (p, kind) => (kind.startsWith('m:') ? p?.more?.[kind.slice(2)] : p?.[kind]) || [];
+
+// ไอเทมที่มีช่อง ชุด = "ชื่อชุด-เลือก 2": ผู้เล่นเลือกเป็นของเริ่มต้นได้ (ตรงกับ start_set ในฐานข้อมูล)
+export const kitOf = (e) => {
+  const m = String(e.data?.fields?.find((f) => f.label?.trim() === 'ชุด')?.value || '').trim().match(/^(.+?)\s*-\s*เลือก\s*(\d{1,2})$/);
+  return m && { name: m[1], n: +m[2] };
+};
 
 export function usable(e, { raceIds, classIds, level }) {
   const d = e.data || {};
@@ -131,16 +137,27 @@ export function build(p, { cats, entries, rules, fresh }) {
     .sort((a, b) => spellLevel(a) - spellLevel(b));
   const spellCount = Math.min(spellOptions.length, rows.reduce((n, r) => n + num(r.pick), 0) + bonusSpells + spellExtra);
 
+  const kits = [];
+  for (const e of of('item')) {
+    const k = kitOf(e);
+    if (!k || !usable(e, who) || !mayBuy(e.data, p)) continue;
+    let g = kits.find((x) => x.name === k.name);
+    if (!g) kits.push(g = { name: k.name, n: 0, options: [] });
+    g.n = Math.max(g.n, k.n); g.options.push(e);
+  }
+  for (const g of kits) { g.count = Math.min(g.n, g.options.length); g.got = (p.start || []).filter((x) => g.options.some((e) => e.id === x)); }
+
   // คลาสที่เขียนความสามารถของคลาสย่อยปนไว้: บอกเฉพาะของคลาสย่อยที่เลือก และไม่ซ้ำ
   const words = (e) => (e?.data?.ups || []).flatMap((r) => r.adds || []).filter((t) => t.fx === 'text').map((t) => t.text), others = kin.filter((e) => e !== branch).flatMap(words), mine = words(branch);
   const levelNotes = [...new Set(lvAdds.filter((t) => t.fx === 'text' && t.text).map((t) => t.text))].filter((t) => mine.includes(t) || !others.includes(t));
-  return { level, profBonus: num(rules.profBonus) && num(rules.profBonus) + (rules.profUp ? Math.floor((level - 1) / 4) : 0), levelNotes, groups, race, sub, cls, branch, branches, kin, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
+  return { level, profBonus: num(rules.profBonus) && num(rules.profBonus) + (rules.profUp ? Math.floor((level - 1) / 4) : 0), levelNotes, groups, kits, race, sub, cls, branch, branches, kin, special, races, subs, classes, specialOptions, specialCount, stats, points, left, die, hpBase, mod, hp, ac,
     autoProfs, profOptions, profOwn, profExtra, profCount, skillOptions: skillWide, skillOwn, skillExtra: extra, skillCount, spellOptions, spellOwn, spellExtra, spellCount, casts };
 }
 
 // ติ๊กเลือกได้ไหม: ยังไม่เต็ม และสกิลที่ได้มาจากคลาสอื่น (เผ่าให้) ต้องไม่เกินจำนวนที่เผ่าให้
 export function canAdd(kind, id, p, b) {
   const have = p[kind] || [];
+  if (kind === 'start') return b.kits.some((g) => g.options.some((e) => e.id === id) && g.got.length < g.count && !g.got.includes(id));
   const max = { profs: b.profCount, skills: b.skillCount, spells: b.spellCount, special: b.specialCount, branch: 1 }[kind];
   if (have.includes(id) || have.length >= max) return false;
   const [own, extra] = { profs: [b.profOwn, b.profExtra], skills: [b.skillOwn, b.skillExtra], spells: [b.spellOwn, b.spellExtra] }[kind] || [];
@@ -159,7 +176,7 @@ export function prune(p, data) {
   // หมวดที่ DM ปิดการเลือกไปแล้ว คงของเดิมไว้
   if (b.groups.length) out.more = { ...p.more, ...Object.fromEntries(b.groups.map((g) => [g.id, keep(p.more?.[g.id], g.options, g.count)])) };
   b = build(out, data);
-  return { ...out, profs: keep(p.profs, b.profOptions, b.profCount), skills: keep(p.skills, b.skillOptions, b.skillCount), spells: keep(p.spells, b.spellOptions, b.spellCount) };
+  return { ...out, ...(p.start && { start: b.kits.flatMap((g) => g.got.slice(0, g.count)) }), profs: keep(p.profs, b.profOptions, b.profCount), skills: keep(p.skills, b.skillOptions, b.skillCount), spells: keep(p.spells, b.spellOptions, b.spellCount) };
 }
 
 // สิ่งที่ยังขาดก่อนบันทึก
@@ -168,7 +185,7 @@ export function missing(p, name, icon, b, rules) {
   return [
     !name.trim() && 'ชื่อตัวละคร', !icon && 'รูปตัวละคร', b.races.length && !b.race && W.race, b.subs.length && !b.sub && `${W.race}ย่อย`, b.classes.length && !b.cls && W.class,
     b.branches.length && !b.branch && `${W.class}ย่อย`, ...b.groups.filter((g) => g.got.length < g.count).map((g) => g.name), short('special', b.specialCount) && `${W.class}พิเศษ`, short('profs', b.profCount) && W.prof,
-    short('skills', b.skillCount) && W.skill, short('spells', b.spellCount) && W.spell, ...pastLack(rules, p),
+    short('skills', b.skillCount) && W.skill, short('spells', b.spellCount) && W.spell, b.kits.some((g) => g.got.length < g.count) && W.item, ...pastLack(rules, p),
   ].filter(Boolean);
 }
 

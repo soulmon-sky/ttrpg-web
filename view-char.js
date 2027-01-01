@@ -21,8 +21,8 @@ import { UNLOCKS, bindUnlock, unlockButtons, unlockKey } from './unlock.js';
 
 const stepNames = () => [[W.race, `เลือก${W.race}`, 'กดที่การ์ดเพื่อเลือก'], [W.class, `เลือก${W.class}`, `${W.class}กำหนดเลือดและช่อง${W.spell}`],
   [W.prof, W.prof, ''], [W.skill, W.skill, 'เลือกได้ตามจำนวนช่อง'], [W.spell, W.spell, 'เลือกได้ตามจำนวนช่อง'], ['สรุป', 'สรุปตัวละคร', 'เลือกแล้วจะเปลี่ยนเองไม่ได้ ต้องให้ DM แก้'],
-  null, [`${W.class}ย่อย`, `เลือก${W.class}ย่อย`, 'เลือกได้หนึ่งอัน']];
-const BASE_ORDER = [0, 1, 7, 2, 3, 4, 5]; // เลข 6 ว่างไว้ (เคยเป็นหน้าค่าพลัง ตอนนี้ปรับที่หน้าซ้ายที่เดียว)
+  [W.item, `เลือก${W.item}เริ่มต้น`, 'เลือกได้ตามจำนวนของแต่ละชุด'], [`${W.class}ย่อย`, `เลือก${W.class}ย่อย`, 'เลือกได้หนึ่งอัน']];
+const BASE_ORDER = [0, 1, 7, 2, 3, 4, 6, 5];
 const DRAWN = { 0: ['race', 'sub'], 1: ['class'], 2: ['prof'], 3: ['skill'], 4: ['spell'] };
 const FILL_FROM = 2; // เติมช่องว่างทีหลังเริ่มที่ขั้นทักษะ
 const greeted = new Set(); // ห้องที่คัมภีร์คลี่ให้อ่านไปแล้วตั้งแต่เปิดเว็บรอบนี้
@@ -58,7 +58,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   const STEPS = [...stepNames(), ...customs.map((c) => [plain(c.name), `เลือก${plain(c.name)}`, catSet(c).pick > 1 ? `เลือกได้ ${catSet(c).pick} อัน กดซ้ำเพื่อเอาออก` : 'กดที่การ์ดเพื่อเลือก'])];
   if (preview) entries.splice(0, entries.length, ...playerSees(entries));
   const data = { cats, entries, rules: parseRules(room.rules) };
-  const db = preview ? demoStore(id, data.rules) : api;
+  const db = preview ? demoStore(id, data.rules, entries) : api;
   let char = preview ? structuredClone(demoOf(id)) : chars.find((c) => (peek ? c.id === peek : c.owner_id === ctx.user.id && !c.is_npc));
   if (!peek) entries.splice(0, entries.length, ...openTo(entries, data.rules, char?.picks, preview ? '' : ctx.user.id));
   const lore = lorePages(room.rules, room.name), story = storyPages(room.rules);
@@ -231,12 +231,13 @@ export async function render({ ctx, alive, id, preview, peek }) {
       const lack = missing(p, name, icon, b, data.rules);
       const on = stepsOf(b);
       return [...[...origin(b), ...(on.includes(2) ? [[W.prof, [...b.autoProfs.map((e) => e.name), ...names(p.profs)].join(', ')]] : []),
-        ...(on.includes(3) ? [[W.skill, names(p.skills).join(', ')]] : []), ...(b.spellCount ? [[W.spell, names(p.spells).join(', ')]] : [])]
+        ...(on.includes(3) ? [[W.skill, names(p.skills).join(', ')]] : []), ...(b.spellCount ? [[W.spell, names(p.spells).join(', ')]] : []), ...(b.kits.length ? [[`${W.item}เริ่มต้น`, names(p.start).join(', ')]] : [])]
         .map(([k, v]) => ({ px: 46, html: `<div class="bsum"><span>${k}</span><b>${esc(v || 'ยังว่าง')}</b></div>` })),
       ...traitBlocks(b),
       { px: 84, html: `${filling || editing ? '' : lack.length ? `<p class="lack">ยังขาด: ${lack.join(', ')}</p>` : ''}
         <button type="button" class="bdone" data-save ${(editing ? !name.trim() : filling ? (char.picks.race && !p.race) || (char.picks.cls && !p.cls) : lack.length) ? 'disabled' : ''}>${editing ? 'บันทึกการแก้ไข' : filling ? 'บันทึกที่เลือกเพิ่ม' : 'สร้างเสร็จ'}</button>${DRAWS.some(modeFor) ? '<small class="crd">ไอคอนบนไพ่: game-icons.net (CC BY 3.0)</small>' : ''}` }];
     },
+    () => b.kits.flatMap((g) => [headRow(`ชุด${g.name}`, `${g.got.length} / ${g.count}`), ...list('start', g.options, b, 42)]),
   ][step]();
 
   // สมุดตัวละครหลังสร้าง: แบ่งหน้า ไม่ต้องเลื่อน
@@ -247,7 +248,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       return { px: h, html: `<div class="brow on" style="min-height:${h}px"><button type="button" class="bmain" data-info="view" data-id="${e.id}"><b>${twoLine(esc(e.name))}</b><small>${esc(rowHint(e, title === W.spell))}</small></button></div>` };
     }) : [{ px: 24, html: '<p class="muted">ไม่มี</p>' }])];
     const open = UNLOCKS().some(([k]) => k !== 'past' && free(k));
-    const empty = (b.branches.length && !b.branch) || b.groups.some((g) => g.got.length < g.count) || (p.profs || []).length < b.profCount || (p.skills || []).length < b.skillCount || (p.spells || []).length < b.spellCount;
+    const empty = (b.branches.length && !b.branch) || b.groups.some((g) => g.got.length < g.count) || (p.profs || []).length < b.profCount || (p.skills || []).length < b.skillCount || (p.spells || []).length < b.spellCount || b.kits.some((g) => g.got.length < g.count);
     return [...((empty || open) && !peek ? [{ px: 46, html: `<button type="button" class="bdone slim" data-fill>${open ? 'DM ปลดล็อกให้เปลี่ยนได้ กดเพื่อเลือก' : 'มีช่องว่าง กดเพื่อเลือกเพิ่ม'}</button>` }] : []),
       ...(b.branch ? picked(`${W.class}ย่อย`, [b.branch.id]) : []),
       ...b.groups.filter((g) => g.got.length).flatMap((g) => picked(g.name, g.got.map((e) => e.id))),
@@ -284,7 +285,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
   // ขั้นที่โลกนี้มีให้เลือกจริง: ไม่มีเผ่า/คลาสก็ข้าม คลาสที่ไม่มีเวทก็ไม่แสดงขั้นเวท
   const stepsOf = (b) => {
     const free = !b.classes.length;
-    const has = [b.races.length, b.classes.length, !free || b.profCount || b.autoProfs.length, !free || b.skillCount, b.spellCount || !(b.cls || free), true, false, b.branches.length, ...b.groups.map((g) => g.options.length)];
+    const has = [b.races.length, b.classes.length, !free || b.profCount || b.autoProfs.length, !free || b.skillCount, b.spellCount || !(b.cls || free), true, b.kits.length, b.branches.length, ...b.groups.map((g) => g.options.length)];
     // หมวดที่ DM ปิดไว้: ไม่ขึ้นขั้นนั้นเลย เว้นแต่ตัวละครเลือกของในหมวดไปแล้ว
     const none = [0, 0, ...['prof', 'skill', 'spell'].map((k) => !peek && !cats.some((c) => c.kind === k && !data.rules.hideCats?.includes(c.id)) && !b[`${k}Count`]), 0];
     return ORDER.filter((i) => has[i] && !none[i]);
@@ -492,10 +493,10 @@ export async function render({ ctx, alive, id, preview, peek }) {
     });
     on('[data-save]', 'click', (n) => busy(n, async () => {
       if (filling) {
-        const { race, sub, cls, profs, skills, spells, special, branch, more, pic2 } = p;
+        const { race, sub, cls, profs, skills, spells, special, branch, more, start, pic2 } = p;
         const stats = Object.fromEntries(b.stats.map((s) => [s.name, s.base]));
         if (free('look')) await save({ name: name.trim().slice(0, 60) || char.name, icon_url: icon });
-        char.picks = await db.patchPicks(char.id, { profs, skills, spells, special, branch, ...(more && { more }), ...(free('race') && { race, sub }), ...(free('cls') && { cls }), ...(free('stats') && { stats }), ...(free('look') && { pic2 }) });
+        char.picks = await db.patchPicks(char.id, { profs, skills, spells, special, branch, ...(more && { more }), ...(start && { start }), ...(free('race') && { race, sub }), ...(free('cls') && { cls }), ...(free('stats') && { stats }), ...(free('look') && { pic2 }) });
         p = structuredClone(char.picks);
       }
       else if (editing) {
@@ -540,7 +541,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       p = structuredClone(char.picks); name = char.name; icon = char.icon_url || '';
       go(ORDER[0]);
     });
-    on('[data-fill]', 'click', () => { filling = true; const g = b.groups.findIndex((x) => x.got.length < x.count); go(g >= 0 ? g + 8 : b.branches.length && !b.branch ? 7 : free('race') ? 0 : free('cls') ? 1 : FILL_FROM); if (isSmall() && UNLOCKS().filter(([k]) => free(k)).every(([k]) => k === 'stats' || k === 'look') && (free('stats') || free('look'))) face(true); });
+    on('[data-fill]', 'click', () => { filling = true; const g = b.groups.findIndex((x) => x.got.length < x.count); go(g >= 0 ? g + 8 : b.branches.length && !b.branch ? 7 : free('race') ? 0 : free('cls') ? 1 : b.kits.some((k) => k.got.length < k.count) && (p.profs || []).length >= b.profCount && (p.skills || []).length >= b.skillCount && (p.spells || []).length >= b.spellCount ? 6 : FILL_FROM); if (isSmall() && UNLOCKS().filter(([k]) => free(k)).every(([k]) => k === 'stats' || k === 'look') && (free('stats') || free('look'))) face(true); });
     const cast = (used, n) => busy(n, async () => { char.picks = await db.patchPicks(char.id, { used }); p = { ...structuredClone(char.picks), past: p.past }; draw(); });
     on('[data-cast]', 'change', (n) => {
       const used = { ...p.used, [n.dataset.cast]: wrap.querySelectorAll(`[data-cast="${n.dataset.cast}"]:checked`).length };

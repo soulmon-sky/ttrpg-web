@@ -3,7 +3,7 @@ import { W } from './words.js';
 import { esc } from './ui.js';
 import { overlay } from './book.js';
 
-export const UNLOCKS = () => [['race', `${W.race}และ${W.race}ย่อย`], ['cls', `${W.class}และ${W.class}ย่อย`], ['stats', 'ค่าพลัง'], ['profs', W.prof], ['skills', W.skill], ['spells', W.spell], ['more', 'หมวดอื่นที่ให้เลือก (เช่น ภูมิหลัง Feat)'], ['past', 'ประวัติที่มีผล'], ['look', 'ชื่อและรูป']];
+export const UNLOCKS = () => [['race', `${W.race}และ${W.race}ย่อย`], ['cls', `${W.class}และ${W.class}ย่อย`], ['stats', 'ค่าพลัง'], ['profs', W.prof], ['skills', W.skill], ['spells', W.spell], ['start', `${W.item}เริ่มต้น`], ['more', 'หมวดอื่นที่ให้เลือก (เช่น ภูมิหลัง Feat)'], ['past', 'ประวัติที่มีผล'], ['look', 'ชื่อและรูป']];
 // หมวดที่กำลังเลือก -> ช่องปลดล็อก
 export const unlockKey = (kind) => ({ race: 'race', sub: 'race', cls: 'cls', branch: 'cls', special: 'cls' })[kind] || (kind.startsWith('m:') ? 'more' : kind);
 

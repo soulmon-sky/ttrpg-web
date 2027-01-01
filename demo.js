@@ -4,12 +4,14 @@ import { drawRules, rollLocal } from './draw.js';
 
 const kept = new Map(), drawn = new Map();
 export const demoOf = (roomId) => kept.get(roomId);
-export const demoStore = (roomId, rules) => ({
+// ของเริ่มต้นที่เลือกเข้ากระเป๋า (ของจริงฐานข้อมูลทำให้)
+const pack = (c, entries) => { if (c.picks?.start?.length) Object.assign(c.picks, { money: c.picks.money || 0, bag: c.picks.start.map((id) => ({ id, name: entries.find((e) => e.id === id)?.name || '' })) }); };
+export const demoStore = (roomId, rules, entries = []) => ({
   myDraws: async () => drawn.get(roomId) || { used: 0, got: {} },
   roll: async (_, k, pool, n, m) => { const r = rollLocal(drawn.get(roomId) || { used: 0, got: {} }, k, pool, n, m, drawRules(rules).again); drawn.set(roomId, r); return r; },
-  addCharacter: async (row) => { kept.set(roomId, { ...structuredClone(row), id: 'demo' }); return kept.get(roomId); },
+  addCharacter: async (row) => { kept.set(roomId, { ...structuredClone(row), id: 'demo' }); pack(kept.get(roomId), entries); return kept.get(roomId); },
   updateCharacter: async (_, patch) => { kept.set(roomId, { ...kept.get(roomId), ...structuredClone(patch) }); },
-  patchPicks: async (_, patch) => { const c = kept.get(roomId); c.picks = { ...c.picks, ...structuredClone(patch) }; return structuredClone(c.picks); },
+  patchPicks: async (_, patch) => { const c = kept.get(roomId); c.picks = { ...c.picks, ...structuredClone(patch) }; pack(c, entries); return structuredClone(c.picks); },
   drop: () => { kept.delete(roomId); drawn.delete(roomId); },
 });
 
@@ -28,5 +30,6 @@ export function sample(data) {
     p[k] = [];
     for (const e of [...list].sort(() => Math.random() - 0.5)) { if (p[k].length === n) break; const next = prune({ ...p, [k]: [...p[k], e.id] }, data); if (next[k].length > p[k].length) p[k] = next[k]; }
   }
+  p.start = build(p, data).kits.flatMap((g) => [...g.options].sort(() => Math.random() - 0.5).slice(0, g.count).map((e) => e.id));
   return p;
 }

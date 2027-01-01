@@ -110,3 +110,15 @@ console.log('many bonuses ok');
   const e3 = { ...b, profOwn: b.profOwn.slice(0, 1) }; assert.ok(!canAdd('profs', 'p2', { profs: ['p3', 'p4'] }, e3));
 }
 console.log('prof slots ok');
+// ไอเทมเริ่มต้นตามชุด: เลือกได้ตามจำนวน เฉพาะของคลาสตัวเอง เปลี่ยนคลาสแล้วของคลาสเก่าหลุด
+{
+  const cats = [{ id: 'c', kind: 'class' }, { id: 'i', kind: 'item' }], it = (id, set, who) => ({ id, name: id, category_id: 'i', data: { fields: [{ label: 'ชุด', value: set }], ...(who && { who: 'class', whoList: [who] }) } });
+  const entries = [{ id: 'A', name: 'A', category_id: 'c', data: {} }, { id: 'B', name: 'B', category_id: 'c', data: {} }, it('a1', 'บทบาท-เลือก 1', 'A'), it('a2', 'บทบาท-เลือก 1', 'A'), it('b1', 'บทบาท-เลือก 1', 'B'), it('g1', 'ทั่วไป - เลือก 2'), it('g2', 'ทั่วไป - เลือก 2'), it('g3', 'ทั่วไป - เลือก 2'), it('x', 'ของจากจุดอ่อน')];
+  const d = { cats, entries, rules: parseRules({}) }, p = { level: 1, cls: 'A', start: ['a1', 'g1'] }, b = build(p, d);
+  assert.deepEqual(b.kits.map((g) => [g.name, g.count, g.options.length, g.got.length]), [['บทบาท', 1, 2, 1], ['ทั่วไป', 2, 3, 1]]);
+  assert.deepEqual(['a2', 'b1', 'g1', 'g2', 'x'].map((x) => canAdd('start', x, p, b)), [false, false, false, true, false]);
+  assert.deepEqual(prune({ ...p, cls: 'B' }, d).start, ['g1']);
+  assert.deepEqual(prune({ ...p, start: ['g1', 'g2', 'g3'] }, d).start, ['g1', 'g2']);
+  assert.ok(missing(p, 'n', 'i', b, d.rules).includes('ไอเทม'));
+}
+console.log('kits ok');

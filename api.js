@@ -93,7 +93,7 @@ export const patchRules = async (roomId, patch) => {
 export const patchPicks = async (charId, patch) => {
   const picks = { ...(await getCharacter(charId)).picks, ...patch };
   await updateCharacter(charId, { picks });
-  return picks;
+  return (await getCharacter(charId)).picks; // ฐานข้อมูลใส่ของเข้ากระเป๋าให้ตอนบันทึก
 };
 
 // ---- ข้อความ/ข้อเสนอจากผู้เล่น ----
