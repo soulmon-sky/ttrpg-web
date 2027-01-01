@@ -289,7 +289,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
     const none = [0, 0, ...['prof', 'skill', 'spell'].map((k) => !peek && !cats.some((c) => c.kind === k && !data.rules.hideCats?.includes(c.id)) && !b[`${k}Count`]), 0];
     return ORDER.filter((i) => has[i] && !none[i]);
   };
-  const draw = () => {
+  const draw = (real) => {
     data.fresh = !char;
     settle();
     const b = build(p, data);
@@ -299,7 +299,9 @@ export async function render({ ctx, alive, id, preview, peek }) {
     const lo = all.length - tabs.length;
     if (!tabs.includes(step)) step = tabs.find((i) => ORDER.indexOf(i) > ORDER.indexOf(step)) ?? tabs[0];
     const sl = sheet || bioOpen ? [] : slots().filter((s) => drawnAt(step).includes(s.k));
-    const pages = bioOpen || sl.length ? [[]] : sheet ? paginate(sheetBlocks(b), ROOM_PX - 44) : step < 2 || step >= 7 ? cardPages(b) : paginate(blocks(b));
+    const rows = bioOpen || sl.length ? null : sheet ? sheetBlocks(b) : step < 2 || step >= 7 ? null : blocks(b);
+    const pages = rows ? paginate(real ? rows.map((x, i) => ({ ...x, px: real.px[i] })) : rows, real?.room ?? (sheet ? ROOM_PX - 44 : ROOM_PX)) : bioOpen || sl.length ? [[]] : cardPages(b);
+    const want = sub;
     sub = Math.max(0, Math.min(sub, pages.length - 1));
     const photo = !sheet && (!filling || free('look')), stat = !sheet && (!filling || free('stats'));
     const dmbar = peek ? `<div class="dmbar"><span>เลเวล <button type="button" data-level="-1" aria-label="ลดเลเวล" ${b.level > 1 ? '' : 'disabled'}>−</button><b>${b.level}</b><button type="button" data-level="1" aria-label="เพิ่มเลเวล" ${b.level < 20 ? '' : 'disabled'}>+</button></span>
@@ -338,6 +340,15 @@ export async function render({ ctx, alive, id, preview, peek }) {
       ${lore.length ? `<button type="button" class="mini mlore" data-lore>${MINI}คัมภีร์โลก</button>` : ''}${story.length ? `<button type="button" class="mini mstory" data-story>${MINI}เนื้อเรื่อง</button>` : ''}
       ${entries.some((e) => e.data?.beast) ? '<button type="button" class="mini mbeast" data-beasts><span class="mbk" aria-hidden="true"></span>สารานุกรม</button>' : ''}
     </div>`;
+    // ความสูงที่เดาไว้ไม่ตรงกับจอจริง: วัดทุกแถวแล้วแบ่งหน้าใหม่ จะได้ไม่มีรายการล้นจนมองไม่เห็น
+    const box = rows && !real && wrap.querySelector('.rp .brows');
+    if (box) {
+      const shown = box.innerHTML, room = box.clientHeight + 7;
+      box.innerHTML = rows.map((x) => x.html).join('');
+      const px = [...box.children].map((n) => n.offsetHeight), tall = box.scrollHeight > box.clientHeight + 1;
+      box.innerHTML = shown;
+      if (tall && px.length === rows.length) { sub = want; return draw({ px, room }); }
+    }
     turn = 0;
     wrap.querySelectorAll('[data-use]').forEach((n) => n.addEventListener('click', () => { spellUse = n.dataset.use; draw(); }));
     bind(b, pages.length);
@@ -425,7 +436,7 @@ export async function render({ ctx, alive, id, preview, peek }) {
       } // ย้อนกลับไปหน้าย่อยสุดท้ายของขั้นก่อน
     });
     on('[data-name]', 'input', (n) => { name = n.value; });
-    on('[data-name]', 'change', () => setTimeout(draw)); // รอให้ช่องหลุดโฟกัสก่อนค่อยวาดใหม่
+    on('[data-name]', 'change', () => setTimeout(() => draw())); // รอให้ช่องหลุดโฟกัสก่อนค่อยวาดใหม่
     on('[data-face]', 'click', (n) => busy(n, async () => { icon = (await pickImage(ctx.user.id)) || icon; draw(); }));
     on('[data-face2]', 'click', (n) => busy(n, async () => { p.pic2 = (await pickImage(ctx.user.id)) || p.pic2; draw(); }));
     on('[data-pick]', 'click', (n) => pick(n.dataset.pick, n.dataset.id));
@@ -538,6 +549,8 @@ export async function render({ ctx, alive, id, preview, peek }) {
     on('[data-rest]', 'click', (n) => cast({}, n));
   }
   draw();
+  // ตัวหนังสือโหลดเสร็จทีหลัง ความสูงแถวเปลี่ยน แบ่งหน้าอีกรอบ (เฉพาะหน้าอ่าน ไม่มีช่องกำลังพิมพ์ให้หลุด)
+  document.fonts.ready.then(() => { if (root.isConnected && char && !filling && !editing && !bioOpen) draw(); });
   const greet = preview || !greeted.has(id); // DM ดูตัวอย่าง: เห็นหนังสือปิด คัมภีร์ แล้วเปิดเล่ม เหมือนผู้เล่นเข้าครั้งแรกทุกครั้ง
   if (!preview) greeted.add(id);
   const begin = () => { if (!root.isConnected) return; if (root.querySelector('.lover')) return setTimeout(begin, 300); ready = true; drop(); };
