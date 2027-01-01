@@ -1,6 +1,6 @@
 import * as api from './api.js';
 import { SITE_NAME } from './config.js';
-import { closeFullScreen, esc, page, thaiError } from './ui.js';
+import { closeFullScreen, esc, page, thaiError, toast } from './ui.js';
 import * as landingView from './view-landing.js';
 import * as authView from './view-auth.js';
 import * as welcomeView from './view-welcome.js';
@@ -47,6 +47,8 @@ async function route() {
 
     const { parts, qs } = parseHash();
     const [a, b, c] = parts;
+    // กดลิงก์ในอีเมลที่ใช้ไปแล้วหรือไม่ใช่ฉบับล่าสุด Supabase ส่งกลับมาพร้อม #error=...
+    if (/[#&]error(_code)?=/.test(location.hash)) { toast('ลิงก์นี้หมดอายุหรือใช้ไปแล้ว ลองล็อกอินดู ถ้าเข้าไม่ได้กดส่งอีเมลอีกครั้ง', true); return go(ctx.user ? '#/' : '#/login'); }
     if (!ctx.user) { if (a && a !== 'login') return go('#/'); }
     else if (a === 'login') return go('#/welcome');
 
