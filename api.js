@@ -4,6 +4,8 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/+esm';
 
 export const configured = /^https:\/\/.+\.supabase\.co\/?$/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40;
+// ลิงก์อีเมลหมดอายุกลับมาพร้อม #error=... ต้องเอาออกก่อน createClient ไม่งั้นไลบรารีจะล็อกเอาต์คนที่ล็อกอินอยู่
+if (/[#&]error(_code)?=/.test(location.hash)) history.replaceState(null, '', '#/login?expired=1');
 export const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 async function q(p) {
